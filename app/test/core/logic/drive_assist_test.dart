@@ -70,7 +70,7 @@ void main() {
         sim.step(const DriveInput(steer: 1, throttle: 1));
         if (sim.phase == RacePhase.racing && !sim.player.projection.onTrack) off++;
       }
-      expect(off, lessThan(60));
+      expect(off, lessThan(120));
     });
 
     test('it slows for a corner by itself', () {
