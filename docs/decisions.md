@@ -51,6 +51,7 @@ All rows marked Proposed in blueprint section 1 were confirmed by the owner on 2
 | p6b | Done | D-047 |
 | p6c | Done (Test APK 2 on request) | D-048 |
 | p6d | Play-first overhaul: flow, controls and unlocks done; sound and bright art done; Test APK on request | D-049 |
+| p6e | Feel pass: lane-aiming assist, auto-braking, boost pads and stronger boost, chunky vehicles, sixteen distinct track shapes and landmarks | D-050 |
 | p7a to p8c | Not started | See blueprint section 10 |
 
 ## Open items
@@ -364,4 +365,13 @@ Why: the first on-device verdict was that the game felt like an exam: menus firs
 - Sound: all effects and a music loop are synthesised by `tools/audio/synth.py` (no samples, no licences) into `app/assets/audio/*.ogg`, declared in `pubspec.yaml`.
 - Look: vivid ground, road, scenery and vehicle colours; red and white kerbs; every vehicle has a dark outline, gloss and lamps; the player's vehicle is yellow with a pulsing white ring; the countdown is a large coloured disc.
 - Still to judge on a phone: steering feel (a lane-keeping assist for very young players is an idea, not built), loudness and pacing of the new sounds, and the look of the new colours.
+
+## D-050 (p6e) Feel pass
+Why: the first play-first build still was not fun: only left and right, boost too weak to catch up, rivals pulled away while the player car slid, every track looked alike, cars looked like insects. Chosen model: auto-everything, as in Mario Kart Tour's one-finger steering.
+- Player assist (`PlayerAssist`, app only; rules tests drive the car directly): a touch moves the lane the car aims for (left half = left of the road, right half = right, release = middle); the car stays on the road, lifts and brakes for corners by itself (drift-capable cars only lift and brake lightly), and gets extra grip, steadiness and recovery.
+- Boost: pads on the road (`BoostPads`, 3 to 9 per lap, on straights, same for every race on a track, drawn as orange arrow strips) give 1.6 s of boost to any car; vehicle boost profiles are stronger (top speed x1.28 to x1.4); the meter fills twice as fast.
+- Catch-up: a rival far ahead of the player eases by up to 14 percent (`rubberBandEase`), one behind pushes by at most 4 percent, so the field stays together and a clean run usually wins.
+- Vehicles: chunky outlined designs with wheels tucked under the body; chariots have two horses, the road cart a donkey, the roadster stripes and a wing, the 4x4 a bull bar and spare wheel.
+- Tracks: sixteen different outlines (triangle, bean, four- and five-lobed, rounded square, long straights), widths 12 to 19 m with pinch points, and one landmark per track (pyramid, waves, mountain, boat, tower, columns, gate, mesa, lighthouse). Minimum corner radius test relaxed from 45 to 36 m.
+- Not built: ramps and route forks (only if testing asks for them).
 
