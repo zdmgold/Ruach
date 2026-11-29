@@ -52,6 +52,7 @@ All rows marked Proposed in blueprint section 1 were confirmed by the owner on 2
 | p6c | Done (Test APK 2 on request) | D-048 |
 | p6d | Play-first overhaul: flow, controls and unlocks done; sound and bright art done; Test APK on request | D-049 |
 | p6e | Feel pass: lane-aiming assist, auto-braking, boost pads and stronger boost, chunky vehicles, sixteen distinct track shapes and landmarks | D-050 |
+| p6f | Boost orbs and button, rivals stay in the pack, lazy track build, fast release-mode test build | D-051 |
 | p7a to p8c | Not started | See blueprint section 10 |
 
 ## Open items
@@ -374,4 +375,13 @@ Why: the first play-first build still was not fun: only left and right, boost to
 - Vehicles: chunky outlined designs with wheels tucked under the body; chariots have two horses, the road cart a donkey, the roadster stripes and a wing, the 4x4 a bull bar and spare wheel.
 - Tracks: sixteen different outlines (triangle, bean, four- and five-lobed, rounded square, long straights), widths 12 to 19 m with pinch points, and one landmark per track (pyramid, waves, mountain, boat, tower, columns, gate, mesa, lighthouse). Minimum corner radius test relaxed from 45 to 36 m.
 - Not built: ramps and route forks (only if testing asks for them).
+
+## D-051 (p6f) Orbs, pack racing and start-up
+Why: the second feel test found rivals far behind and the car driving itself with boost needing little from the player. The player keeps the assisted driving (a child must be able to play); what changes is what the player does and how close the rivals stay.
+- Boost orbs (`BoostOrbs`): lines of three glowing orbs on the road, one lane per line, about one line every 85 m, back on every lap. Steering left or right to a line collects it; each orb gives 0.17 of a segment. The player spends the bar with the big boost button. Rivals do not collect orbs; they spend their own meter on straights.
+- Pads become a small bonus: 0.9 s of boost instead of 1.6 s.
+- Catch-up: a rival behind the player is pushed by up to 20 percent (was 4), one far ahead eases by up to 14 percent, so the five rivals stay in a pack with the player.
+- Start-up: `TrackCatalog.byId` builds only the track asked for instead of all 28 (each needs a par estimate), which was the likely cause of the slow first race on the debug build (not profiled).
+- Test builds: `build_and_deploy` has a new default `fast` option (release mode, signed with the debug key, not for the store, artifact `ruach-fast-test-apk`). Android's release lint crashes in a payment plugin, so `lintVital*` tasks are disabled in `android/build.gradle.kts`.
+- Research behind it: Mario Kart Tour steers by finger with automatic acceleration and wall avoidance; Mario Kart World offers Smart Steering and Auto-Accelerate as assists for younger players; catch-up should be subtle, never teleporting or stopping a rival.
 
