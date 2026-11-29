@@ -53,6 +53,7 @@ All rows marked Proposed in blueprint section 1 were confirmed by the owner on 2
 | p6d | Play-first overhaul: flow, controls and unlocks done; sound and bright art done; Test APK on request | D-049 |
 | p6e | Feel pass: lane-aiming assist, auto-braking, boost pads and stronger boost, chunky vehicles, sixteen distinct track shapes and landmarks | D-050 |
 | p6f | Boost orbs and button, rivals stay in the pack, lazy track build, fast release-mode test build | D-051 |
+| p6g | Finger steering with road help, glowing boost, rivals tuned so the player's actions decide the race | D-052 |
 | p7a to p8c | Not started | See blueprint section 10 |
 
 ## Open items
@@ -384,4 +385,11 @@ Why: the second feel test found rivals far behind and the car driving itself wit
 - Start-up: `TrackCatalog.byId` builds only the track asked for instead of all 28 (each needs a par estimate), which was the likely cause of the slow first race on the debug build (not profiled).
 - Test builds: `build_and_deploy` has a new default `fast` option (release mode, signed with the debug key, not for the store, artifact `ruach-fast-test-apk`). Android's release lint crashes in a payment plugin, so `lintVital*` tasks are disabled in `android/build.gradle.kts`.
 - Research behind it: Mario Kart Tour steers by finger with automatic acceleration and wall avoidance; Mario Kart World offers Smart Steering and Auto-Accelerate as assists for younger players; catch-up should be subtle, never teleporting or stopping a rival.
+
+## D-052 (p6g) Actions decide the race
+Why: the third feel test found the player still "does nothing": idle cars won, rivals were far behind. Chosen with the user: (1) the player's actions must decide the race, (2) Mario Kart Tour-like finger steering with road help. No hard manual driving.
+- Steering: a finger steers the car directly (`TouchStrategy`: the further from the centre of the screen, the harder the turn; with no finger the car follows the road in its lane, drifting gently to the middle). `PlayerAssist` only guards: near the edge of the road, or when a turn would spin the car away from the road, it takes over and aims back inside; it lifts the throttle while doing so. The car brakes for corners by itself. Boost taps are held back while a tight corner is ahead (the meter is kept).
+- Boost button lights up (accent fill) when the meter is full.
+- Rivals: stabilising grip is now shared with them (they plan corners with it), corner use 0.75 to 1.0 by skill, difficulty pace 0.97/1.0/1.03, skill sets pace 0.94 to 1.04. Result of the balance report (`race_balance_test.dart`, six journey tracks): an idle car finishes 2nd to 6th, average 4.7, usually within 1 to 2 s of the pack; a player who collects orbs and boosts on straight tracks wins by hundreds of metres. Asserted: idle average place between 2.5 and 5.5.
+- Known: the test bot that steers to orbs hugs the road edge on twisty tracks and gains little there; a real finger should do better. To judge on a phone.
 
