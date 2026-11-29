@@ -26,8 +26,8 @@ abstract final class AiTuning {
 
   /// How much of the lateral grip a rival uses in corners, from the least to
   /// the most skilled.
-  static const double minCornerUse = 0.8;
-  static const double maxCornerUse = 1.1;
+  static const double minCornerUse = 0.75;
+  static const double maxCornerUse = 1.0;
 
   /// Pace multiplier by difficulty.
   static double difficultyPace(Difficulty d) => switch (d) {
@@ -116,7 +116,7 @@ final class AiDriver implements CarController {
     final double pace = AiTuning.difficultyPace(difficulty) *
         (0.95 + 0.1 * rival.skill) *
         AiTuning.rubberBand(car.progress - race.player.progress);
-    final double lateralLimit = 13 * car.vehicle.grip * cornerUse * pace;
+    final double lateralLimit = 13 * car.vehicle.grip * car.tuning.gripMultiplier * cornerUse * pace;
     final double span = 20 + speed * 1.2;
     final double turn = race.geometry.curvatureAhead(distance, span).abs();
     final double radius = turn < 0.02 ? 2000 : span / turn;

@@ -106,6 +106,9 @@ final class RaceSimulation {
     orbs = boostOrbs ? BoostOrbs.forTrack(config.track, geometry) : const <BoostOrb>[];
     _orbLap = List<int>.filled(orbs.length, -1);
     pads = boostPads ? BoostPads.forTrack(config.track, geometry) : const <BoostPad>[];
+    // Rivals get the same stabilising grip as the player so they stay on the
+    // road at the speeds they plan for.
+    final CarTuning shownRivalTuning = assist == null ? rivalTuning : assist!.stabilise(rivalTuning);
     final CarTuning shownPlayerTuning = assist == null ? playerTuning : assist!.stabilise(playerTuning);
     final int field = config.fieldSize;
     cars = <RaceCar>[];
@@ -129,7 +132,7 @@ final class RaceSimulation {
           isPlayer: isPlayer,
           rival: isPlayer ? null : config.rivals[i - 1],
           vehicle: isPlayer ? config.vehicle : vehicles[i - 1],
-          tuning: isPlayer ? shownPlayerTuning : rivalTuning,
+          tuning: isPlayer ? shownPlayerTuning : shownRivalTuning,
           state: state,
           tracker: LapTracker(
             trackLength: geometry.length,
