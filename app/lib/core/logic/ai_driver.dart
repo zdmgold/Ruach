@@ -114,7 +114,7 @@ final class AiDriver implements CarController {
     final double cornerUse = AiTuning.minCornerUse +
         (AiTuning.maxCornerUse - AiTuning.minCornerUse) * rival.skill;
     final double pace = AiTuning.difficultyPace(difficulty) *
-        (0.95 + 0.1 * rival.skill) *
+        (0.94 + 0.1 * rival.skill) *
         AiTuning.rubberBand(car.progress - race.player.progress);
     final double lateralLimit = 13 * car.vehicle.grip * car.tuning.gripMultiplier * cornerUse * pace;
     final double span = 20 + speed * 1.2;

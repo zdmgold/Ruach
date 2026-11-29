@@ -17,7 +17,7 @@ import 'package:ruach/core/models/vec2.dart';
 /// Finishing place of the player on [track] for [seed]. An idle player only
 /// holds the throttle; an engaged one steers into the orbs and boosts when
 /// the meter is full.
-String _run(Track track, int seed, {required bool engaged}) {
+(int, String) _run(Track track, int seed, {required bool engaged}) {
   final RaceConfig config = ModeRules.build(
     mode: RaceMode.journey,
     track: track,
@@ -77,17 +77,27 @@ String _run(Track track, int seed, {required bool engaged}) {
   final RacerStanding me = st.firstWhere((RacerStanding s) => s.isPlayer);
   final String gaps = sim.cars.where((RaceCar c) => !c.isPlayer).map((RaceCar c) => (c.progress - sim.player.progress).round()).join(',');
   final String times = st.map((RacerStanding s) => '${s.isPlayer ? '*' : ''}${s.totalTime.inSeconds}${s.finished ? '' : 'x'}').join(' ');
-  return 'pos ${me.position} off $off ${events.join('')} times $times gaps $gaps rivalOff ${rivalOff.join(',')} avgSpeed ${rivalSpeed.map((double v) => (v / racingTicks).round()).join(',')}';
+  return (me.position, 'pos ${me.position} off $off ${events.join('')} times $times gaps $gaps rivalOff ${rivalOff.join(',')} avgSpeed ${rivalSpeed.map((double v) => (v / racingTicks).round()).join(',')}');
 }
 
 void main() {
-  test('balance report: idle versus engaged finishing places', () {
+  test('an idle player lands mid-pack, never far ahead and never left behind', () {
+    int total = 0;
+    int count = 0;
     for (final int n in <int>[0, 3, 7, 10, 13, 15]) {
       final Track track = TrackCatalog.journey[n];
-      for (final bool engaged in <bool>[false, true]) {
-        // ignore: avoid_print
-        print('BALANCE track ${track.number} ${engaged ? 'engaged' : 'idle   '} ${_run(track, 1, engaged: engaged)}');
-      }
+      final (int idlePlace, String idleText) = _run(track, 1, engaged: false);
+      final (int _, String engagedText) = _run(track, 1, engaged: true);
+      // ignore: avoid_print
+      print('BALANCE track ${track.number} idle $idleText');
+      // ignore: avoid_print
+      print('BALANCE track ${track.number} engaged $engagedText');
+      total += idlePlace;
+      count++;
     }
+    final double average = total / count;
+    // ignore: avoid_print
+    print('BALANCE average idle place $average');
+    expect(average, inInclusiveRange(2.5, 5.5));
   }, timeout: const Timeout(Duration(minutes: 5)));
 }

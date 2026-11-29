@@ -104,6 +104,6 @@ final class PlayerAssist {
       // lifts and brakes lightly so the assist never throws it sideways.
       brake = math.max(brake, car.vehicle.canDrift ? math.min(need, 0.1) : need);
     }
-    return DriveInput(steer: steer, throttle: throttle, brake: brake, boost: input.boost);
+    return DriveInput(steer: steer, throttle: throttle, brake: brake, boost: input.boost && turn < 0.35);
   }
 }
