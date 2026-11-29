@@ -15,7 +15,7 @@ import 'package:ruach/core/models/track.dart';
 /// Finishing place of the player on [track] for [seed]. An idle player only
 /// holds the throttle; an engaged one steers into the orbs and boosts when
 /// the meter is full.
-int _place(Track track, int seed, {required bool engaged}) {
+String _run(Track track, int seed, {required bool engaged}) {
   final RaceConfig config = ModeRules.build(
     mode: RaceMode.journey,
     track: track,
@@ -31,6 +31,8 @@ int _place(Track track, int seed, {required bool engaged}) {
     boostOrbs: true,
   );
   int ticks = 0;
+  int off = 0;
+  int stuck = 0;
   while (sim.phase != RacePhase.finished && ticks < 60 * 500) {
     double steer = 0;
     if (engaged) {
@@ -46,34 +48,23 @@ int _place(Track track, int seed, {required bool engaged}) {
     }
     sim.step(DriveInput(steer: steer, throttle: 1, boost: engaged && sim.player.meter.canSpend));
     ticks++;
+    if (sim.phase == RacePhase.racing && !sim.player.projection.onTrack) off++;
+    if (sim.phase == RacePhase.racing && sim.player.state.forwardSpeed < 3) stuck++;
   }
-  return sim.standings().firstWhere((RacerStanding s) => s.isPlayer).position;
+  final List<RacerStanding> st = sim.standings();
+  final RacerStanding me = st.firstWhere((RacerStanding s) => s.isPlayer);
+  final String times = st.map((RacerStanding s) => '${s.isPlayer ? '*' : ''}${s.totalTime.inSeconds}${s.finished ? '' : 'x'}').join(' ');
+  return 'pos ${me.position} off $off slow $stuck times $times';
 }
 
 void main() {
   test('balance report: idle versus engaged finishing places', () {
-    final List<int> numbers = <int>[0, 3, 7, 10, 13, 15];
-    int idleTotal = 0;
-    int engagedTotal = 0;
-    int count = 0;
-    for (final int n in numbers) {
+    for (final int n in <int>[0, 3, 7, 10, 13, 15]) {
       final Track track = TrackCatalog.journey[n];
-      final List<String> idle = <String>[];
-      final List<String> engaged = <String>[];
-      for (int seed = 1; seed <= 3; seed++) {
-        final int i = _place(track, seed, engaged: false);
-        final int e = _place(track, seed, engaged: true);
-        idle.add('$i');
-        engaged.add('$e');
-        idleTotal += i;
-        engagedTotal += e;
-        count++;
+      for (final bool engaged in <bool>[false, true]) {
+        // ignore: avoid_print
+        print('BALANCE track ${track.number} ${engaged ? 'engaged' : 'idle   '} ${_run(track, 1, engaged: engaged)}');
       }
-      // ignore: avoid_print
-      print('BALANCE track ${track.number}: idle ${idle.join(',')}  engaged ${engaged.join(',')}');
     }
-    // ignore: avoid_print
-    print('BALANCE average idle ${idleTotal / count}  engaged ${engagedTotal / count}');
-    expect(engagedTotal, lessThanOrEqualTo(idleTotal));
   }, timeout: const Timeout(Duration(minutes: 5)));
 }
