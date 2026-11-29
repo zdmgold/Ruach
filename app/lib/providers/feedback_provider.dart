@@ -63,6 +63,9 @@ final class FeedbackProvider {
       case RaceCue.go:
         sound(SoundEffect.go);
         haptic(HapticKind.medium);
+      case RaceCue.orb:
+        sound(SoundEffect.star);
+        haptic(HapticKind.selection);
       case RaceCue.boost:
         sound(SoundEffect.boost);
         haptic(HapticKind.light);

@@ -7,6 +7,7 @@ import 'package:ruach/core/models/drive_input.dart';
 import 'package:ruach/game/camera_rig.dart';
 import 'package:ruach/game/effects.dart';
 import 'package:ruach/game/ghost_component.dart';
+import 'package:ruach/game/orbs_layer.dart';
 import 'package:ruach/game/track_renderer.dart';
 import 'package:ruach/game/vehicle_component.dart';
 import 'package:ruach/providers/race_provider.dart';
@@ -99,6 +100,7 @@ final class RaceView extends Component {
     // Back to front: wall, effects, ghost, rivals, then the player on top.
     add(PursuitWall(race: game.race, reduceMotion: game.reduceMotion));
     add(EffectsLayer(race: game.race, reduceMotion: game.reduceMotion));
+    add(OrbsLayer(race: game.race));
     add(GhostComponent(race: game.race));
     for (final RaceCar car in sim.cars.reversed) {
       add(

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruach/core/logic/ai_driver.dart';
+import 'package:ruach/core/logic/boost_orbs.dart';
 import 'package:ruach/core/logic/boost_pads.dart';
 import 'package:ruach/core/logic/car_physics.dart';
 import 'package:ruach/core/logic/drive_assist.dart';
@@ -11,13 +12,14 @@ import 'test_support.dart';
 
 const DriveInput _straight = DriveInput(throttle: 1);
 
-RaceSimulation _sim({int rivals = 0, bool pads = false, int laps = 2}) {
+RaceSimulation _sim({int rivals = 0, bool pads = false, bool orbs = false, int laps = 2}) {
   final RaceConfig config = testConfig(laps: laps, rivals: rivals);
   return RaceSimulation(
     config: config,
     controllers: AiDriver.forRace(config),
     assist: const PlayerAssist(),
     boostPads: pads,
+    boostOrbs: orbs,
   );
 }
 
@@ -145,11 +147,59 @@ void main() {
     });
   });
 
+  group('BoostOrbs', () {
+    test('the same track always has the same orbs, in lines of three', () {
+      final RaceSimulation a = _sim(orbs: true);
+      final RaceSimulation b = _sim(orbs: true);
+      expect(a.orbs.length, b.orbs.length);
+      expect(a.orbs.length % 3, 0);
+      expect(a.orbs.length, greaterThanOrEqualTo(9));
+      for (int i = 0; i < a.orbs.length; i++) {
+        expect(a.orbs[i].distance, b.orbs[i].distance);
+        expect(a.orbs[i].lateral, b.orbs[i].lateral);
+        expect(a.orbs[i].lateral.abs(), lessThan(a.geometry.widthAt(a.orbs[i].distance) / 2));
+      }
+      expect(_sim().orbs, isEmpty);
+    });
+
+    test('hit is true on the orb and false beside it or along the road', () {
+      const BoostOrb orb = BoostOrb(distance: 100, lateral: -3);
+      expect(BoostOrbs.hit(orb, 101, -3, 1000), isTrue);
+      expect(BoostOrbs.hit(orb, 100, 0, 1000), isFalse);
+      expect(BoostOrbs.hit(orb, 110, -3, 1000), isFalse);
+    });
+
+    test('taking orbs fills the boost bar, and they are gone until the next lap', () {
+      final RaceSimulation sim = _sim(orbs: true, laps: 3);
+      const double half = 7;
+      for (int i = 0; i < 60 * 25; i++) {
+        double steer = 0;
+        for (final BoostOrb orb in sim.orbs) {
+          final double ahead = (orb.distance - sim.player.projection.distance) % sim.geometry.length;
+          if (ahead < 60) {
+            steer = (orb.lateral / (0.65 * half)).clamp(-1.0, 1.0).toDouble();
+            break;
+          }
+        }
+        sim.step(DriveInput(steer: steer, throttle: 1));
+      }
+      expect(sim.orbsTaken, greaterThan(0));
+      expect(sim.player.meter.fill, greaterThan(0));
+      final int taken = sim.orbs.indexed.where(((int, BoostOrb) e) => !sim.orbAvailable(e.$1)).length;
+      expect(taken, sim.orbsTaken);
+    });
+  });
+
   group('catch-up', () {
     test('a rival far ahead of the player eases off more than one behind pushes', () {
       final double ease = 1 - AiTuning.rubberBand(10000);
       final double push = AiTuning.rubberBand(-10000) - 1;
       expect(ease, greaterThan(push));
+    });
+
+    test('a rival far behind the player is pushed hard, so it stays in the pack', () {
+      expect(AiTuning.rubberBand(-10000), closeTo(1 + AiTuning.rubberBandCap, 1e-9));
+      expect(AiTuning.rubberBandCap, greaterThanOrEqualTo(0.15));
     });
 
     test('with the assist the player stays within sight of the field', () {

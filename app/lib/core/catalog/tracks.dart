@@ -174,15 +174,21 @@ abstract final class TrackCatalog {
   static List<Track>? _cache;
 
   /// All 28 tracks: 16 Then (or Today) tracks, then the 12 Now variants.
-  static List<Track> get all => _cache ??= <Track>[
-        for (final TrackSpec s in specs) _build(s, TrackVariant.then),
-        for (final TrackSpec s in specs.take(12)) _build(s, TrackVariant.now),
-      ];
+  static List<Track> get all => _cache ??= <Track>[for (final String id in TrackIds.all) byId(id)!];
 
-  /// The track with [id], or null.
+  static final Map<String, Track> _byId = <String, Track>{};
+
+  /// The track with [id], or null. Only the track asked for is built, so the
+  /// first race does not wait for the other 27.
   static Track? byId(String id) {
-    for (final Track t in all) {
-      if (t.id == id) return t;
+    final Track? known = _byId[id];
+    if (known != null) return known;
+    for (int i = 0; i < specs.length; i++) {
+      final TrackSpec s = specs[i];
+      final Track? built = s.id == id
+          ? _build(s, TrackVariant.then)
+          : (i < 12 && TrackIds.nowVariantOf(s.id) == id ? _build(s, TrackVariant.now) : null);
+      if (built != null) return _byId[id] = built;
     }
     return null;
   }

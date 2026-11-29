@@ -102,6 +102,7 @@ final class RaceProvider extends ChangeNotifier {
       startingBoost: startingBoost,
       assist: const PlayerAssist(),
       boostPads: true,
+      boostOrbs: true,
     );
     _elimination = config.mode == RaceMode.elimination ? EliminationRule() : null;
     _escape = config.mode == RaceMode.escapeRun ? EscapeRun() : null;

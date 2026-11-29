@@ -1,7 +1,7 @@
 import 'package:ruach/core/logic/race_rules.dart';
 
 /// A sound-and-touch moment during a race.
-enum RaceCue { countdownTick, go, boost, contact, lap, finishWin, finishPodium, finishOther }
+enum RaceCue { countdownTick, go, orb, boost, contact, lap, finishWin, finishPodium, finishOther }
 
 /// Watches a race simulation between steps and reports the moments worth a
 /// sound. Pure: it only reads the simulation, so it is tested without audio.
@@ -11,6 +11,7 @@ final class RaceCueDetector {
   bool _wasBoosting = false;
   int? _lastContact;
   int _laps = 0;
+  int _orbs = 0;
   bool _finished = false;
 
   /// Cues that happened since the last call, in order.
@@ -26,6 +27,10 @@ final class RaceCueDetector {
     } else if (!_started) {
       _started = true;
       cues.add(RaceCue.go);
+    }
+    if (sim.orbsTaken > _orbs) {
+      _orbs = sim.orbsTaken;
+      cues.add(RaceCue.orb);
     }
     if (me.boosting && !_wasBoosting) cues.add(RaceCue.boost);
     _wasBoosting = me.boosting;

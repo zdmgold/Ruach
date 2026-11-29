@@ -1,4 +1,5 @@
 import 'package:ruach/core/logic/boost_meter.dart';
+import 'package:ruach/core/logic/boost_orbs.dart';
 import 'package:ruach/core/logic/boost_pads.dart';
 import 'package:ruach/core/logic/car_physics.dart';
 import 'package:ruach/core/logic/drive_assist.dart';
@@ -94,6 +95,7 @@ final class RaceSimulation {
     double startingBoost = 0,
     this.assist,
     bool boostPads = false,
+    bool boostOrbs = false,
   })  : geometry = TrackGeometry.of(config.track),
         assert(
           rivalVehicles == null || rivalVehicles.length == config.rivals.length,
@@ -101,6 +103,8 @@ final class RaceSimulation {
         ) {
     final List<Vehicle> vehicles = rivalVehicles ??
         List<Vehicle>.filled(config.rivals.length, config.vehicle);
+    orbs = boostOrbs ? BoostOrbs.forTrack(config.track, geometry) : const <BoostOrb>[];
+    _orbLap = List<int>.filled(orbs.length, -1);
     pads = boostPads ? BoostPads.forTrack(config.track, geometry) : const <BoostPad>[];
     final CarTuning shownPlayerTuning = assist == null ? playerTuning : assist!.stabilise(playerTuning);
     final int field = config.fieldSize;
@@ -170,6 +174,18 @@ final class RaceSimulation {
 
   /// The boost pads on the road; empty when the race has none.
   late final List<BoostPad> pads;
+
+  /// The boost orbs on the road; empty when the race has none.
+  late final List<BoostOrb> orbs;
+
+  /// For each orb, the lap the player last took it on (-1 for never).
+  late final List<int> _orbLap;
+
+  /// How many orbs the player has taken in this race.
+  int orbsTaken = 0;
+
+  /// Whether orb [index] can still be taken by the player on this lap.
+  bool orbAvailable(int index) => _orbLap[index] != player.tracker.lap;
 
   late final List<RaceCar> cars;
 
@@ -289,6 +305,17 @@ final class RaceSimulation {
     }
 
     car.tracker.update(car.projection.distance, (_raceTick + 1) * dt);
+    if (orbs.isNotEmpty && car.isPlayer && !car.finished) {
+      final int lap = car.tracker.lap;
+      for (int i = 0; i < orbs.length; i++) {
+        if (_orbLap[i] != lap &&
+            BoostOrbs.hit(orbs[i], car.projection.distance, car.projection.lateral, geometry.length)) {
+          _orbLap[i] = lap;
+          orbsTaken++;
+          car.meter.grant(BoostOrbs.value);
+        }
+      }
+    }
     if (pads.isNotEmpty && !car.finished && !car.eliminated) {
       for (final BoostPad pad in pads) {
         if (BoostPads.hit(pad, car.projection.distance, car.projection.lateral, geometry.length)) {

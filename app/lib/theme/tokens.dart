@@ -150,6 +150,10 @@ abstract final class WorldColors {
   static const Color kerbRed = Color(0xFFFF3B30);
   static const Color kerbWhite = Color(0xFFFFFFFF);
 
+  /// Boost orbs on the road.
+  static const Color orbGlow = Color(0x66FFD400);
+  static const Color orbCore = Color(0xFFFFB000);
+
   /// Boost pads on the road.
   static const Color padFill = Color(0xFFFF8A00);
   static const Color padEdge = Color(0xFFFFFFFF);

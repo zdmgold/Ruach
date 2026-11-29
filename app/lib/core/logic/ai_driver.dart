@@ -12,9 +12,9 @@ import 'package:ruach/core/models/vec2.dart';
 /// capped here and never hidden elsewhere (blueprint section 2). These are
 /// tuning starting points that the balance simulation (batch p2c) adjusts.
 abstract final class AiTuning {
-  /// Largest push for a rival that is behind the player, as a share (0.04 is
-  /// 4 percent faster).
-  static const double rubberBandCap = 0.04;
+  /// Largest push for a rival that is behind the player, as a share (0.2 is
+  /// 20 percent faster).
+  static const double rubberBandCap = 0.2;
 
   /// Largest easing for a rival that is far ahead of the player. It is bigger
   /// than the push so the field stays together and the player is never left

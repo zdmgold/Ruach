@@ -24,7 +24,7 @@ abstract final class BoostPads {
   static const double reach = 2.2;
 
   /// Seconds of boost a pad gives.
-  static const double boostSeconds = 1.6;
+  static const double boostSeconds = 0.9;
 
   /// A pad on straight road, spread round the lap and away from the start.
   static List<BoostPad> forTrack(Track track, TrackGeometry geometry) {

@@ -10,7 +10,8 @@ on:
         type: choice
         options:
           - debug
-        default: debug
+          - fast
+        default: fast
 
 permissions:
   contents: read
@@ -37,14 +38,31 @@ jobs:
           cache: true
 
       - name: Build the debug APK (64-bit ARM only, which is nearly every current phone)
+        if: inputs.build == 'debug'
         working-directory: app
         run: |
           flutter pub get
           flutter build apk --debug --target-platform android-arm64
 
-      - name: Upload the APK
+      - name: Build the fast test APK (release mode, signed with the debug key, so it runs at full speed but is not for the store)
+        if: inputs.build == 'fast'
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-arm64
+
+      - name: Upload the debug APK
+        if: inputs.build == 'debug'
         uses: actions/upload-artifact@v4
         with:
           name: ruach-debug-apk
           path: app/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
+
+      - name: Upload the fast test APK
+        if: inputs.build == 'fast'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruach-fast-test-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
