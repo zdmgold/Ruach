@@ -69,8 +69,14 @@ final class PlayerAssist {
       // How close to the edge the car is, from 0 (comfortable) to 1 (at it).
       final double edge = clampDouble((lateral.abs() - edgeStart * halfWidth) / ((1 - edgeStart) * halfWidth), 0, 1);
       final bool outward = toward.sign == lateral.sign || !car.projection.onTrack;
-      final double w = outward ? edge : 0;
-      steer = input.steer * (1 - w) + follow * w;
+      final double w = outward ? clampDouble(edge * 2.5, 0, 1) : 0;
+      // The guard aims back inside the comfortable part of the road.
+      final double inner = edgeStart * halfWidth;
+      final double guardLane = car.projection.onTrack ? clampDouble(lateral, -inner, inner) : 0;
+      final Vec2 guardTarget = race.geometry.positionAt(distance + look) + tangent.perpendicular * guardLane;
+      final double guardError = wrapAngle((guardTarget - car.state.position).angle - car.state.heading);
+      final double guard = clampDouble(guardError * 2.2, -1, 1);
+      steer = input.steer * (1 - w) + guard * w;
     }
     steer = clampDouble(steer, -1, 1);
 
