@@ -69,7 +69,12 @@ final class PlayerAssist {
       // How close to the edge the car is, from 0 (comfortable) to 1 (at it).
       final double edge = clampDouble((lateral.abs() - edgeStart * halfWidth) / ((1 - edgeStart) * halfWidth), 0, 1);
       final bool outward = toward.sign == lateral.sign || !car.projection.onTrack;
-      final double w = outward ? clampDouble(edge * 2.5, 0, 1) : 0;
+      // Turning further away from the way the road runs is also held back, so
+      // a finger held over cannot spin the car round.
+      final double roadAngle = wrapAngle(race.geometry.tangentAt(distance).angle - car.state.heading);
+      final bool awayFromRoad = toward.sign == -roadAngle.sign;
+      final double spin = awayFromRoad ? clampDouble((roadAngle.abs() - 0.5) / 0.5, 0, 1) : 0;
+      final double w = math.max(outward ? clampDouble(edge * 2.5, 0, 1) : 0, spin);
       // The guard aims back inside the comfortable part of the road.
       final double inner = edgeStart * halfWidth;
       final double guardLane = car.projection.onTrack ? clampDouble(lateral, -inner, inner) : 0;
