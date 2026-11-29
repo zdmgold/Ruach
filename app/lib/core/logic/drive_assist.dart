@@ -17,8 +17,8 @@ import 'package:ruach/core/models/vec2.dart';
 /// the car directly.
 final class PlayerAssist {
   const PlayerAssist({
-    this.edgeStart = 0.55,
-    this.cornerUse = 0.9,
+    this.edgeStart = 0.7,
+    this.cornerUse = 0.8,
     this.gripBonus = 1.25,
   });
 
@@ -57,7 +57,8 @@ final class PlayerAssist {
     final double lateral = car.projection.lateral;
     final double toward = (input.steer.abs() > steerThreshold) ? input.steer : 0;
     final double look = 10 + speed * 0.5;
-    final double lane = car.projection.onTrack ? clampDouble(lateral, -limit, limit) : 0;
+    // With no finger down the car also drifts gently back towards the middle.
+    final double lane = car.projection.onTrack ? clampDouble(lateral, -limit, limit) * 0.6 : 0;
     final Vec2 tangent = race.geometry.tangentAt(distance + look);
     final Vec2 target = race.geometry.positionAt(distance + look) + tangent.perpendicular * lane;
     final double error = wrapAngle((target - car.state.position).angle - car.state.heading);

@@ -26,14 +26,14 @@ abstract final class AiTuning {
 
   /// How much of the lateral grip a rival uses in corners, from the least to
   /// the most skilled.
-  static const double minCornerUse = 0.55;
-  static const double maxCornerUse = 0.92;
+  static const double minCornerUse = 0.8;
+  static const double maxCornerUse = 1.1;
 
   /// Pace multiplier by difficulty.
   static double difficultyPace(Difficulty d) => switch (d) {
-        Difficulty.easy => 0.9,
-        Difficulty.normal => 0.96,
-        Difficulty.hard => 1.0,
+        Difficulty.easy => 0.97,
+        Difficulty.normal => 1.0,
+        Difficulty.hard => 1.03,
       };
 
   /// Pace multiplier from rubber-banding. [gapMetres] is how far this car is
