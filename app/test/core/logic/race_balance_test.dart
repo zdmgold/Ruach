@@ -52,7 +52,7 @@ String _run(Track track, int seed, {required bool engaged}) {
     if (sim.phase == RacePhase.racing && !sim.player.projection.onTrack) {
       off++;
       if (events.length < 4 && (events.isEmpty || ticks - lastOff > 30)) {
-        final p = sim.player;
+        final RaceCar p = sim.player;
         events.add('[t${ticks ~/ 60} d${p.projection.distance.round()} lat${p.projection.lateral.toStringAsFixed(1)}/${p.projection.halfWidth.toStringAsFixed(1)} v${p.state.forwardSpeed.round()}${p.boosting ? 'B' : ''}]');
       }
       lastOff = ticks;
@@ -60,8 +60,9 @@ String _run(Track track, int seed, {required bool engaged}) {
   }
   final List<RacerStanding> st = sim.standings();
   final RacerStanding me = st.firstWhere((RacerStanding s) => s.isPlayer);
+  final String gaps = sim.cars.where((RaceCar c) => !c.isPlayer).map((RaceCar c) => (c.progress - sim.player.progress).round()).join(',');
   final String times = st.map((RacerStanding s) => '${s.isPlayer ? '*' : ''}${s.totalTime.inSeconds}${s.finished ? '' : 'x'}').join(' ');
-  return 'pos ${me.position} off $off ${events.join('')} times $times';
+  return 'pos ${me.position} off $off ${events.join('')} times $times gaps $gaps';
 }
 
 void main() {
