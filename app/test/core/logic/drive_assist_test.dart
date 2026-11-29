@@ -191,10 +191,10 @@ void main() {
   });
 
   group('catch-up', () {
-    test('a rival far ahead of the player eases off more than one behind pushes', () {
+    test('a rival far ahead of the player eases off, but never stops', () {
       final double ease = 1 - AiTuning.rubberBand(10000);
-      final double push = AiTuning.rubberBand(-10000) - 1;
-      expect(ease, greaterThan(push));
+      expect(ease, closeTo(AiTuning.rubberBandEase, 1e-9));
+      expect(ease, lessThan(0.2));
     });
 
     test('a rival far behind the player is pushed hard, so it stays in the pack', () {
