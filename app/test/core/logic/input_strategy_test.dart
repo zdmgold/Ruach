@@ -88,8 +88,32 @@ void main() {
     });
   });
 
+  group('TouchStrategy', () {
+    test('a finger near the edge is full lock, towards the middle is gentler', () {
+      expect(_hold(TouchStrategy(), const ControlSnapshot(right: true, dragSteer: 0.9), 1).steer, 1);
+      expect(_hold(TouchStrategy(), const ControlSnapshot(left: true, dragSteer: -0.9), 1).steer, -1);
+      final double gentle = _hold(TouchStrategy(), const ControlSnapshot(right: true, dragSteer: 0.3), 1).steer;
+      expect(gentle, inExclusiveRange(0.1, 0.9));
+    });
+
+    test('with no finger down the steering is zero', () {
+      expect(_hold(TouchStrategy(), const ControlSnapshot(dragSteer: 0.9), 1).steer, 0);
+    });
+
+    test('with only the side flags it turns that way', () {
+      expect(_hold(TouchStrategy(), const ControlSnapshot(left: true), 1).steer, -1);
+      expect(_hold(TouchStrategy(), const ControlSnapshot(right: true), 1).steer, 1);
+    });
+
+    test('speeding up is automatic and boost passes through', () {
+      final DriveInput i = _hold(TouchStrategy(), const ControlSnapshot(boost: true), 0.1);
+      expect(i.throttle, 1);
+      expect(i.boost, isTrue);
+    });
+  });
+
   test('the settings choose the strategy', () {
-    expect(InputStrategies.create(const Settings()), isA<ButtonsStrategy>());
+    expect(InputStrategies.create(const Settings()), isA<TouchStrategy>());
     expect(InputStrategies.create(const Settings(controlScheme: ControlScheme.dragSteer)), isA<DragSteerStrategy>());
     expect(InputStrategies.create(const Settings(controlScheme: ControlScheme.tilt)), isA<TiltStrategy>());
   });

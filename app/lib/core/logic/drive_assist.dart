@@ -6,24 +6,28 @@ import 'package:ruach/core/logic/race_rules.dart';
 import 'package:ruach/core/models/drive_input.dart';
 import 'package:ruach/core/models/vec2.dart';
 
-/// Makes the player's car easy to drive: it keeps to the road, slows for
-/// sharp corners by itself and holds the road well. The player's steering
-/// does not turn the wheel directly; it moves the lane the car aims for, so a
-/// touch on the left half drifts the car to the left of the road and a touch
-/// on the right half to the right, and letting go returns it to the middle.
-/// Boost and any brake the player asks for pass straight through.
+/// Makes the player's car easy to drive, like the "smart steering" of the
+/// popular kart games: the player steers directly with a finger, and the help
+/// keeps the car on the road (it takes over near the edge), follows the road
+/// by itself when no finger is down, slows for sharp corners and gives the
+/// car extra grip. Boost and any brake the player asks for pass straight
+/// through.
 ///
 /// Only the player's car uses it, and only in the app: the rules tests drive
 /// the car directly.
 final class PlayerAssist {
   const PlayerAssist({
-    this.laneShare = 0.65,
+    this.edgeStart = 0.55,
     this.cornerUse = 0.9,
     this.gripBonus = 1.25,
   });
 
-  /// How far to the side a full touch aims, as a share of half the road.
-  final double laneShare;
+  /// Where the road-edge help starts to take over, as a share of half the
+  /// road from the centreline.
+  final double edgeStart;
+
+  /// Steering smaller than this counts as no touch.
+  static const double steerThreshold = 0.05;
 
   /// How much of the sideways grip the automatic braking plans to use.
   final double cornerUse;
@@ -46,15 +50,29 @@ final class PlayerAssist {
     final double distance = car.projection.distance;
     final double halfWidth = car.projection.halfWidth;
 
-    // Steering: aim at a point ahead, shifted sideways by the player's touch.
+    // Steering. A finger on the screen steers the car directly. Close to the
+    // edge of the road the help takes over, so the car never leaves it; with
+    // no finger down the car follows the road in the lane it is in.
     final double limit = math.max(0.5, halfWidth - 1.6);
-    double offset = clampDouble(input.steer * laneShare * halfWidth, -limit, limit);
-    if (!car.projection.onTrack) offset = 0;
+    final double lateral = car.projection.lateral;
+    final double toward = (input.steer.abs() > steerThreshold) ? input.steer : 0;
     final double look = 10 + speed * 0.5;
+    final double lane = car.projection.onTrack ? clampDouble(lateral, -limit, limit) : 0;
     final Vec2 tangent = race.geometry.tangentAt(distance + look);
-    final Vec2 target = race.geometry.positionAt(distance + look) + tangent.perpendicular * offset;
+    final Vec2 target = race.geometry.positionAt(distance + look) + tangent.perpendicular * lane;
     final double error = wrapAngle((target - car.state.position).angle - car.state.heading);
-    final double steer = clampDouble(error * 2.2, -1, 1);
+    final double follow = clampDouble(error * 2.2, -1, 1);
+    double steer;
+    if (toward == 0) {
+      steer = follow;
+    } else {
+      // How close to the edge the car is, from 0 (comfortable) to 1 (at it).
+      final double edge = clampDouble((lateral.abs() - edgeStart * halfWidth) / ((1 - edgeStart) * halfWidth), 0, 1);
+      final bool outward = toward.sign == lateral.sign || !car.projection.onTrack;
+      final double w = outward ? edge : 0;
+      steer = input.steer * (1 - w) + follow * w;
+    }
+    steer = clampDouble(steer, -1, 1);
 
     // Speed: lift and brake for the corner ahead.
     final double grip = car.vehicle.grip * car.tuning.gripMultiplier;

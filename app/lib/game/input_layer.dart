@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:ruach/core/logic/input_strategy.dart';
+import 'package:ruach/core/logic/numeric.dart';
 import 'package:ruach/core/models/drive_input.dart';
 import 'package:ruach/core/models/settings.dart';
 import 'package:ruach/theme/app_icon.dart';
@@ -77,6 +78,8 @@ class InputLayer extends StatefulWidget {
     super.key,
     this.tilt,
     this.tiltAvailable = true,
+    this.changes,
+    this.boostReady,
   });
 
   /// Smallest size of a race control, in logical pixels.
@@ -96,6 +99,13 @@ class InputLayer extends StatefulWidget {
   /// Roll in radians from the tilt sensor; null if the scheme is not tilt.
   final Stream<double>? tilt;
   final bool tiltAvailable;
+
+  /// Tells the layer when to ask [boostReady] again (the race provider).
+  final Listenable? changes;
+
+  /// Whether the player has boost to spend; the boost button lights up when
+  /// it is true, so a child sees what to press.
+  final bool Function()? boostReady;
 
   @override
   State<InputLayer> createState() => _InputLayerState();
@@ -154,6 +164,16 @@ class _InputLayerState extends State<InputLayer> {
             final bool right = _pointers.values.any((double x) => x >= mid);
             c.left = left;
             c.right = right;
+            // Where the finger is sets how hard the car turns (see
+            // TouchStrategy): the average of the fingers down, as a share of
+            // half the screen from the middle.
+            c.dragSteer = _pointers.isEmpty
+                ? 0
+                : clampDouble(
+                    (_pointers.values.reduce((double a, double b) => a + b) / _pointers.length - mid) / mid,
+                    -1,
+                    1,
+                  );
             if (left != _leftDown || right != _rightDown) {
               setState(() {
                 _leftDown = left;
@@ -196,11 +216,15 @@ class _InputLayerState extends State<InputLayer> {
                 right: 0,
                 bottom: bottom,
                 child: Center(
-                  child: _RaceButton(
-                    label: widget.labels.boost,
-                    onChanged: (bool v) => c.boost = v,
-                    icon: AppIcons.boost,
-                    size: InputLayer.boostSize,
+                  child: ListenableBuilder(
+                    listenable: widget.changes ?? const _NoChange(),
+                    builder: (BuildContext context, Widget? child) => _RaceButton(
+                      label: widget.labels.boost,
+                      onChanged: (bool v) => c.boost = v,
+                      icon: AppIcons.boost,
+                      size: InputLayer.boostSize,
+                      glow: widget.boostReady?.call() ?? false,
+                    ),
                   ),
                 ),
               ),
@@ -322,9 +346,13 @@ class _RaceButton extends StatefulWidget {
     this.icon,
     this.child,
     this.size = InputLayer.buttonSize,
+    this.glow = false,
   });
 
   final double size;
+
+  /// Lit up in the accent colour: this is the button to press now.
+  final bool glow;
 
   final String label;
   final ValueChanged<bool> onChanged;
@@ -353,7 +381,7 @@ class _RaceButtonState extends State<_RaceButton> {
   @override
   Widget build(BuildContext context) {
     final AppThemeData theme = AppTheme.of(context);
-    final Color ink = _down ? theme.colors.onAccent : theme.colors.textPrimary;
+    final Color ink = (_down || widget.glow) ? theme.colors.onAccent : theme.colors.textPrimary;
     return Semantics(
       button: true,
       label: widget.label,
@@ -365,7 +393,7 @@ class _RaceButtonState extends State<_RaceButton> {
         onPointerCancel: (PointerCancelEvent _) => _set(false),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: _down ? theme.colors.accent : theme.colors.bgSecondary.withValues(alpha: 0.82),
+            color: (_down || widget.glow) ? theme.colors.accent : theme.colors.bgSecondary.withValues(alpha: 0.82),
             borderRadius: BorderRadius.circular(AppRadii.hero),
             border: Border.all(color: theme.colors.border, width: AppStroke.hairline),
           ),
@@ -420,4 +448,15 @@ class _SideHint extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A [Listenable] that never changes, for a layer with nothing to listen to.
+class _NoChange implements Listenable {
+  const _NoChange();
+
+  @override
+  void addListener(VoidCallback listener) {}
+
+  @override
+  void removeListener(VoidCallback listener) {}
 }

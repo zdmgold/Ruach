@@ -189,6 +189,8 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
         ),
         Positioned.fill(
           child: InputLayer(
+            changes: race,
+            boostReady: () => race.simulation?.player.meter.canSpend ?? false,
             controller: _controller,
             settings: settings,
             tilt: widget.tilt,

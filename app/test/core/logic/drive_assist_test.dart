@@ -23,6 +23,11 @@ RaceSimulation _sim({int rivals = 0, bool pads = false, bool orbs = false, int l
   );
 }
 
+/// A steering value that moves the player towards [target] metres from the
+/// centreline, the way a finger would.
+double _toward(RaceSimulation sim, double target) =>
+    ((target - sim.player.projection.lateral) * 0.25).clamp(-0.6, 0.6).toDouble();
+
 void main() {
   group('PlayerAssist', () {
     test('with no touch at all the car stays on the road and finishes', () {
@@ -38,7 +43,7 @@ void main() {
       expect(onTrack / sim.raceTick, greaterThan(0.95));
     });
 
-    test('touching right moves the car to the right of the road, left to the left', () {
+    test('steering right moves the car to the right of the road, left to the left', () {
       double meanLateral(double steer) {
         final RaceSimulation sim = _sim();
         double total = 0;
@@ -58,7 +63,7 @@ void main() {
       expect(right, greaterThan(left + 2));
     });
 
-    test('a touch never takes the car off the road', () {
+    test('a finger held hard over never takes the car off the road', () {
       final RaceSimulation sim = _sim();
       int off = 0;
       for (int i = 0; i < 60 * 60; i++) {
@@ -129,14 +134,13 @@ void main() {
 
     test('driving over a pad starts a boost', () {
       final RaceSimulation sim = _sim(pads: true, laps: 3);
-      const double half = 7;
       bool sawBoost = false;
       for (int i = 0; i < 60 * 150 && sim.phase != RacePhase.finished; i++) {
         double steer = 0;
         for (final BoostPad pad in sim.pads) {
           final double ahead = (pad.distance - sim.player.projection.distance) % sim.geometry.length;
           if (ahead < 80) {
-            steer = (pad.lateral / (0.65 * half)).clamp(-1.0, 1.0).toDouble();
+            steer = _toward(sim, pad.lateral);
             break;
           }
         }
@@ -171,13 +175,12 @@ void main() {
 
     test('taking orbs fills the boost bar, and they are gone until the next lap', () {
       final RaceSimulation sim = _sim(orbs: true, laps: 3);
-      const double half = 7;
       for (int i = 0; i < 60 * 25; i++) {
         double steer = 0;
         for (final BoostOrb orb in sim.orbs) {
           final double ahead = (orb.distance - sim.player.projection.distance) % sim.geometry.length;
           if (ahead < 60) {
-            steer = (orb.lateral / (0.65 * half)).clamp(-1.0, 1.0).toDouble();
+            steer = _toward(sim, orb.lateral);
             break;
           }
         }

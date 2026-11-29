@@ -107,6 +107,47 @@ final class DragSteerStrategy implements DriveInputStrategy {
   void reset() => _steer = 0;
 }
 
+/// Touch steering, the default: the finger steers the car directly. Where the
+/// finger is on the screen sets how hard the car turns, from a gentle turn
+/// near the middle to full lock towards the edge, and sliding the finger
+/// changes it at once. With no finger down the steering is zero and the
+/// driving help follows the road. With only the left and right flags set
+/// (no position) it falls back to a simple left or right.
+final class TouchStrategy implements DriveInputStrategy {
+  /// Finger position (0 to 1 of half the screen) that gives full lock.
+  static const double fullLockAt = 0.65;
+  static const double deadZone = 0.06;
+
+  /// How fast the steering follows the finger, in full-lock units per second.
+  static const double follow = 9;
+
+  double _steer = 0;
+
+  @override
+  DriveInput read(ControlSnapshot s, double dt) {
+    final bool touching = s.left || s.right;
+    double target = 0;
+    if (touching) {
+      if (s.dragSteer.abs() > 1e-9) {
+        final double raw = clampDouble(s.dragSteer / fullLockAt, -1, 1);
+        target = raw.abs() < deadZone ? 0 : raw;
+      } else {
+        target = (s.right ? 1.0 : 0.0) - (s.left ? 1.0 : 0.0);
+      }
+    }
+    _steer = _approach(_steer, target, follow, dt);
+    return DriveInput.clamped(
+      steer: _steer,
+      throttle: s.brake ? 0 : 1,
+      brake: s.brake ? 1 : 0,
+      boost: s.boost,
+    );
+  }
+
+  @override
+  void reset() => _steer = 0;
+}
+
 /// Phone tilt steers. [calibration] is the rest angle from the calibration
 /// screen; [sensitivity] scales the response (0.25 to 2).
 final class TiltStrategy implements DriveInputStrategy {
@@ -148,7 +189,8 @@ final class TiltStrategy implements DriveInputStrategy {
 abstract final class InputStrategies {
   /// The strategy for the player's saved settings.
   static DriveInputStrategy create(Settings settings) => switch (settings.controlScheme) {
-        ControlScheme.halves || ControlScheme.buttons => ButtonsStrategy(),
+        ControlScheme.halves => TouchStrategy(),
+        ControlScheme.buttons => ButtonsStrategy(),
         ControlScheme.dragSteer => DragSteerStrategy(),
         ControlScheme.tilt => TiltStrategy(
             calibration: settings.tiltCalibration,
