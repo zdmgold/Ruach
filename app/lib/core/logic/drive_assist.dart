@@ -63,6 +63,7 @@ final class PlayerAssist {
     final double error = wrapAngle((target - car.state.position).angle - car.state.heading);
     final double follow = clampDouble(error * 2.2, -1, 1);
     double steer;
+    double guarding = 0;
     if (toward == 0) {
       steer = follow;
     } else {
@@ -81,6 +82,7 @@ final class PlayerAssist {
       final Vec2 guardTarget = race.geometry.positionAt(distance + look) + tangent.perpendicular * guardLane;
       final double guardError = wrapAngle((guardTarget - car.state.position).angle - car.state.heading);
       final double guard = clampDouble(guardError * 2.2, -1, 1);
+      guarding = w;
       steer = input.steer * (1 - w) + guard * w;
     }
     steer = clampDouble(steer, -1, 1);
@@ -92,7 +94,7 @@ final class PlayerAssist {
     final double turn = race.geometry.curvatureAhead(distance, span).abs();
     final double radius = turn < 0.02 ? 2000 : span / turn;
     final double wanted = math.sqrt(lateralLimit * radius);
-    double throttle = input.throttle;
+    double throttle = guarding > 0.3 ? input.throttle * 0.4 : input.throttle;
     double brake = input.brake;
     if (speed > wanted * 1.03) {
       throttle = 0;
