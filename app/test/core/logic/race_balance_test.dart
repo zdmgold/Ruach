@@ -33,6 +33,8 @@ String _run(Track track, int seed, {required bool engaged}) {
   int ticks = 0;
   int off = 0;
   int stuck = 0;
+  int lastOff = 0;
+  final List<String> events = <String>[];
   while (sim.phase != RacePhase.finished && ticks < 60 * 500) {
     double steer = 0;
     if (engaged) {
@@ -48,13 +50,20 @@ String _run(Track track, int seed, {required bool engaged}) {
     }
     sim.step(DriveInput(steer: steer, throttle: 1, boost: engaged && sim.player.meter.canSpend));
     ticks++;
-    if (sim.phase == RacePhase.racing && !sim.player.projection.onTrack) off++;
+    if (sim.phase == RacePhase.racing && !sim.player.projection.onTrack) {
+      off++;
+      if (events.length < 4 && (events.isEmpty || ticks - lastOff > 30)) {
+        final p = sim.player;
+        events.add('[t${ticks ~/ 60} d${p.projection.distance.round()} lat${p.projection.lateral.toStringAsFixed(1)}/${p.projection.halfWidth.toStringAsFixed(1)} v${p.state.forwardSpeed.round()}${p.boosting ? 'B' : ''}]');
+      }
+      lastOff = ticks;
+    }
     if (sim.phase == RacePhase.racing && sim.player.state.forwardSpeed < 3) stuck++;
   }
   final List<RacerStanding> st = sim.standings();
   final RacerStanding me = st.firstWhere((RacerStanding s) => s.isPlayer);
   final String times = st.map((RacerStanding s) => '${s.isPlayer ? '*' : ''}${s.totalTime.inSeconds}${s.finished ? '' : 'x'}').join(' ');
-  return 'pos ${me.position} off $off slow $stuck times $times';
+  return 'pos ${me.position} off $off ${events.join('')} times $times';
 }
 
 void main() {
