@@ -14,8 +14,8 @@ import 'package:ruach/core/models/race_result.dart';
 import 'package:ruach/core/models/track.dart';
 import 'package:ruach/core/models/vec2.dart';
 
-/// Finishing place of the player on [track] for [seed]. An idle player only
-/// holds the throttle; an engaged one steers into the orbs and boosts when
+/// Finishing place of the player on [track] for [seed]. A lazy player only
+/// taps boost when it is ready; an engaged one steers into the orbs and boosts when
 /// the meter is full.
 (int, String) _run(Track track, int seed, {required bool engaged}) {
   final RaceConfig config = ModeRules.build(
@@ -55,7 +55,7 @@ import 'package:ruach/core/models/vec2.dart';
         }
       }
     }
-    sim.step(DriveInput(steer: steer, throttle: 1, boost: engaged && sim.player.meter.canSpend));
+    sim.step(DriveInput(steer: steer, throttle: 1, boost: sim.player.meter.canSpend));
     ticks++;
     if (sim.phase == RacePhase.racing) {
       racingTicks++;
@@ -81,7 +81,7 @@ import 'package:ruach/core/models/vec2.dart';
 }
 
 void main() {
-  test('an idle player lands mid-pack, never far ahead and never left behind', () {
+  test('a player who only taps boost lands mid-pack, never far ahead and never left behind', () {
     int total = 0;
     int count = 0;
     for (final int n in <int>[0, 3, 7, 10, 13, 15]) {

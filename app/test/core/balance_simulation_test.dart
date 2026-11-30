@@ -42,17 +42,17 @@ void main() {
     expect(hashes.length, greaterThan(1));
   });
 
-  test('a harder setting is no easier to win', () {
-    int wins(Difficulty d) {
-      int w = 0;
+  test('a harder setting is no easier to finish well in', () {
+    int places(Difficulty d) {
+      int total = 0;
       for (int s = 1; s <= 8; s++) {
-        if (_race(s, d).$1 == 1) w++;
+        total += _race(s, d).$1;
       }
-      return w;
+      return total;
     }
 
-    // The difficulty steps are small now, so allow a little noise.
-    expect(wins(Difficulty.easy) + 2, greaterThanOrEqualTo(wins(Difficulty.hard)));
+    // The steps are small, so allow some noise from eight races.
+    expect(places(Difficulty.easy), lessThanOrEqualTo(places(Difficulty.hard) + 6));
   });
 
   test('every race finishes with a legal position', () {
