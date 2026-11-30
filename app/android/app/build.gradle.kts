@@ -52,6 +52,12 @@ android {
 
     buildTypes {
         release {
+            // R8 removed the generated Room database class that WorkManager
+            // (pulled in by the ads SDK) creates at start-up, which crashed the
+            // release app on launch. Shrinking stays off until keep rules are
+            // proven on a device (docs/decisions.md D-053).
+            isMinifyEnabled = false
+            isShrinkResources = false
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
             } else {
