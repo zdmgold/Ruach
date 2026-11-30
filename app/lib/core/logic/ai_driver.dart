@@ -121,7 +121,7 @@ final class AiDriver implements CarController {
     final double turn = race.geometry.curvatureAhead(distance, span).abs();
     final double radius = turn < 0.02 ? 2000 : span / turn;
     final double cornerSpeed = math.sqrt(lateralLimit * radius);
-    final double topSpeed = car.vehicle.maxSpeed * pace;
+    final double topSpeed = car.vehicle.maxSpeed * pace * (car.boosting ? car.vehicle.boost.topSpeedMultiplier : 1);
     final double wanted = math.min(cornerSpeed, topSpeed);
 
     double throttle = 1;
