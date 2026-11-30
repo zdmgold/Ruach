@@ -1,0 +1,76 @@
+name: smoke_apk
+
+# Manual only. Builds the release-mode APK for an x86_64 emulator, starts it,
+# taps the screen and keeps the log, so a crash on launch or touch can be read
+# without a phone.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build the release APK for x86_64
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-x64
+
+      - name: Start it on an emulator and tap
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          ram-size: 3072M
+          disable-animations: true
+          script: |
+            adb install -r app/build/app/outputs/flutter-apk/app-release.apk
+            adb logcat -c
+            adb shell monkey -p com.zdmgold.ruach -c android.intent.category.LAUNCHER 1
+            sleep 20
+            adb shell input tap 200 800
+            sleep 3
+            adb shell input tap 540 1200
+            sleep 3
+            adb shell input swipe 200 1200 700 1200 500
+            sleep 5
+            adb logcat -d > smoke-logcat.txt
+            adb exec-out screencap -p > smoke-screen.png
+            adb shell pidof com.zdmgold.ruach || echo "APP NOT RUNNING"
+            grep -E "FATAL|AndroidRuntime|signal [0-9]+|Fatal signal|ruach" smoke-logcat.txt | head -80
+
+      - name: Keep the log and screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-apk-log
+          path: |
+            smoke-logcat.txt
+            smoke-screen.png
