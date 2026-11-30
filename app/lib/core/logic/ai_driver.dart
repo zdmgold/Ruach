@@ -143,7 +143,7 @@ final class AiDriver implements CarController {
     final bool boost = car.meter.canSpend &&
         !car.boosting &&
         turn < 0.2 &&
-        _rng.nextDouble() < 0.02 * (0.5 + rival.skill);
+        _rng.nextDouble() < 0.06 * (0.5 + rival.skill);
 
     return DriveInput(steer: steer, throttle: throttle, brake: brake, boost: boost);
   }

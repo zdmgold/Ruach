@@ -105,6 +105,7 @@ final class RaceSimulation {
         List<Vehicle>.filled(config.rivals.length, config.vehicle);
     orbs = boostOrbs ? BoostOrbs.forTrack(config.track, geometry) : const <BoostOrb>[];
     _orbLap = List<int>.filled(orbs.length, -1);
+    _rivalOrbLap = List<List<int>>.generate(config.fieldSize, (_) => List<int>.filled(orbs.length, -1));
     pads = boostPads ? BoostPads.forTrack(config.track, geometry) : const <BoostPad>[];
     // Rivals get the same stabilising grip as the player so they stay on the
     // road at the speeds they plan for.
@@ -183,6 +184,9 @@ final class RaceSimulation {
 
   /// For each orb, the lap the player last took it on (-1 for never).
   late final List<int> _orbLap;
+
+  /// For each car and orb, the lap that car last took it on (rivals only).
+  late final List<List<int>> _rivalOrbLap;
 
   /// How many orbs the player has taken in this race.
   int orbsTaken = 0;
@@ -319,6 +323,9 @@ final class RaceSimulation {
         }
       }
     }
+    if (orbs.isNotEmpty && !car.isPlayer && !car.finished && !car.eliminated) {
+      _rivalTakesOrbs(car);
+    }
     if (pads.isNotEmpty && !car.finished && !car.eliminated) {
       for (final BoostPad pad in pads) {
         if (BoostPads.hit(pad, car.projection.distance, car.projection.lateral, geometry.length)) {
@@ -396,6 +403,24 @@ final class RaceSimulation {
     if (_phase == RacePhase.finished) return;
     _phase = RacePhase.finished;
     _finishTick = _raceTick;
+  }
+
+  /// Rivals do not steer to the drops, so as one passes a drop it takes it with
+  /// a chance that rises with its skill. The roll comes from the race seed, the
+  /// car, the drop and the lap, so a race replays the same.
+  void _rivalTakesOrbs(RaceCar car) {
+    final double skill = car.rival?.skill ?? 0.5;
+    final double chance = 0.45 + 0.5 * skill;
+    final int lap = car.tracker.lap;
+    final List<int> taken = _rivalOrbLap[car.index];
+    for (int i = 0; i < orbs.length; i++) {
+      if (taken[i] == lap) continue;
+      if (!BoostOrbs.hit(orbs[i], car.projection.distance, orbs[i].lateral, geometry.length)) continue;
+      taken[i] = lap;
+      int h = config.seed * 73856093 ^ car.index * 19349663 ^ i * 83492791 ^ lap * 2654435;
+      h = (h ^ (h >> 13)) * 1274126177 & 0x7fffffff;
+      if ((h % 1000) / 1000 < chance) car.meter.grant(BoostOrbs.value);
+    }
   }
 
   /// Every car's result, ranked. Cars that had not finished when the race
