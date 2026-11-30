@@ -1,3 +1,4 @@
+import 'package:ruach/core/logic/race_score.dart';
 import 'package:ruach/core/models/progress.dart';
 import 'package:ruach/core/models/race_config.dart';
 
@@ -22,6 +23,13 @@ abstract final class StarRules {
     if (position <= 2) return 2;
     if (position <= 4) return 1;
     return 0;
+  }
+
+  /// A finisher who took at least [RaceScore.starShare] of the golden drops
+  /// earns one extra star, up to three.
+  static int withDrops(int stars, {required int drops, required int total}) {
+    if (stars <= 0 || stars >= 3) return stars;
+    return RaceScore.earnsStar(drops, total) ? stars + 1 : stars;
   }
 
   /// Stars for a Time Trial from the best lap and the track's par lap.

@@ -50,6 +50,9 @@ final class RaceResult {
     required this.standings,
     required this.stars,
     required this.cleanDrivingScore,
+    this.dropsTaken = 0,
+    this.dropsTotal = 0,
+    this.fullLines = 0,
   })  : assert(standings.isNotEmpty, 'a race has at least one car'),
         assert(
           standings.where((RacerStanding s) => s.isPlayer).length == 1,
@@ -73,6 +76,12 @@ final class RaceResult {
 
   /// Share of the race the player drove cleanly, 0 to 1.
   final double cleanDrivingScore;
+
+  /// Golden drops the player took, how many were on the road in all, and how
+  /// many lines of three were taken in full.
+  final int dropsTaken;
+  final int dropsTotal;
+  final int fullLines;
 
   /// The player's standing.
   RacerStanding get player =>

@@ -184,6 +184,8 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
               positionSemantic: l.hudPositionSemantic,
               lapSemantic: l.hudLapSemantic,
               timeSemantic: l.hudTimeSemantic,
+              drops: l.hudDrops,
+              dropsSemantic: l.hudDropsSemantic,
             ),
           ),
         ),

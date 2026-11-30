@@ -191,6 +191,13 @@ final class RaceSimulation {
   /// How many orbs the player has taken in this race.
   int orbsTaken = 0;
 
+  /// Lines of three orbs the player took in full, and the count per line.
+  int fullLines = 0;
+  final Map<int, int> _lineTaken = <int, int>{};
+
+  /// How many orbs were on the road over the whole race.
+  int get orbsTotal => orbs.length * config.laps;
+
   /// Whether orb [index] can still be taken by the player on this lap.
   bool orbAvailable(int index) => _orbLap[index] != player.tracker.lap;
 
@@ -319,6 +326,10 @@ final class RaceSimulation {
             BoostOrbs.hit(orbs[i], car.projection.distance, car.projection.lateral, geometry.length)) {
           _orbLap[i] = lap;
           orbsTaken++;
+          final int line = lap * 100000 + i ~/ 3;
+          final int inLine = (_lineTaken[line] ?? 0) + 1;
+          _lineTaken[line] = inLine;
+          if (inLine == 3) fullLines++;
           car.meter.grant(BoostOrbs.value);
         }
       }
@@ -454,6 +465,9 @@ final class RaceSimulation {
         standings: standings(),
         stars: stars,
         cleanDrivingScore: cleanDrivingScore,
+        dropsTaken: orbsTaken,
+        dropsTotal: orbsTotal,
+        fullLines: fullLines,
       );
 
   /// A number that summarises the state of the race, for determinism tests:

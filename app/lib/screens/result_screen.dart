@@ -16,6 +16,7 @@ import 'package:ruach/providers/feedback_provider.dart';
 import 'package:ruach/providers/race_provider.dart';
 import 'package:ruach/screens/milestone_block.dart';
 import 'package:ruach/screens/routes.dart';
+import 'package:ruach/screens/score_card.dart';
 import 'package:ruach/screens/verse_block.dart';
 import 'package:ruach/theme/app_theme.dart';
 import 'package:ruach/theme/icons.dart';
@@ -256,6 +257,13 @@ class _ResultScreenState extends State<ResultScreen> {
                 style: theme.type.title1.copyWith(color: theme.colors.textPrimary),
               ),
             ),
+            if (!escape) ...<Widget>[
+              const SizedBox(height: AppSpacing.s16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+                child: ScoreCard(result: r, showPlace: r.mode != RaceMode.timeTrial),
+              ),
+            ],
             const SizedBox(height: AppSpacing.s16),
             Center(
               child: StarBadge(

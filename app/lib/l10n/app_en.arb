@@ -341,6 +341,28 @@
     }
   },
   "hudLapSemantic": "Lap {lap} of {laps}",
+  "hudDrops": "{taken}/{total}",
+  "@hudDrops": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hudDropsSemantic": "Golden drops {taken} of {total}",
+  "@hudDropsSemantic": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "@hudLapSemantic": {
     "placeholders": {
       "lap": {
@@ -395,6 +417,11 @@
   "resultNextTrack": "Next track",
   "resultHome": "Home",
   "resultNewBest": "New best lap",
+  "resultScoreTitle": "Points",
+  "resultScoreTotal": "Total points",
+  "resultScorePlace": "Finishing place",
+  "resultScoreDrops": "Golden drops",
+  "resultScoreLines": "Full lines",
   "resultTime": "Time {time}",
   "@resultTime": {
     "placeholders": {

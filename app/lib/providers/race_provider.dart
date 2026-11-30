@@ -203,7 +203,11 @@ final class RaceProvider extends ChangeNotifier {
           config.track.parLapSeconds,
         ),
       RaceMode.escapeRun => StarRules.forEscape(_escapeMetres),
-      _ => StarRules.forPosition(me.position, finished: me.finished),
+      _ => StarRules.withDrops(
+          StarRules.forPosition(me.position, finished: me.finished),
+          drops: draft.dropsTaken,
+          total: draft.dropsTotal,
+        ),
     };
     _result = sim.toResult(stars: stars);
     _stage = RaceStage.finished;

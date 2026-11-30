@@ -32,6 +32,8 @@ HudLabels get _labels => HudLabels(
       positionSemantic: (int p, int f) => 'Position $p of $f',
       lapSemantic: (int l, int n) => 'Lap $l of $n',
       timeSemantic: (String t) => 'Time $t',
+      drops: (int a, int b) => '$a/$b',
+      dropsSemantic: (int a, int b) => 'Golden drops $a of $b',
     );
 
 const InputLabels _inputLabels = InputLabels(

@@ -31,6 +31,8 @@ final class HudLabels {
     required this.positionSemantic,
     required this.lapSemantic,
     required this.timeSemantic,
+    required this.drops,
+    required this.dropsSemantic,
   });
 
   /// "3/6".
@@ -65,6 +67,12 @@ final class HudLabels {
 
   /// "Time 01:02.33".
   final String Function(String time) timeSemantic;
+
+  /// "12/27": golden drops taken and on the road.
+  final String Function(int taken, int total) drops;
+
+  /// "Golden drops 12 of 27".
+  final String Function(int taken, int total) dropsSemantic;
 }
 
 /// The overlay drawn over the race: position, lap, time, boost, minimap,
@@ -167,6 +175,30 @@ class _Hud extends StatelessWidget {
                   semanticValue: labels.boostValue(player.meter.fullSegments, 3),
                 ),
               ),
+              if (sim.orbsTotal > 0) ...<Widget>[
+                const SizedBox(height: AppSpacing.s8),
+                Semantics(
+                  label: labels.dropsSemantic(sim.orbsTaken, sim.orbsTotal),
+                  excludeSemantics: true,
+                  child: _Panel(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: WorldColors.orbCore,
+                            border: Border.fromBorderSide(BorderSide(color: Color(0xFFFFFFFF), width: 2)),
+                          ),
+                          child: SizedBox(width: 18, height: 18),
+                        ),
+                        const SizedBox(width: AppSpacing.s8),
+                        Text(labels.drops(sim.orbsTaken, sim.orbsTotal), style: theme.type.callout),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               if (escape != null && !counting) ...<Widget>[
                 const SizedBox(height: AppSpacing.s8),
                 _Panel(
