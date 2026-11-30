@@ -54,6 +54,7 @@ All rows marked Proposed in blueprint section 1 were confirmed by the owner on 2
 | p6e | Feel pass: lane-aiming assist, auto-braking, boost pads and stronger boost, chunky vehicles, sixteen distinct track shapes and landmarks | D-050 |
 | p6f | Boost orbs and button, rivals stay in the pack, lazy track build, fast release-mode test build | D-051 |
 | p6g | Finger steering with road help, glowing boost, rivals tuned so the player's actions decide the race | D-052 |
+| p6h | Release crash on launch fixed (R8 off), emulator smoke workflow | D-053 |
 | p7a to p8c | Not started | See blueprint section 10 |
 
 ## Open items
@@ -392,4 +393,9 @@ Why: the third feel test found the player still "does nothing": idle cars won, r
 - Boost button lights up (accent fill) when the meter is full.
 - Rivals: stabilising grip is now shared with them (they plan corners with it), corner use 0.75 to 1.0 by skill, difficulty pace 0.97/1.0/1.03, skill sets pace 0.94 to 1.04. Result of the balance report (`race_balance_test.dart`, six journey tracks): an idle car finishes 2nd to 6th, average 4.7, usually within 1 to 2 s of the pack; a player who collects orbs and boosts on straight tracks wins by hundreds of metres. Asserted: idle average place between 2.5 and 5.5.
 - Known: the test bot that steers to orbs hugs the road edge on twisty tracks and gains little there; a real finger should do better. To judge on a phone.
+
+## D-053 (p6h) Release crash on launch
+Why: the fast (release) test APK crashed straight away on a phone. Reproduced with the new manual workflow `smoke_apk` (release APK on an x86_64 emulator, launch, taps, swipe, logcat): R8 removed `androidx.work.impl.WorkDatabase` (a generated Room class that WorkManager creates at start-up), so `InitializationProvider` threw before the first screen.
+- Fix: `isMinifyEnabled = false` and `isShrinkResources = false` for the release build type. Bigger APK, safe start. Turn shrinking back on only with keep rules proven by `smoke_apk` (p7b, before the store build).
+- `smoke_apk` stays as the check that a release build starts and survives taps; the finding line to read is `APP NOT RUNNING` or `FATAL EXCEPTION` in its log. Run result after the fix: app running, no fatal exception.
 
