@@ -55,6 +55,7 @@ All rows marked Proposed in blueprint section 1 were confirmed by the owner on 2
 | p6f | Boost orbs and button, rivals stay in the pack, lazy track build, fast release-mode test build | D-051 |
 | p6g | Finger steering with road help, glowing boost, rivals tuned so the player's actions decide the race | D-052 |
 | p6h | Release crash on launch fixed (R8 off), emulator smoke workflow | D-053 |
+| p6i | Golden drop scoring and results card, rivals boost and collect drops | D-054 |
 | p7a to p8c | Not started | See blueprint section 10 |
 
 ## Open items
@@ -398,4 +399,13 @@ Why: the third feel test found the player still "does nothing": idle cars won, r
 Why: the fast (release) test APK crashed straight away on a phone. Reproduced with the new manual workflow `smoke_apk` (release APK on an x86_64 emulator, launch, taps, swipe, logcat): R8 removed `androidx.work.impl.WorkDatabase` (a generated Room class that WorkManager creates at start-up), so `InitializationProvider` threw before the first screen.
 - Fix: `isMinifyEnabled = false` and `isShrinkResources = false` for the release build type. Bigger APK, safe start. Turn shrinking back on only with keep rules proven by `smoke_apk` (p7b, before the store build).
 - `smoke_apk` stays as the check that a release build starts and survives taps; the finding line to read is `APP NOT RUNNING` or `FATAL EXCEPTION` in its log. Run result after the fix: app running, no fatal exception.
+
+## D-054 (p6i) Golden drops score; rivals boost like the player
+Why: the user found the rivals still dragging behind and wanted the golden drops to count as part of the game, with the points shown clearly at the top of the results. The player's boost stays strong; the rivals are brought up to match it, so wins are close.
+- Rivals: they take drops as they pass (chance 0.45 + 0.5 x skill, rolled from the race seed, so races replay the same), boost on the same straights the player can (no tight corner ahead, `turn < 0.35`) and as soon as the meter is full. Found and fixed: the rival driver braked back to normal top speed while boosting, so their boost did nothing. Corner-planning and top speed now use the boost multiplier while it lasts. Rival pace factor 0.92 to 1.02 by skill.
+- Balance report (`race_balance_test.dart`, lazy player who only taps boost, six tracks): places 2, 3, 6, 2, 3, 2 (average 3.0), rivals within about a second of each other. A player who steers well into the drops on the straighter tracks wins by roughly 2 s. Asserted: average place between 2.5 and 5.5. The orb-chasing test bot steers badly on twisty tracks, so it is only printed, not asserted.
+- Points (`RaceScore`): 10 per drop, 20 per full line of three, place points 500/400/300/200/100/50 for 1st to 6th, none for a non-finisher. Shown on the result in `ScoreCard` at the top: big total, then place, golden drops (taken/total) and full lines with the points each gave. Not shown for Escape Run; Time Trial hides the place line.
+- Stars: position stars unchanged (top 4, top 2, win); taking at least 70 percent of the drops adds one star, up to three (`StarRules.withDrops`).
+- Race HUD: a gold drop icon and `taken/total` under the boost meter. `RaceResult` carries `dropsTaken`, `dropsTotal`, `fullLines`.
+- Not built yet: best points saved per track, a pop-up for each drop and streak, a rival-drop count on the result. Strings added in all 11 languages (`hudDrops`, `hudDropsSemantic`, `resultScore*`).
 
