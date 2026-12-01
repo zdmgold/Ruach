@@ -60,7 +60,9 @@ All rows marked Proposed in blueprint section 1 were confirmed by the owner on 2
 | p6k | Player-only power-ups, auto-collected drops, comeback boost, mid-grid start | D-056 |
 | p6l | Thumb cluster, boost pips, power-up panel redesign, test-build stats | D-057 |
 | p6m | Boost back in the centre with left and right beside it, best points per track, drop pop-up | D-058 |
-| p7a to p8c | Not started | See blueprint section 10 |
+| p6n | Double Gifts (opt-in video after a race adds that race's Gifts again) | D-059 |
+| p7c-1 | Store listings in 11 languages (drafts), data-safety draft, screenshot plan, runbook | D-059 |
+| p7a (icon), p7b, p7c (final website), p8a to p8c | Not started | See blueprint section 10 |
 
 ## Open items
 
@@ -443,3 +445,8 @@ Why: the user wanted boost left exactly in the bottom centre (D-057 had moved it
 - Best points: `Progress.bestPoints` by the star key (mode and track), saved on commit for every mode except Escape Run; the result screen shows a "Best points" chip, accent and "New best points" when beaten.
 - A "+10" (times Gold rush) floats up beside the drop counter in the HUD when a drop is taken.
 - Still to build: Double Gifts, a race-playing emulator check.
+
+## D-059 (p6n, p7c-1) Double Gifts and the store documents
+- Double Gifts: after a race that gave Gifts, a "Double your Gifts (+n)" row with the gold Watch pill offers one rewarded video; on success the same number of Gifts is added again, once per race (`RaceProvider.doubleGifts`). It is the player's choice, uncapped across races, and never required. Gifts are still earned by play; the video only repeats what the race gave. The shared `WatchPill` widget is used by this row and the power-up panel.
+- `store_submission/`: listings in all 11 languages (machine drafts, only English is mine to vouch for; titles within 30 and short descriptions within 80 characters), `data_safety.md` (what the app does with data, AdMob, the open audience question, owner-only console steps), `screenshot_plan.md`. `docs/runbook.md` explains checks, test builds and the store release steps.
+- Nothing has been entered in any store console. The icon concept (p7a), signing (p7b), the final website and the Bible reader (p8) remain.
