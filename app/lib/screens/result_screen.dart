@@ -31,6 +31,7 @@ import 'package:ruach/widgets/nav_bar.dart';
 import 'package:ruach/widgets/primary_button.dart';
 import 'package:ruach/widgets/screen_frame.dart';
 import 'package:ruach/widgets/star_badge.dart';
+import 'package:ruach/widgets/watch_pill.dart';
 
 /// After a race: stars, Gifts, a verse, and the ways to go on. The result is
 /// saved once when the screen opens; an interstitial may follow the save.
@@ -67,6 +68,7 @@ class _ResultScreenState extends State<ResultScreen> {
   Timer? _reveal;
   int _starsShown = 0;
   int _giftsShown = 0;
+  bool _doubling = false;
 
   @override
   void dispose() {
@@ -153,6 +155,17 @@ class _ResultScreenState extends State<ResultScreen> {
       racesFinished: scope.progress.value.racesFinished,
       watchedRewardedThisRace: !scope.race.used.isNone,
     );
+  }
+
+  Future<void> _doubleGifts(AppScope scope) async {
+    if (_doubling) return;
+    _doubling = true;
+    final bool earned = await scope.ads.showRewarded();
+    if (earned) {
+      final int extra = await scope.race.doubleGifts();
+      if (mounted && extra > 0) setState(() => _giftsShown += extra);
+    }
+    _doubling = false;
   }
 
   VerseMoment _moment(RaceResult r) {
@@ -300,6 +313,13 @@ class _ResultScreenState extends State<ResultScreen> {
                   if (next != null) const SizedBox(height: AppSpacing.s8),
                   PrimaryButton(label: l.resultRaceAgain, onPressed: () => _again(r)),
                   const SizedBox(height: AppSpacing.s8),
+                  if (_saved && gifts > 0 && !race.giftsDoubled && scope.ads.rewardedAllowed)
+                    AppRow(
+                      icon: AppIcons.gift,
+                      label: l.resultDoubleGifts(gifts),
+                      trailing: WatchPill(label: l.powerUpWatch),
+                      onTap: () => unawaited(_doubleGifts(scope)),
+                    ),
                   if (canBoost)
                     AppRow(
                       icon: AppIcons.boost,

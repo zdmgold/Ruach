@@ -53,6 +53,7 @@ final class RaceProvider extends ChangeNotifier {
   double _escapeMetres = 0;
   bool _committed = false;
   int _giftsGained = 0;
+  bool _giftsDoubled = false;
   bool _newBestLap = false;
   bool _newBestPoints = false;
   int _points = 0;
@@ -110,6 +111,20 @@ final class RaceProvider extends ChangeNotifier {
   /// Gifts gained by the last committed result.
   int get giftsGained => _giftsGained;
 
+  /// True once the player has watched a video to double those Gifts.
+  bool get giftsDoubled => _giftsDoubled;
+
+  /// Doubles the Gifts of the committed race once: the player gets the same
+  /// number again. Returns the Gifts added (0 if none or already done).
+  Future<int> doubleGifts() async {
+    if (!_committed || _giftsDoubled || _giftsGained <= 0) return 0;
+    _giftsDoubled = true;
+    final int extra = _giftsGained;
+    await _progress.change((Progress p) => p.copyWith(giftsEarned: p.giftsEarned + extra));
+    notifyListeners();
+    return extra;
+  }
+
   /// True when the saved race beat an earlier best lap on the track.
   bool get newBestLap => _newBestLap;
 
@@ -152,6 +167,7 @@ final class RaceProvider extends ChangeNotifier {
     _escapeMetres = 0;
     _committed = false;
     _giftsGained = 0;
+    _giftsDoubled = false;
     _newBestLap = false;
     _newBestPoints = false;
     _points = 0;

@@ -179,6 +179,7 @@
   "resultNewBest": "Nouveau meilleur tour",
   "resultBestPoints": "Meilleurs points {n}",
   "resultNewBestPoints": "Nouveau record de points {n}",
+  "resultDoubleGifts": "Double tes cadeaux (+{n})",
   "resultScoreTitle": "Points",
   "resultScoreTotal": "Total des points",
   "resultScorePlace": "Classement",

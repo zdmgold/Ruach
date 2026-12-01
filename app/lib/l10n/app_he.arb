@@ -179,6 +179,7 @@
   "resultNewBest": "שיא סיבוב חדש",
   "resultBestPoints": "שיא נקודות {n}",
   "resultNewBestPoints": "שיא נקודות חדש {n}",
+  "resultDoubleGifts": "הכפילו את המתנות (+{n})",
   "resultScoreTitle": "נקודות",
   "resultScoreTotal": "סך הנקודות",
   "resultScorePlace": "מקום סיום",

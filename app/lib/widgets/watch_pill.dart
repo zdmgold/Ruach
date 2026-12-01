@@ -1,0 +1,34 @@
+import 'package:flutter/widgets.dart';
+import 'package:ruach/theme/app_icon.dart';
+import 'package:ruach/theme/app_theme.dart';
+import 'package:ruach/theme/icons.dart';
+import 'package:ruach/theme/tokens.dart';
+
+/// The gold "▶ Watch" pill shown on every offer that plays a short video.
+class WatchPill extends StatelessWidget {
+  const WatchPill({required this.label, super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppThemeData theme = AppTheme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colors.accent,
+        borderRadius: BorderRadius.circular(AppRadii.hero),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            AppIcon(AppIcons.play, size: AppIconSizes.rowTrailing, color: theme.colors.onAccent),
+            const SizedBox(width: AppSpacing.s8),
+            Text(label, style: theme.type.callout.copyWith(color: theme.colors.onAccent)),
+          ],
+        ),
+      ),
+    );
+  }
+}

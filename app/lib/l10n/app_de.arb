@@ -179,6 +179,7 @@
   "resultNewBest": "Neue Bestzeit",
   "resultBestPoints": "Beste Punkte {n}",
   "resultNewBestPoints": "Neue Bestpunktzahl {n}",
+  "resultDoubleGifts": "Verdopple deine Geschenke (+{n})",
   "resultScoreTitle": "Punkte",
   "resultScoreTotal": "Gesamtpunkte",
   "resultScorePlace": "Platzierung",

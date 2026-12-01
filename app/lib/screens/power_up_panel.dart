@@ -4,12 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ruach/app_scope.dart';
 import 'package:ruach/core/models/power_ups.dart';
 import 'package:ruach/l10n/app_localizations.dart';
-import 'package:ruach/theme/app_icon.dart';
 import 'package:ruach/theme/app_theme.dart';
 import 'package:ruach/theme/icons.dart';
 import 'package:ruach/theme/tokens.dart';
 import 'package:ruach/widgets/app_row.dart';
 import 'package:ruach/widgets/primary_button.dart';
+import 'package:ruach/widgets/watch_pill.dart';
 
 /// The opt-in offers before a race: each row is a short video for one more
 /// level of a power-up, with no cap. The power-ups are the player's only;
@@ -69,23 +69,7 @@ class _PowerUpPanelState extends State<PowerUpPanel> {
                   Text(l.powerUpLevel(n), style: theme.type.callout.copyWith(color: theme.colors.accent)),
                   const SizedBox(width: AppSpacing.s8),
                 ],
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: theme.colors.accent,
-                    borderRadius: BorderRadius.circular(AppRadii.hero),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s8),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        AppIcon(AppIcons.play, size: AppIconSizes.rowTrailing, color: theme.colors.onAccent),
-                        const SizedBox(width: AppSpacing.s8),
-                        Text(l.powerUpWatch, style: theme.type.callout.copyWith(color: theme.colors.onAccent)),
-                      ],
-                    ),
-                  ),
-                ),
+                WatchPill(label: l.powerUpWatch),
               ],
             );
         return Column(

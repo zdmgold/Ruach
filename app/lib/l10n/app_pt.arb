@@ -179,6 +179,7 @@
   "resultNewBest": "Nova melhor volta",
   "resultBestPoints": "Melhores pontos {n}",
   "resultNewBestPoints": "Novo recorde de pontos {n}",
+  "resultDoubleGifts": "Duplica os teus presentes (+{n})",
   "resultScoreTitle": "Pontos",
   "resultScoreTotal": "Total de pontos",
   "resultScorePlace": "Posição final",

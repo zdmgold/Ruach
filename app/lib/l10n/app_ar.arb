@@ -179,6 +179,7 @@
   "resultNewBest": "أفضل لفة جديدة",
   "resultBestPoints": "أفضل نقاط {n}",
   "resultNewBestPoints": "أفضل نقاط جديدة {n}",
+  "resultDoubleGifts": "ضاعف هداياك (+{n})",
   "resultScoreTitle": "نقاط",
   "resultScoreTotal": "مجموع النقاط",
   "resultScorePlace": "مركز النهاية",

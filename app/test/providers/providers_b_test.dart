@@ -137,6 +137,11 @@ void main() {
       expect(race.points, greaterThanOrEqualTo(500));
       expect(progress.value.bestPoints.values.single, race.points);
       expect(race.bestPoints, race.points);
+      // A video watched afterwards doubles the Gifts, once.
+      expect(await race.doubleGifts(), 3);
+      expect(await race.doubleGifts(), 0);
+      expect(progress.value.giftsEarned, 6);
+      expect(race.giftsDoubled, isTrue);
     });
 
     test('a race that is ended without finishing earns nothing', () async {

@@ -179,6 +179,7 @@
   "resultNewBest": "新的最佳圈速",
   "resultBestPoints": "最高分 {n}",
   "resultNewBestPoints": "新纪录 {n}",
+  "resultDoubleGifts": "礼物翻倍 (+{n})",
   "resultScoreTitle": "积分",
   "resultScoreTotal": "总积分",
   "resultScorePlace": "名次",

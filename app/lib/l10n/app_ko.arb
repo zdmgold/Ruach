@@ -179,6 +179,7 @@
   "resultNewBest": "최고 랩 신기록",
   "resultBestPoints": "최고 점수 {n}",
   "resultNewBestPoints": "최고 점수 갱신 {n}",
+  "resultDoubleGifts": "선물 2배로 (+{n})",
   "resultScoreTitle": "점수",
   "resultScoreTotal": "총점",
   "resultScorePlace": "최종 순위",

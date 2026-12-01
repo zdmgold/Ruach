@@ -179,6 +179,7 @@
   "resultNewBest": "ベストラップ更新",
   "resultBestPoints": "ベストポイント {n}",
   "resultNewBestPoints": "ベストポイント更新 {n}",
+  "resultDoubleGifts": "ギフトを2倍に (+{n})",
   "resultScoreTitle": "ポイント",
   "resultScoreTotal": "合計ポイント",
   "resultScorePlace": "順位",

@@ -428,6 +428,14 @@
   "resultNewBest": "New best lap",
   "resultBestPoints": "Best points {n}",
   "resultNewBestPoints": "New best points {n}",
+  "resultDoubleGifts": "Double your Gifts (+{n})",
+  "@resultDoubleGifts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "@resultBestPoints": {
     "placeholders": {
       "n": {
