@@ -99,7 +99,7 @@ final class PlayerAssist {
     double brake = input.brake;
     // During a boost only a genuinely sharp corner makes the help brake, so
     // the surge is never taken away on an ordinary bend.
-    final double tolerance = car.boosting ? 1.4 : 1.03;
+    final double tolerance = car.boosting ? 1.15 : 1.03;
     if (speed > wanted * tolerance) {
       throttle = 0;
       final double need = clampDouble((speed - wanted) / 6, 0.2, 1);
@@ -107,6 +107,8 @@ final class PlayerAssist {
       // lifts and brakes lightly so the assist never throws it sideways.
       brake = math.max(brake, car.vehicle.canDrift ? math.min(need, 0.1) : need);
     }
+    // Close to the edge at speed the help also eases off, boost or not.
+    if (guarding > 0.6 && speed > wanted * 0.9) brake = math.max(brake, car.vehicle.canDrift ? 0.1 : 0.4);
     return DriveInput(steer: steer, throttle: throttle, brake: brake, boost: input.boost);
   }
 }
