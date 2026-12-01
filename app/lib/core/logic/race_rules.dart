@@ -7,6 +7,7 @@ import 'package:ruach/core/logic/lap_tracker.dart';
 import 'package:ruach/core/logic/surface_model.dart';
 import 'package:ruach/core/logic/track_geometry.dart';
 import 'package:ruach/core/models/drive_input.dart';
+import 'package:ruach/core/models/power_ups.dart';
 import 'package:ruach/core/models/race_config.dart';
 import 'package:ruach/core/models/race_result.dart';
 import 'package:ruach/core/models/rival.dart';
@@ -96,6 +97,7 @@ final class RaceSimulation {
     this.assist,
     bool boostPads = false,
     bool boostOrbs = false,
+    this.powerUps = PowerUps.none,
   })  : geometry = TrackGeometry.of(config.track),
         assert(
           rivalVehicles == null || rivalVehicles.length == config.rivals.length,
@@ -109,8 +111,11 @@ final class RaceSimulation {
     pads = boostPads ? BoostPads.forTrack(config.track, geometry) : const <BoostPad>[];
     // Rivals get the same stabilising grip as the player so they stay on the
     // road at the speeds they plan for.
-    final CarTuning shownRivalTuning = assist == null ? rivalTuning : assist!.stabilise(rivalTuning);
-    final CarTuning shownPlayerTuning = assist == null ? playerTuning : assist!.stabilise(playerTuning);
+    // Power-ups the player chose are given to every rival at the same strength.
+    final CarTuning shownRivalTuning =
+        _withFill(assist == null ? rivalTuning : assist!.stabilise(rivalTuning), powerUps.fillMultiplier);
+    final CarTuning shownPlayerTuning =
+        _withFill(assist == null ? playerTuning : assist!.stabilise(playerTuning), powerUps.fillMultiplier);
     final int field = config.fieldSize;
     cars = <RaceCar>[];
     for (int i = 0; i < field; i++) {
@@ -141,13 +146,21 @@ final class RaceSimulation {
             laps: config.laps,
             startBehindLine: back,
           ),
-          meter: BoostMeter(initial: isPlayer ? startingBoost : 0),
+          meter: BoostMeter(initial: (isPlayer ? startingBoost : 0) + powerUps.startingBoost),
           projection: geometry.project(position),
         ),
       );
     }
     _updateRanking();
   }
+
+  static CarTuning _withFill(CarTuning t, double multiplier) => CarTuning(
+        topSpeedMultiplier: t.topSpeedMultiplier,
+        gripMultiplier: t.gripMultiplier,
+        steadiness: t.steadiness,
+        recovery: t.recovery,
+        meterFillMultiplier: t.meterFillMultiplier * multiplier,
+      );
 
   /// The fixed step: 60 per second.
   static const double dt = 1 / 60;
@@ -187,6 +200,9 @@ final class RaceSimulation {
 
   /// For each car and orb, the lap that car last took it on (rivals only).
   late final List<List<int>> _rivalOrbLap;
+
+  /// What the player watched videos for before this race.
+  final PowerUps powerUps;
 
   /// How many orbs the player has taken in this race.
   int orbsTaken = 0;
@@ -473,6 +489,7 @@ final class RaceSimulation {
         dropsTaken: orbsTaken,
         dropsTotal: orbsTotal,
         fullLines: fullLines,
+        pointsMultiplier: powerUps.pointsMultiplier,
       );
 
   /// A number that summarises the state of the race, for determinism tests:

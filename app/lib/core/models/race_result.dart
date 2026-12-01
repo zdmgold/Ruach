@@ -53,6 +53,7 @@ final class RaceResult {
     this.dropsTaken = 0,
     this.dropsTotal = 0,
     this.fullLines = 0,
+    this.pointsMultiplier = 1,
   })  : assert(standings.isNotEmpty, 'a race has at least one car'),
         assert(
           standings.where((RacerStanding s) => s.isPlayer).length == 1,
@@ -82,6 +83,9 @@ final class RaceResult {
   final int dropsTaken;
   final int dropsTotal;
   final int fullLines;
+
+  /// Multiplies the points for drops and full lines (Gold rush).
+  final int pointsMultiplier;
 
   /// The player's standing.
   RacerStanding get player =>

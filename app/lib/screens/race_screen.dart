@@ -7,6 +7,7 @@ import 'package:ruach/app_scope.dart';
 import 'package:ruach/core/logic/input_strategy.dart';
 import 'package:ruach/core/logic/race_cues.dart';
 import 'package:ruach/core/logic/race_rules.dart';
+import 'package:ruach/core/models/power_ups.dart';
 import 'package:ruach/core/models/settings.dart';
 import 'package:ruach/game/hud_layer.dart';
 import 'package:ruach/game/input_layer.dart';
@@ -14,8 +15,10 @@ import 'package:ruach/game/race_game.dart';
 import 'package:ruach/l10n/app_localizations.dart';
 import 'package:ruach/providers/feedback_provider.dart';
 import 'package:ruach/providers/race_provider.dart';
+import 'package:ruach/screens/power_up_panel.dart';
 import 'package:ruach/screens/routes.dart';
 import 'package:ruach/theme/app_theme.dart';
+import 'package:ruach/theme/icons.dart';
 import 'package:ruach/theme/tokens.dart';
 import 'package:ruach/widgets/app_row.dart';
 import 'package:ruach/widgets/primary_button.dart';
@@ -49,6 +52,7 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
   RaceGame? _game;
   RaceProvider? _race;
   bool _confirmQuit = false;
+  bool _powerUps = false;
   bool _left = false;
   Ticker? _ticker;
   Duration _last = Duration.zero;
@@ -149,7 +153,30 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
     final RaceProvider? race = _race;
     if (race == null) return;
     setState(() => _confirmQuit = false);
+    race.rearmLast();
     _begin(race);
+  }
+
+  void _openPowerUps() {
+    _controller.reset();
+    _race?.pause();
+    setState(() => _powerUps = true);
+  }
+
+  /// Closing the panel starts the race again when power-ups were added, so
+  /// they are in place from the first second, otherwise it carries on.
+  void _closePowerUps() {
+    final RaceProvider? race = _race;
+    if (race == null) return;
+    setState(() => _powerUps = false);
+    if (race.armed.isNone) {
+      _resume();
+    } else {
+      final PowerUps added = race.armed;
+      race.rearmLast();
+      race.arm(turbo: added.turbo, fastFill: added.fastFill, goldRush: added.goldRush);
+      _begin(race);
+    }
   }
 
   void _quit() {
@@ -207,9 +234,46 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
           ),
         ),
         ListenableBuilder(
+          listenable: Listenable.merge(<Listenable>[race, scope.ads]),
+          builder: (BuildContext context, Widget? _) {
+            final RaceSimulation? sim = race.simulation;
+            final bool offer = !_powerUps &&
+                sim != null &&
+                race.stage == RaceStage.running &&
+                sim.phase == RacePhase.countdown &&
+                PowerUps.allowedIn(sim.config.mode) &&
+                scope.ads.rewardedAllowed;
+            if (!offer) return const SizedBox.shrink();
+            return Align(
+              alignment: const Alignment(0, 0.5),
+              child: PrimaryButton(
+                label: l.powerUpChip,
+                icon: AppIcons.boost,
+                expand: false,
+                onPressed: _openPowerUps,
+              ),
+            );
+          },
+        ),
+        if (_powerUps)
+          Positioned.fill(
+            child: ColoredBox(
+              color: AppTheme.of(context).colors.bgPrimary.withValues(alpha: 0.92),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.s24),
+                    child: PowerUpPanel(onDone: _closePowerUps),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ListenableBuilder(
           listenable: race,
           builder: (BuildContext context, Widget? _) {
-            if (race.stage != RaceStage.paused) return const SizedBox.shrink();
+            if (race.stage != RaceStage.paused || _powerUps) return const SizedBox.shrink();
             return Positioned.fill(
               child: _PauseMenu(
                 confirmQuit: _confirmQuit,

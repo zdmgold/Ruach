@@ -91,6 +91,26 @@ void main() {
       expect(race.simulation!.countdownSeconds, lessThan(before));
     });
 
+    test('power-ups are used by the next race that allows them, then cleared', () {
+      race.arm(turbo: 2, goldRush: 1);
+      race.start(_config(RaceMode.dailyRun));
+      expect(race.simulation!.powerUps.isNone, isTrue);
+      expect(race.armed.turbo, 2);
+      race.start(_config(RaceMode.quickRace));
+      expect(race.simulation!.powerUps.turbo, 2);
+      expect(race.simulation!.powerUps.pointsMultiplier, 2);
+      expect(race.armed.isNone, isTrue);
+      expect(race.used.turbo, 2);
+    });
+
+    test('a restart keeps the power-ups the race had', () {
+      race.arm(fastFill: 1);
+      race.start(_config(RaceMode.quickRace));
+      race.rearmLast();
+      race.start(_config(RaceMode.quickRace));
+      expect(race.simulation!.powerUps.fastFill, 1);
+    });
+
     test('abandon returns to idle with no result', () {
       race.start(_config(RaceMode.quickRace));
       race.abandon();

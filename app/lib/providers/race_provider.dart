@@ -10,6 +10,7 @@ import 'package:ruach/core/logic/race_rules.dart';
 import 'package:ruach/core/logic/star_rules.dart';
 import 'package:ruach/core/logic/upgrade_rules.dart';
 import 'package:ruach/core/models/drive_input.dart';
+import 'package:ruach/core/models/power_ups.dart';
 import 'package:ruach/core/models/progress.dart';
 import 'package:ruach/core/models/race_config.dart';
 import 'package:ruach/core/models/race_result.dart';
@@ -53,6 +54,8 @@ final class RaceProvider extends ChangeNotifier {
   int _giftsGained = 0;
   bool _newBestLap = false;
   WeeklySlot? _weekly;
+  PowerUps _armed = PowerUps.none;
+  PowerUps _used = PowerUps.none;
 
   // Time Trial ghost: the saved best lap to race against, and the lap being
   // recorded now.
@@ -65,6 +68,29 @@ final class RaceProvider extends ChangeNotifier {
 
   /// The saved best lap to show as a ghost car, or null.
   GhostLap? get ghost => _ghost;
+
+  /// Power-ups the player watched videos for; the next race that allows them
+  /// uses them and clears them.
+  PowerUps get armed => _armed;
+
+  /// Adds one level of power-ups for the next race.
+  void arm({int turbo = 0, int fastFill = 0, int goldRush = 0}) {
+    _armed = _armed.add(turbo: turbo, fastFill: fastFill, goldRush: goldRush);
+    notifyListeners();
+  }
+
+  /// What the race now running was started with.
+  PowerUps get used => _used;
+
+  /// Puts the race's power-ups back so a restart keeps them.
+  void rearmLast() => _armed = _used;
+
+  /// Drops the power-ups chosen for the next race.
+  void disarm() {
+    if (_armed.isNone) return;
+    _armed = PowerUps.none;
+    notifyListeners();
+  }
 
   /// The Weekly Circuit race being run, or null for any other race.
   WeeklySlot? get weekly => _weekly;
@@ -93,6 +119,9 @@ final class RaceProvider extends ChangeNotifier {
     WeeklySlot? weekly,
   }) {
     _weekly = weekly;
+    final PowerUps powerUps = PowerUps.allowedIn(config.mode) ? _armed : PowerUps.none;
+    _used = powerUps;
+    if (PowerUps.allowedIn(config.mode)) _armed = PowerUps.none;
     final CarTuning tuning = UpgradeRules.tuningFor(config.upgrades);
     _sim = RaceSimulation(
       config: config,
@@ -103,6 +132,7 @@ final class RaceProvider extends ChangeNotifier {
       assist: const PlayerAssist(),
       boostPads: true,
       boostOrbs: true,
+      powerUps: powerUps,
     );
     _elimination = config.mode == RaceMode.elimination ? EliminationRule() : null;
     _escape = config.mode == RaceMode.escapeRun ? EscapeRun() : null;

@@ -6,15 +6,16 @@ import 'package:ruach/core/logic/catalog_ids.dart';
 import 'package:ruach/core/logic/daily_seed.dart';
 import 'package:ruach/core/logic/mode_rules.dart';
 import 'package:ruach/core/logic/review_rule.dart';
+import 'package:ruach/core/models/power_ups.dart';
 import 'package:ruach/core/models/race_config.dart';
 import 'package:ruach/core/models/race_result.dart';
-import 'package:ruach/core/models/vec2.dart';
 import 'package:ruach/core/models/verse.dart';
 import 'package:ruach/core/ports/device_ports.dart';
 import 'package:ruach/l10n/app_localizations.dart';
 import 'package:ruach/providers/feedback_provider.dart';
 import 'package:ruach/providers/race_provider.dart';
 import 'package:ruach/screens/milestone_block.dart';
+import 'package:ruach/screens/power_up_panel.dart';
 import 'package:ruach/screens/routes.dart';
 import 'package:ruach/screens/score_card.dart';
 import 'package:ruach/screens/verse_block.dart';
@@ -53,9 +54,6 @@ class ResultScreen extends StatefulWidget {
   /// A short pause so the result is on screen before any rating prompt.
   static const Duration reviewDelay = Duration(milliseconds: 1500);
 
-  /// How much of the Ruach meter the "start with extra boost" reward fills.
-  static const double rewardedStartingBoost = 0.5;
-
   @override
   State<ResultScreen> createState() => _ResultScreenState();
 }
@@ -63,6 +61,7 @@ class ResultScreen extends StatefulWidget {
 class _ResultScreenState extends State<ResultScreen> {
   bool _started = false;
   bool _saved = false;
+  bool _powerUpsOpen = false;
   StreakUpdate? _streak;
   Timer? _reveal;
   int _starsShown = 0;
@@ -151,6 +150,7 @@ class _ResultScreenState extends State<ResultScreen> {
     await scope.ads.maybeShowInterstitial(
       afterFirstDailyAttempt: dailyAfterFirst,
       racesFinished: scope.progress.value.racesFinished,
+      watchedRewardedThisRace: !scope.race.used.isNone,
     );
   }
 
@@ -192,22 +192,6 @@ class _ResultScreenState extends State<ResultScreen> {
         ),
       );
 
-  Future<void> _boosted(AppScope scope, RaceConfig config) async {
-    final NavigatorState navigator = Navigator.of(context);
-    final bool earned = await scope.ads.showRewarded();
-    if (!earned || !mounted) return;
-    unawaited(
-      navigator.pushReplacementNamed(
-        Routes.race,
-        arguments: RaceArgs(
-          config: config,
-          wind: Vec2.zero,
-          startingBoost: ResultScreen.rewardedStartingBoost,
-        ),
-      ),
-    );
-  }
-
   /// The next Journey track after [trackId], if there is one and it is open.
   String? _nextTrack(AppScope scope, RaceResult r) {
     if (r.mode != RaceMode.journey || r.stars == 0) return null;
@@ -243,11 +227,7 @@ class _ResultScreenState extends State<ResultScreen> {
             ? l.resultWon
             : (r.player.finished && r.playerPosition <= 3 ? l.resultPodium : l.resultFinished);
         final RaceConfig? config = race.simulation?.config;
-        final bool canBoost = _saved &&
-            config != null &&
-            r.mode != RaceMode.dailyRun &&
-            r.mode != RaceMode.weeklyCircuit &&
-            scope.ads.rewardedReady;
+        final bool canBoost = _saved && config != null && PowerUps.allowedIn(r.mode) && scope.ads.rewardedAllowed;
         return ScreenFrame(
           bannerHeight: scope.ads.bannersAllowed ? 50 : 0,
           navBar: navBar,
@@ -317,8 +297,14 @@ class _ResultScreenState extends State<ResultScreen> {
                   if (canBoost)
                     AppRow(
                       icon: AppIcons.boost,
-                      label: l.resultBoostStart,
-                      onTap: () => unawaited(_boosted(scope, config)),
+                      label: l.powerUpChip,
+                      subtitle: l.powerUpNote,
+                      onTap: () => setState(() => _powerUpsOpen = !_powerUpsOpen),
+                    ),
+                  if (canBoost && _powerUpsOpen)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
+                      child: PowerUpPanel(onDone: () => setState(() => _powerUpsOpen = false)),
                     ),
                   AppRow(label: l.resultHome, onTap: _home),
                 ],

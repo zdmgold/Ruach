@@ -19,17 +19,20 @@ abstract final class RaceScore {
     return i < placePoints.length ? placePoints[i] : 0;
   }
 
-  static int forDrops(int drops) => drops * perDrop;
+  static int forDrops(int drops, {int multiplier = 1}) => drops * perDrop * multiplier;
 
-  static int forLines(int fullLines) => fullLines * perFullLine;
+  static int forLines(int fullLines, {int multiplier = 1}) => fullLines * perFullLine * multiplier;
 
   static int total({
     required int position,
     required bool finished,
     required int drops,
     required int fullLines,
+    int multiplier = 1,
   }) =>
-      forPlace(position, finished: finished) + forDrops(drops) + forLines(fullLines);
+      forPlace(position, finished: finished) +
+      forDrops(drops, multiplier: multiplier) +
+      forLines(fullLines, multiplier: multiplier);
 
   /// Whether [drops] of [total] are enough for the extra star.
   static bool earnsStar(int drops, int total) => total > 0 && drops / total >= starShare;

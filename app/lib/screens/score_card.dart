@@ -22,8 +22,8 @@ class ScoreCard extends StatelessWidget {
     final AppThemeData theme = AppTheme.of(context);
     final RacerStanding me = result.player;
     final int place = showPlace ? RaceScore.forPlace(me.position, finished: me.finished) : 0;
-    final int drops = RaceScore.forDrops(result.dropsTaken);
-    final int lines = RaceScore.forLines(result.fullLines);
+    final int drops = RaceScore.forDrops(result.dropsTaken, multiplier: result.pointsMultiplier);
+    final int lines = RaceScore.forLines(result.fullLines, multiplier: result.pointsMultiplier);
     final int total = place + drops + lines;
     return Semantics(
       container: true,

@@ -422,6 +422,25 @@
   "resultScorePlace": "Finishing place",
   "resultScoreDrops": "Golden drops",
   "resultScoreLines": "Full lines",
+  "powerUpTitle": "Power-ups",
+  "powerUpChip": "Power-ups",
+  "powerUpNote": "Watch a short video to add a power-up. Rivals get the same boost power-ups, so the race stays close.",
+  "powerUpTurbo": "Turbo start",
+  "powerUpTurboHint": "Start with extra boost",
+  "powerUpFill": "Fast fill",
+  "powerUpFillHint": "Your boost bar fills faster",
+  "powerUpGold": "Gold rush",
+  "powerUpGoldHint": "Golden drops score extra points",
+  "powerUpUnavailable": "No video is available right now. Try again soon.",
+  "powerUpDone": "Done",
+  "powerUpLevel": "×{n}",
+  "@powerUpLevel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "resultTime": "Time {time}",
   "@resultTime": {
     "placeholders": {
