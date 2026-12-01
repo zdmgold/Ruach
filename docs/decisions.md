@@ -59,6 +59,7 @@ All rows marked Proposed in blueprint section 1 were confirmed by the owner on 2
 | p6j | Boost feel, interstitial after every race, rewarded power-ups mirrored to rivals (superseded) | D-055 |
 | p6k | Player-only power-ups, auto-collected drops, comeback boost, mid-grid start | D-056 |
 | p6l | Thumb cluster, boost pips, power-up panel redesign, test-build stats | D-057 |
+| p6m | Boost back in the centre with left and right beside it, best points per track, drop pop-up | D-058 |
 | p7a to p8c | Not started | See blueprint section 10 |
 
 ## Open items
@@ -435,3 +436,10 @@ Why: the player lagged behind (boost not there when needed, drops missed because
 - Power-up panel: gold Watch pill per offer, a x-n badge once watched, effects in numbers (+1 boost, +30 percent fill, x2 points); the results screen shows the panel without its own header.
 - `RUACH_TEST` dart-define (set only for the `fast` test APK) shows a footnote on the result screen: drops, empty boost taps, furthest behind, comebacks.
 - Rivals' pace base lowered to 0.93 (bot players win tracks 1, 4 and 11 with a ready boost; twisty tracks 8 and 16 still lose for the bot).
+
+## D-058 (p6m) Centre layout, best points per track, drop pop-up
+Why: the user wanted boost left exactly in the bottom centre (D-057 had moved it to the right), with one arrow each side.
+- Bottom centre: left button, boost, right button (symmetrical, no left-hand mirror). The faint big arrows on the screen halves are gone; touching either half still steers, and a hint line says so until the first touch.
+- Best points: `Progress.bestPoints` by the star key (mode and track), saved on commit for every mode except Escape Run; the result screen shows a "Best points" chip, accent and "New best points" when beaten.
+- A "+10" (times Gold rush) floats up beside the drop counter in the HUD when a drop is taken.
+- Still to build: Double Gifts, a race-playing emulator check.
