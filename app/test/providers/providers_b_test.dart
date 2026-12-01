@@ -149,8 +149,7 @@ void main() {
     late FlagsProvider flags;
     late DateTime now;
 
-    AdProvider makeAds({bool firstSession = false}) =>
-        AdProvider(adsPort, consent, flags, firstSession: firstSession, clock: () => now);
+    AdProvider makeAds() => AdProvider(adsPort, consent, flags, clock: () => now);
 
     setUp(() {
       consentPort = FakeConsent();
@@ -220,24 +219,25 @@ void main() {
       expect(flags.value.adsEnabled, isFalse);
     });
 
-    test('no interstitial in the first session', () async {
-      final AdProvider ads = makeAds(firstSession: true);
+    test('no interstitial in the first two races', () async {
+      final AdProvider ads = makeAds();
       consentPort.next = _granted;
       await consent.refresh();
       await ads.initialize();
-      expect(await ads.maybeShowInterstitial(), isFalse);
+      expect(await ads.maybeShowInterstitial(racesFinished: 1), isFalse);
       expect(adsPort.shown, isEmpty);
+      expect(await ads.maybeShowInterstitial(racesFinished: 2), isTrue);
     });
 
-    test('at most one interstitial in three minutes', () async {
+    test('at most one interstitial in 90 seconds', () async {
       final AdProvider ads = makeAds();
       consentPort.next = _granted;
       await consent.refresh();
       await ads.initialize();
       expect(await ads.maybeShowInterstitial(), isTrue);
-      now = now.add(const Duration(minutes: 2));
+      now = now.add(const Duration(seconds: 60));
       expect(await ads.maybeShowInterstitial(), isFalse);
-      now = now.add(const Duration(minutes: 2));
+      now = now.add(const Duration(seconds: 60));
       expect(await ads.maybeShowInterstitial(), isTrue);
       expect(adsPort.shown, hasLength(2));
     });
@@ -248,6 +248,19 @@ void main() {
       await consent.refresh();
       await ads.initialize();
       expect(await ads.maybeShowInterstitial(afterFirstDailyAttempt: true), isFalse);
+    });
+
+    test('no interstitial after a rewarded video for the race, or just after one', () async {
+      final AdProvider ads = makeAds();
+      consentPort.next = _granted;
+      await consent.refresh();
+      await ads.initialize();
+      expect(await ads.maybeShowInterstitial(watchedRewardedThisRace: true), isFalse);
+      adsPort.result = AdShowResult.rewardEarned;
+      expect(await ads.showRewarded(), isTrue);
+      expect(await ads.maybeShowInterstitial(), isFalse);
+      now = now.add(const Duration(seconds: 100));
+      expect(await ads.maybeShowInterstitial(), isTrue);
     });
 
     test('a rewarded ad pays only when the reward was earned', () async {

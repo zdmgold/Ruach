@@ -61,7 +61,6 @@ Future<AppServices> bootServices() async {
   await settings.load();
   final ProgressProvider progress = ProgressProvider(ProgressRepository(files), log: log);
   await progress.load();
-  final bool firstSession = progress.origin == ProgressOrigin.firstRun;
   final GarageProvider garage = GarageProvider(progress, prefs);
   await garage.load();
 
@@ -79,7 +78,7 @@ Future<AppServices> bootServices() async {
     defaultTargetPlatform == TargetPlatform.iOS ? AdUnits.iosTest : AdUnits.androidTest,
     onError: log.log,
   );
-  final AdProvider ads = AdProvider(adService, consent, flags, firstSession: firstSession);
+  final AdProvider ads = AdProvider(adService, consent, flags);
   final DailyProvider daily = DailyProvider(progress, settings, NotificationService(onError: log.log));
   final VerseProvider verses = VerseProvider(VerseRepository(AssetVerseSource()), progress, locale);
 

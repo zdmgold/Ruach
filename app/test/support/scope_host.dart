@@ -59,7 +59,6 @@ final class TestScope {
       adsPort,
       consent,
       flags,
-      firstSession: false,
       clock: () => this.now,
     );
     race = RaceProvider(progress);

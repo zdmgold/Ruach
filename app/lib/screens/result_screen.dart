@@ -148,7 +148,10 @@ class _ResultScreenState extends State<ResultScreen> {
     }
     final bool dailyAfterFirst =
         result?.mode == RaceMode.dailyRun && scope.daily.attemptsToday >= 1;
-    await scope.ads.maybeShowInterstitial(afterFirstDailyAttempt: dailyAfterFirst);
+    await scope.ads.maybeShowInterstitial(
+      afterFirstDailyAttempt: dailyAfterFirst,
+      racesFinished: scope.progress.value.racesFinished,
+    );
   }
 
   VerseMoment _moment(RaceResult r) {

@@ -11,14 +11,14 @@ import 'package:ruach/providers/flags_provider.dart';
 /// Rules (blueprint section 7): nothing before consent allows it; nothing
 /// when the player owns Remove Ads (rewarded ads are the player's choice and
 /// still work); nothing when the remote switch is off; no interstitial in the
-/// player's first session, none within three minutes of the last, and none
-/// after the first Daily Run attempt of a day.
+/// player's first two races, none within 90 seconds of the last ad, none
+/// after a rewarded video watched for the race, and none after the first Daily
+/// Run attempt of a day.
 final class AdProvider extends ChangeNotifier {
   AdProvider(
     this._ads,
     this._consent,
     this._flags, {
-    required this.firstSession,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
     _consent.addListener(_onChange);
@@ -26,17 +26,18 @@ final class AdProvider extends ChangeNotifier {
   }
 
   /// Least time between two interstitials.
-  static const Duration interstitialGap = Duration(minutes: 3);
+  static const Duration interstitialGap = Duration(seconds: 90);
+
+  /// Finished races before the first interstitial can show.
+  static const int racesBeforeInterstitials = 2;
 
   final AdsPort _ads;
   final ConsentProvider _consent;
   final FlagsProvider _flags;
   final DateTime Function() _clock;
 
-  /// True when this is the first session after install.
-  final bool firstSession;
-
   DateTime? _lastInterstitial;
+  DateTime? _lastRewarded;
   bool _initialized = false;
   bool _initializing = false;
 
@@ -68,17 +69,35 @@ final class AdProvider extends ChangeNotifier {
   }
 
   /// Whether an interstitial may show now.
-  bool interstitialAllowed({bool afterFirstDailyAttempt = false}) {
+  bool interstitialAllowed({
+    bool afterFirstDailyAttempt = false,
+    int racesFinished = racesBeforeInterstitials,
+    bool watchedRewardedThisRace = false,
+  }) {
     if (!_initialized || !_switchOn || !state.canShowInterstitial) return false;
-    if (firstSession || afterFirstDailyAttempt) return false;
+    if (afterFirstDailyAttempt || watchedRewardedThisRace) return false;
+    if (racesFinished < racesBeforeInterstitials) return false;
+    final DateTime now = _clock();
     final DateTime? last = _lastInterstitial;
-    if (last != null && _clock().difference(last) < interstitialGap) return false;
+    if (last != null && now.difference(last) < interstitialGap) return false;
+    final DateTime? rewarded = _lastRewarded;
+    if (rewarded != null && now.difference(rewarded) < interstitialGap) return false;
     return _ads.isReady(AdFormat.interstitial);
   }
 
   /// Shows an interstitial if the rules allow. True if it was shown.
-  Future<bool> maybeShowInterstitial({bool afterFirstDailyAttempt = false}) async {
-    if (!interstitialAllowed(afterFirstDailyAttempt: afterFirstDailyAttempt)) return false;
+  Future<bool> maybeShowInterstitial({
+    bool afterFirstDailyAttempt = false,
+    int racesFinished = racesBeforeInterstitials,
+    bool watchedRewardedThisRace = false,
+  }) async {
+    if (!interstitialAllowed(
+      afterFirstDailyAttempt: afterFirstDailyAttempt,
+      racesFinished: racesFinished,
+      watchedRewardedThisRace: watchedRewardedThisRace,
+    )) {
+      return false;
+    }
     _lastInterstitial = _clock();
     AdShowResult result = AdShowResult.unavailable;
     try {
@@ -103,6 +122,7 @@ final class AdProvider extends ChangeNotifier {
       // Treated as not earned.
     }
     await _reload(AdFormat.rewarded);
+    if (result == AdShowResult.rewardEarned) _lastRewarded = _clock();
     return result == AdShowResult.rewardEarned;
   }
 
