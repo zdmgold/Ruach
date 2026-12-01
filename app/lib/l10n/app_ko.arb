@@ -302,5 +302,6 @@
   "dailyVerseHeader": "오늘의 말씀",
   "dailyStart": "오늘의 달리기 시작",
   "dailyTryAgain": "다시 도전",
-  "ghostShow": "내 최고 랩 고스트 보기"
+  "ghostShow": "내 최고 랩 고스트 보기",
+  "testStats": "Test build: drops {taken}/{total} · empty boost taps {taps} · furthest behind {behind} m · comebacks {comebacks}"
 }

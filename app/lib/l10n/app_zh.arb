@@ -302,5 +302,6 @@
   "dailyVerseHeader": "每日经文",
   "dailyStart": "开始今日赛",
   "dailyTryAgain": "再试一次",
-  "ghostShow": "显示我的最佳圈速幽灵车"
+  "ghostShow": "显示我的最佳圈速幽灵车",
+  "testStats": "Test build: drops {taken}/{total} · empty boost taps {taps} · furthest behind {behind} m · comebacks {comebacks}"
 }

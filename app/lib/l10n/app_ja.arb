@@ -302,5 +302,6 @@
   "dailyVerseHeader": "今日のみことば",
   "dailyStart": "今日のランを始める",
   "dailyTryAgain": "もう一度",
-  "ghostShow": "ベストラップのゴーストを表示"
+  "ghostShow": "ベストラップのゴーストを表示",
+  "testStats": "Test build: drops {taken}/{total} · empty boost taps {taps} · furthest behind {behind} m · comebacks {comebacks}"
 }

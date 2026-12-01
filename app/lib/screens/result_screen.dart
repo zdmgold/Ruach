@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:ruach/app_scope.dart';
+import 'package:ruach/core/build_flags.dart';
 import 'package:ruach/core/logic/catalog_ids.dart';
 import 'package:ruach/core/logic/daily_seed.dart';
 import 'package:ruach/core/logic/mode_rules.dart';
@@ -310,6 +311,17 @@ class _ResultScreenState extends State<ResultScreen> {
                 ],
               ),
             ),
+            if (testBuild) ...<Widget>[
+              const SizedBox(height: AppSpacing.s16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+                child: Text(
+                  l.testStats(r.dropsTaken, r.dropsTotal, r.emptyBoostTaps, r.maxBehindMetres.round(), r.comebackCount),
+                  textAlign: TextAlign.center,
+                  style: theme.type.footnote.copyWith(color: theme.colors.textSecondary),
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.s24),
             VerseBlock(
               load: () => scope.verses.pick(_moment(r), seed: r.seed),

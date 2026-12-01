@@ -302,5 +302,6 @@
   "dailyVerseHeader": "آية اليوم",
   "dailyStart": "ابدأ سباق اليوم",
   "dailyTryAgain": "حاول مرة أخرى",
-  "ghostShow": "أظهر شبح أفضل لفة لي"
+  "ghostShow": "أظهر شبح أفضل لفة لي",
+  "testStats": "Test build: drops {taken}/{total} · empty boost taps {taps} · furthest behind {behind} m · comebacks {comebacks}"
 }

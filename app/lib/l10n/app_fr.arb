@@ -302,5 +302,6 @@
   "dailyVerseHeader": "Verset du jour",
   "dailyStart": "Lancer la course du jour",
   "dailyTryAgain": "Réessayer",
-  "ghostShow": "Afficher mon fantôme du meilleur tour"
+  "ghostShow": "Afficher mon fantôme du meilleur tour",
+  "testStats": "Test build: drops {taken}/{total} · empty boost taps {taps} · furthest behind {behind} m · comebacks {comebacks}"
 }

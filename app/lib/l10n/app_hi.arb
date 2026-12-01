@@ -302,5 +302,6 @@
   "dailyVerseHeader": "आज का वचन",
   "dailyStart": "आज की रेस शुरू करें",
   "dailyTryAgain": "फिर कोशिश करें",
-  "ghostShow": "मेरा सबसे तेज़ लैप घोस्ट दिखाएँ"
+  "ghostShow": "मेरा सबसे तेज़ लैप घोस्ट दिखाएँ",
+  "testStats": "Test build: drops {taken}/{total} · empty boost taps {taps} · furthest behind {behind} m · comebacks {comebacks}"
 }

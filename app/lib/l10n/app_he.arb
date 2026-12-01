@@ -302,5 +302,6 @@
   "dailyVerseHeader": "פסוק היום",
   "dailyStart": "התחלת המרוץ של היום",
   "dailyTryAgain": "ניסיון חוזר",
-  "ghostShow": "הצגת צל הסיבוב הטוב ביותר שלי"
+  "ghostShow": "הצגת צל הסיבוב הטוב ביותר שלי",
+  "testStats": "Test build: drops {taken}/{total} · empty boost taps {taps} · furthest behind {behind} m · comebacks {comebacks}"
 }

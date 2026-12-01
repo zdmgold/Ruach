@@ -302,5 +302,6 @@
   "dailyVerseHeader": "Vers des Tages",
   "dailyStart": "Heutigen Lauf starten",
   "dailyTryAgain": "Erneut versuchen",
-  "ghostShow": "Meinen Bestzeit-Geist zeigen"
+  "ghostShow": "Meinen Bestzeit-Geist zeigen",
+  "testStats": "Test build: drops {taken}/{total} · empty boost taps {taps} · furthest behind {behind} m · comebacks {comebacks}"
 }

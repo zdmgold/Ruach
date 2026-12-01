@@ -700,5 +700,25 @@
   "dailyVerseHeader": "Verse of the day",
   "dailyStart": "Start today's run",
   "dailyTryAgain": "Try again",
-  "ghostShow": "Show my best-lap ghost"
+  "ghostShow": "Show my best-lap ghost",
+  "testStats": "Test build: drops {taken}/{total} · empty boost taps {taps} · furthest behind {behind} m · comebacks {comebacks}",
+  "@testStats": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "taps": {
+        "type": "int"
+      },
+      "behind": {
+        "type": "int"
+      },
+      "comebacks": {
+        "type": "int"
+      }
+    }
+  }
 }

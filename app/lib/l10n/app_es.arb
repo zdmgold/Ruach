@@ -302,5 +302,6 @@
   "dailyVerseHeader": "Versículo del día",
   "dailyStart": "Empezar la carrera de hoy",
   "dailyTryAgain": "Reintentar",
-  "ghostShow": "Mostrar mi fantasma de mejor vuelta"
+  "ghostShow": "Mostrar mi fantasma de mejor vuelta",
+  "testStats": "Test build: drops {taken}/{total} · empty boost taps {taps} · furthest behind {behind} m · comebacks {comebacks}"
 }
