@@ -56,7 +56,8 @@ All rows marked Proposed in blueprint section 1 were confirmed by the owner on 2
 | p6g | Finger steering with road help, glowing boost, rivals tuned so the player's actions decide the race | D-052 |
 | p6h | Release crash on launch fixed (R8 off), emulator smoke workflow | D-053 |
 | p6i | Golden drop scoring and results card, rivals boost and collect drops | D-054 |
-| p6j | Boost feel, interstitial after every race, rewarded power-ups mirrored to rivals | D-055 |
+| p6j | Boost feel, interstitial after every race, rewarded power-ups mirrored to rivals (superseded) | D-055 |
+| p6k | Player-only power-ups, auto-collected drops, comeback boost, mid-grid start | D-056 |
 | p7a to p8c | Not started | See blueprint section 10 |
 
 ## Open items
@@ -418,3 +419,11 @@ Why: the user said the boost no longer felt like a surge, the interstitial was n
 - Power-ups (`PowerUps`, `PowerUpPanel`): Turbo start (+half a boost segment at the start), Fast fill (+20 percent meter fill), Gold rush (drop and line points x2 per level). One video per level, no cap beyond the meter's three segments. Turbo start and Fast fill are given to every rival at the same strength; Gold rush only changes points. Only in Journey, Quick Race and Elimination; not Daily, Weekly, Time Trial or Escape Run. Offered as a "Power-ups" button during the 3-second countdown (opens the panel, restarts the race with the new levels) and as a row on the result screen for the next race. `RaceProvider.arm` stores them, the next allowed race uses and clears them, a restart keeps them. Replaces the old "start with extra boost" row.
 - Not built: Double Gifts after a race (gift logic not touched), best points saved per track, pop-ups for each drop. Production ad unit ids are still the test ones.
 
+## D-056 (p6k) Player-only power-ups, auto-collected drops, comeback help, mid-grid start
+Why: the player lagged behind (boost not there when needed, drops missed because steering by hand was needed) and the user asked that rivals get no power-ups.
+- Power-ups are the player's only: Turbo start +1 boost segment per level, Fast fill +30 percent per level, Gold rush x2 points per level. Supersedes the mirroring in D-055; the note text now says "Watch a short video to boost your next race."
+- With no finger down the car steers into the next untaken drops (3 to 70 m ahead) while still aiming along the road ahead; drops also have a wider catch for the player (4 m).
+- Comeback: one free boost segment when overtaken and none is ready (at most once per 15 s), and a slow extra fill when 4th or lower. Empty boost presses are counted and cued (tap sound, light haptic).
+- The player starts mid-grid. Assist corner planning raised to 0.95 so the player is not slower than rivals in bends.
+- Balance report (six tracks, bot players): idle average 6.0 (never presses boost), late presses 3.2, ready presses 2.8; tracks 8 and 16 stay 6th for the bot (hairpins). Rivals' own boost left unchanged: a tapping bot does not out-earn them by much.
+- Still to build: boost ring and pips, thumb-reach controls beside boost, power-up panel redesign, test-build stats line, better emulator check.
