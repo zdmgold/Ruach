@@ -16,8 +16,8 @@ void main() {
     test('levels add up with no cap', () {
       final PowerUps p = PowerUps.none.add(turbo: 1).add(turbo: 1).add(fastFill: 3).add(goldRush: 1);
       expect(p.turbo, 2);
-      expect(p.startingBoost, 1.0);
-      expect(p.fillMultiplier, closeTo(1.6, 1e-9));
+      expect(p.startingBoost, 2.0);
+      expect(p.fillMultiplier, closeTo(1.9, 1e-9));
       expect(p.pointsMultiplier, 2);
       expect(p.isNone, isFalse);
       expect(PowerUps.none.isNone, isTrue);
@@ -35,17 +35,19 @@ void main() {
   });
 
   group('in a race', () {
-    test('Turbo start gives every rival the same boost as the player', () {
+    test('Turbo start gives the player boost and the rivals none', () {
       final RaceSimulation sim = _sim(const PowerUps(turbo: 1));
-      for (final RaceCar car in sim.cars) {
-        expect(car.meter.fill, closeTo(0.5, 1e-9), reason: 'car ${car.index}');
+      expect(sim.player.meter.fill, closeTo(1.0, 1e-9));
+      for (final RaceCar car in sim.cars.where((RaceCar c) => !c.isPlayer)) {
+        expect(car.meter.fill, 0, reason: 'rival ${car.index}');
       }
     });
 
-    test('Fast fill speeds the meter of every car equally', () {
+    test('Fast fill speeds only the player meter', () {
       final RaceSimulation sim = _sim(const PowerUps(fastFill: 2));
-      for (final RaceCar car in sim.cars) {
-        expect(car.tuning.meterFillMultiplier, closeTo(1.4, 1e-9));
+      expect(sim.player.tuning.meterFillMultiplier, closeTo(1.6, 1e-9));
+      for (final RaceCar car in sim.cars.where((RaceCar c) => !c.isPlayer)) {
+        expect(car.tuning.meterFillMultiplier, 1);
       }
     });
 
@@ -54,6 +56,14 @@ void main() {
       for (final RaceCar car in sim.cars) {
         expect(car.meter.fill, 0);
       }
+    });
+
+    test('the player starts mid-grid', () {
+      final RaceSimulation sim = _sim(PowerUps.none);
+      final double mine = sim.player.projection.distance;
+      final int ahead = sim.cars.where((RaceCar c) => !c.isPlayer && c.projection.distance > mine).length;
+      expect(ahead, greaterThan(0));
+      expect(sim.cars.length - 1 - ahead, greaterThan(0));
     });
   });
 }

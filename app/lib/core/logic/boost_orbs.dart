@@ -27,6 +27,9 @@ abstract final class BoostOrbs {
   static const double alongReach = 2.5;
   static const double acrossReach = 2.2;
 
+  /// The player's pull is wider, so staying on the road takes most drops.
+  static const double playerAcrossReach = 4.0;
+
   static List<BoostOrb> forTrack(Track track, TrackGeometry geometry) {
     final double lap = geometry.length;
     final int lines = (lap / 85).floor();
@@ -47,9 +50,9 @@ abstract final class BoostOrbs {
   }
 
   /// Whether a car at [distance] and [lateral] takes [orb].
-  static bool hit(BoostOrb orb, double distance, double lateral, double lap) {
+  static bool hit(BoostOrb orb, double distance, double lateral, double lap, {double across = acrossReach}) {
     double along = (distance - orb.distance).abs();
     if (along > lap / 2) along = lap - along;
-    return along <= alongReach && (lateral - orb.lateral).abs() <= acrossReach;
+    return along <= alongReach && (lateral - orb.lateral).abs() <= across;
   }
 }

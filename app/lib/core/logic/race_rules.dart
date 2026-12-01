@@ -111,18 +111,18 @@ final class RaceSimulation {
     pads = boostPads ? BoostPads.forTrack(config.track, geometry) : const <BoostPad>[];
     // Rivals get the same stabilising grip as the player so they stay on the
     // road at the speeds they plan for.
-    // Power-ups the player chose are given to every rival at the same strength.
-    final CarTuning shownRivalTuning =
-        _withFill(assist == null ? rivalTuning : assist!.stabilise(rivalTuning), powerUps.fillMultiplier);
+    // Power-ups are the player's alone; the rivals keep their normal boost.
+    final CarTuning shownRivalTuning = assist == null ? rivalTuning : assist!.stabilise(rivalTuning);
     final CarTuning shownPlayerTuning =
         _withFill(assist == null ? playerTuning : assist!.stabilise(playerTuning), powerUps.fillMultiplier);
     final int field = config.fieldSize;
     cars = <RaceCar>[];
     for (int i = 0; i < field; i++) {
       final bool isPlayer = i == 0;
-      // Rivals take the front grid slots; the player starts at the back. Slots
-      // are staggered 3.5 m apart and alternate sides.
-      final int slot = isPlayer ? field - 1 : i - 1;
+      // The player starts mid-grid with rivals ahead and behind. Slots are
+      // staggered 3.5 m apart and alternate sides.
+      final int playerSlot = (field - 1) ~/ 2;
+      final int slot = isPlayer ? playerSlot : (i - 1 < playerSlot ? i - 1 : i);
       final double back = 8.0 + 3.5 * slot;
       final double side = (slot.isEven ? -1.0 : 1.0) * 0.4;
       final double startDistance = geometry.length - back;
@@ -146,7 +146,7 @@ final class RaceSimulation {
             laps: config.laps,
             startBehindLine: back,
           ),
-          meter: BoostMeter(initial: (isPlayer ? startingBoost : 0) + powerUps.startingBoost),
+          meter: BoostMeter(initial: isPlayer ? startingBoost + powerUps.startingBoost : 0),
           projection: geometry.project(position),
         ),
       );
@@ -321,7 +321,48 @@ final class RaceSimulation {
     }
   }
 
+  /// Seconds between free comeback segments.
+  static const int comebackCooldownTicks = 900;
+
+  /// Boost the player earns per second per place below fourth.
+  static const double behindFillRate = 0.03;
+
+  int _comebackReady = 0;
+  int _lastPosition = 0;
+  bool _wasPressing = false;
+
+  /// Times the player pressed boost with nothing to spend, and the largest
+  /// distance behind the leader in metres; shown in test builds.
+  int emptyBoostTaps = 0;
+  double maxBehind = 0;
+
+  /// Help for a player who is behind: a free segment when a rival passes (at
+  /// most every 15 seconds) and a faster fill while 4th or lower.
+  void _helpPlayer(RaceCar car, DriveInput input) {
+    final bool pressing = input.boost;
+    if (pressing && !_wasPressing && !car.boosting && !car.meter.canSpend) emptyBoostTaps++;
+    _wasPressing = pressing;
+    if (_comebackReady > 0) _comebackReady--;
+    if (_lastPosition != 0 && car.position > _lastPosition && _comebackReady == 0 && !car.meter.canSpend) {
+      car.meter.grant(1);
+      _comebackReady = comebackCooldownTicks;
+      comebackCount++;
+    }
+    _lastPosition = car.position;
+    if (car.position > 3) car.meter.grant(behindFillRate * (car.position - 3) * dt);
+    double leader = 0;
+    for (final RaceCar c in cars) {
+      if (c.progress > leader) leader = c.progress;
+    }
+    final double gap = leader - car.progress;
+    if (gap > maxBehind) maxBehind = gap;
+  }
+
+  /// Free comeback segments given to the player this race.
+  int comebackCount = 0;
+
   void _afterMove(RaceCar car, DriveInput input) {
+    if (car.isPlayer && !car.finished && !car.eliminated) _helpPlayer(car, input);
     car.projection = geometry.project(car.state.position, hint: car.projection.index);
 
     // Hold a car that has gone far off the road.
@@ -344,7 +385,7 @@ final class RaceSimulation {
       final int lap = car.tracker.lap;
       for (int i = 0; i < orbs.length; i++) {
         if (_orbLap[i] != lap &&
-            BoostOrbs.hit(orbs[i], car.projection.distance, car.projection.lateral, geometry.length)) {
+            BoostOrbs.hit(orbs[i], car.projection.distance, car.projection.lateral, geometry.length, across: BoostOrbs.playerAcrossReach)) {
           _orbLap[i] = lap;
           orbsTaken++;
           final int line = lap * 100000 + i ~/ 3;
@@ -490,6 +531,9 @@ final class RaceSimulation {
         dropsTotal: orbsTotal,
         fullLines: fullLines,
         pointsMultiplier: powerUps.pointsMultiplier,
+        emptyBoostTaps: emptyBoostTaps,
+        maxBehindMetres: maxBehind,
+        comebackCount: comebackCount,
       );
 
   /// A number that summarises the state of the race, for determinism tests:

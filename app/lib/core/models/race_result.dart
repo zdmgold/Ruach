@@ -54,6 +54,9 @@ final class RaceResult {
     this.dropsTotal = 0,
     this.fullLines = 0,
     this.pointsMultiplier = 1,
+    this.emptyBoostTaps = 0,
+    this.maxBehindMetres = 0,
+    this.comebackCount = 0,
   })  : assert(standings.isNotEmpty, 'a race has at least one car'),
         assert(
           standings.where((RacerStanding s) => s.isPlayer).length == 1,
@@ -86,6 +89,12 @@ final class RaceResult {
 
   /// Multiplies the points for drops and full lines (Gold rush).
   final int pointsMultiplier;
+
+  /// For test builds: boost presses with an empty bar, the furthest behind the
+  /// leader in metres, and free comeback segments given.
+  final int emptyBoostTaps;
+  final double maxBehindMetres;
+  final int comebackCount;
 
   /// The player's standing.
   RacerStanding get player =>

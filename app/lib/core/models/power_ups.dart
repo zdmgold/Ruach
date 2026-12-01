@@ -11,10 +11,10 @@ final class PowerUps {
   static const PowerUps none = PowerUps();
 
   /// Boost segments each level of Turbo start gives at the start.
-  static const double turboPerLevel = 0.5;
+  static const double turboPerLevel = 1.0;
 
   /// Extra boost-meter fill speed each level of Fast fill gives.
-  static const double fillPerLevel = 0.2;
+  static const double fillPerLevel = 0.3;
 
   final int turbo;
   final int fastFill;
@@ -31,8 +31,8 @@ final class PowerUps {
   /// Multiplies the points for golden drops and full lines.
   int get pointsMultiplier => 1 + goldRush;
 
-  /// Modes with rivals to give the same power-ups to. Daily, Weekly, Time Trial
-  /// and Escape Run stay the same for everyone.
+  /// Modes where power-ups apply. Daily, Weekly, Time Trial and Escape Run stay
+  /// the same for everyone.
   static bool allowedIn(RaceMode mode) =>
       mode == RaceMode.journey || mode == RaceMode.quickRace || mode == RaceMode.elimination;
 

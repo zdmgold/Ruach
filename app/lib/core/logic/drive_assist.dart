@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:ruach/core/logic/boost_orbs.dart';
 import 'package:ruach/core/logic/car_physics.dart';
 import 'package:ruach/core/logic/numeric.dart';
 import 'package:ruach/core/logic/race_rules.dart';
@@ -44,6 +45,22 @@ final class PlayerAssist {
         meterFillMultiplier: tuning.meterFillMultiplier,
       );
 
+  /// The nearest drop the player has not taken, between 3 and 70 m ahead.
+  static BoostOrb? _nextOrb(RaceSimulation race, double distance) {
+    BoostOrb? best;
+    double nearest = 70;
+    final double lap = race.geometry.length;
+    for (int i = 0; i < race.orbs.length; i++) {
+      final BoostOrb orb = race.orbs[i];
+      final double ahead = (orb.distance - distance) % lap;
+      if (ahead > 3 && ahead < nearest && race.orbAvailable(i)) {
+        best = orb;
+        nearest = ahead;
+      }
+    }
+    return best;
+  }
+
   /// The input the car really gets for what the player asked for.
   DriveInput apply(RaceSimulation race, RaceCar car, DriveInput input) {
     final double speed = car.state.forwardSpeed;
@@ -60,7 +77,15 @@ final class PlayerAssist {
     // With no finger down the car also drifts gently back towards the middle.
     final double lane = car.projection.onTrack ? clampDouble(lateral, -limit, limit) * 0.6 : 0;
     final Vec2 tangent = race.geometry.tangentAt(distance + look);
-    final Vec2 target = race.geometry.positionAt(distance + look) + tangent.perpendicular * lane;
+    final Vec2 target;
+    final BoostOrb? next = toward == 0 ? _nextOrb(race, distance) : null;
+    if (next != null) {
+      // With no finger down the car steers into the next drops by itself.
+      final double at = clampDouble(next.lateral, -limit, limit);
+      target = race.geometry.positionAt(next.distance) + race.geometry.tangentAt(next.distance).perpendicular * at;
+    } else {
+      target = race.geometry.positionAt(distance + look) + tangent.perpendicular * lane;
+    }
     final double error = wrapAngle((target - car.state.position).angle - car.state.heading);
     final double follow = clampDouble(error * 2.2, -1, 1);
     double steer;
