@@ -239,7 +239,7 @@ void main() {
         final Offset left = tester.getCenter(find.bySemanticsLabel('Steer left'));
         final Offset right = tester.getCenter(find.bySemanticsLabel('Steer right'));
         final Offset boost = tester.getCenter(find.bySemanticsLabel('Boost'));
-        expect(boost.dx, closeTo(400, 1));
+        expect(boost.dx, closeTo(tester.getCenter(find.byType(InputLayer)).dx, 1));
         expect(left.dx, lessThan(boost.dx));
         expect(right.dx, greaterThan(boost.dx));
         final TestGesture g = await tester.startGesture(left);
