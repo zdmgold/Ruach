@@ -258,9 +258,14 @@ final class RaceSimulation {
     _checkFinish();
   }
 
+  /// The instant gain, as a share of the vehicle's top speed, when a boost starts.
+  static const double boostKick = 0.12;
+
   void _stepCar(RaceCar car, DriveInput input) {
     if (!car.boosting && input.boost && !car.finished && car.meter.spend()) {
       car.boostSeconds = car.vehicle.boost.durationSeconds;
+      // The surge is felt at once: a kick of speed along the car's heading.
+      car.state.velocity = car.state.velocity + car.state.forward * (car.vehicle.maxSpeed * boostKick);
     }
     final SurfaceType surfaceType = car.projection.onTrack
         ? geometry.surfaceAt(car.projection.distance / geometry.length)

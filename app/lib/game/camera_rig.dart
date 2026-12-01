@@ -41,6 +41,13 @@ final class CameraRig {
   Vec2 _center = Vec2.zero;
   double _heading = 0;
   double _zoom = 8;
+  double _boost = 0;
+
+  /// How much of the view the boost pulls back at full effect.
+  static const double boostPullBack = 0.16;
+
+  /// 0 to 1: how strongly the boost effect shows right now.
+  double get boostAmount => _boost;
 
   /// The world point at the anchor.
   Vec2 get center => _center;
@@ -64,14 +71,18 @@ final class CameraRig {
     required double heading,
     required double speed,
     required double viewportWidth,
+    bool boosting = false,
   }) {
     final double frac = clampDouble(speed / fullSpeed, 0, 1);
     final Vec2 target = position + Vec2.fromAngle(heading) * (lookAheadMetres * frac);
     final double move = _alpha(_followRate, dt);
     _center = _center.lerp(target, move);
     _heading = wrapAngle(_heading + wrapAngle(heading - _heading) * _alpha(_turnRate, dt));
-    final double zoomTarget = viewportWidth / metresAcross * (1 - zoomOutAtSpeed * frac);
-    _zoom += (zoomTarget - _zoom) * _alpha(_zoomRate, dt);
+    // A boost pulls the view back at once and eases it in again afterwards.
+    _boost += ((boosting ? 1.0 : 0.0) - _boost) * _alpha(boosting ? 10 : 2.5, dt);
+    final double zoomTarget =
+        viewportWidth / metresAcross * (1 - zoomOutAtSpeed * frac) * (1 - boostPullBack * _boost);
+    _zoom += (zoomTarget - _zoom) * _alpha(boosting ? 7 : _zoomRate, dt);
   }
 
   static double _alpha(double rate, double dt) => 1 - math.exp(-rate * math.max(0, dt));

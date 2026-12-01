@@ -68,7 +68,7 @@ final class FeedbackProvider {
         haptic(HapticKind.selection);
       case RaceCue.boost:
         sound(SoundEffect.boost);
-        haptic(HapticKind.light);
+        haptic(HapticKind.medium);
       case RaceCue.contact:
         sound(SoundEffect.collision);
         haptic(HapticKind.heavy);

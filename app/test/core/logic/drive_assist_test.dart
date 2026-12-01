@@ -29,6 +29,36 @@ double _toward(RaceSimulation sim, double target) =>
     ((target - sim.player.projection.lateral) * 0.25).clamp(-0.6, 0.6).toDouble();
 
 void main() {
+  group('boost feel', () {
+    test('a tap is felt at once: a kick of speed on the very next step', () {
+      final RaceSimulation sim = _sim();
+      while (sim.phase != RacePhase.racing) {
+        sim.step(_straight);
+      }
+      for (int i = 0; i < 300; i++) {
+        sim.step(_straight);
+      }
+      sim.player.meter.grant(1);
+      final double before = sim.player.state.forwardSpeed;
+      sim.step(const DriveInput(throttle: 1, boost: true));
+      expect(sim.player.boosting, isTrue);
+      expect(sim.player.state.forwardSpeed - before, greaterThan(sim.player.vehicle.maxSpeed * 0.08));
+    });
+
+    test('the tap works with a corner ahead and the car is not braked away from it', () {
+      final RaceSimulation sim = _sim();
+      while (sim.phase != RacePhase.racing) {
+        sim.step(_straight);
+      }
+      for (int i = 0; i < 600; i++) {
+        sim.player.meter.grant(1);
+        sim.step(const DriveInput(throttle: 1, boost: true));
+      }
+      expect(sim.player.meter.canSpend, isTrue);
+      expect(sim.player.state.forwardSpeed, greaterThan(0));
+    });
+  });
+
   group('PlayerAssist', () {
     test('with no touch at all the car stays on the road and finishes', () {
       final RaceSimulation sim = _sim();

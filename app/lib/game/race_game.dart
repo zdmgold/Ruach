@@ -69,6 +69,10 @@ final class RaceView extends Component {
 
   RaceSimulation? _sim;
   TrackRenderer? _renderer;
+  double _time = 0;
+  final Paint _streakPaint = Paint()
+    ..strokeCap = StrokeCap.round
+    ..strokeWidth = 4;
 
   /// The renderer for the current race, or null before one starts.
   TrackRenderer? get renderer => _renderer;
@@ -89,7 +93,9 @@ final class RaceView extends Component {
       heading: player.state.heading,
       speed: player.state.speed,
       viewportWidth: game.canvasSize.x,
+      boosting: player.boosting,
     );
+    _time += dt;
   }
 
   void _rebuild(RaceSimulation sim) {
@@ -131,6 +137,24 @@ final class RaceView extends Component {
     track.paint(canvas);
     super.renderTree(canvas);
     canvas.restore();
+    _paintStreaks(canvas, size);
+  }
+
+  /// White streaks rushing past the edges of the screen while boosting.
+  void _paintStreaks(Canvas canvas, Vector2 size) {
+    final double amount = rig.boostAmount;
+    if (amount < 0.05 || game.reduceMotion) return;
+    const int count = 14;
+    for (int i = 0; i < count; i++) {
+      final double side = i.isEven ? 1 : -1;
+      final double lane = 0.06 + 0.2 * ((i * 37 % 11) / 11);
+      final double x = size.x * (side > 0 ? 1 - lane : lane);
+      final double phase = ((_time * 1.8 + i * 0.173) % 1);
+      final double y = size.y * phase;
+      final double length = size.y * 0.16 * amount;
+      _streakPaint.color = Color.fromRGBO(255, 255, 255, 0.55 * amount);
+      canvas.drawLine(Offset(x, y), Offset(x, y + length), _streakPaint);
+    }
   }
 
   @override
