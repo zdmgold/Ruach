@@ -114,7 +114,7 @@ final class AiDriver implements CarController {
     final double cornerUse = AiTuning.minCornerUse +
         (AiTuning.maxCornerUse - AiTuning.minCornerUse) * rival.skill;
     final double pace = AiTuning.difficultyPace(difficulty) *
-        (0.92 + 0.1 * rival.skill) *
+        (0.945 + 0.1 * rival.skill) *
         AiTuning.rubberBand(car.progress - race.player.progress);
     final double lateralLimit = 13 * car.vehicle.grip * car.tuning.gripMultiplier * cornerUse * pace;
     final double span = 20 + speed * 1.2;
@@ -142,7 +142,7 @@ final class AiDriver implements CarController {
     // Spend the Ruach meter on a clear straight.
     final bool boost = car.meter.canSpend &&
         !car.boosting &&
-        turn < 0.2 &&
+        turn < 0.25 &&
         _rng.nextDouble() < 0.15;
 
     return DriveInput(steer: steer, throttle: throttle, brake: brake, boost: boost);
