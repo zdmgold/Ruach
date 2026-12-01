@@ -12,12 +12,15 @@ import 'package:ruach/widgets/app_row.dart';
 import 'package:ruach/widgets/primary_button.dart';
 
 /// The opt-in offers before a race: each row is a short video for one more
-/// level of a power-up, with no cap. Turbo start and Fast fill are given to
-/// every rival too, so the race stays as close as it was.
+/// level of a power-up, with no cap. The power-ups are the player's only;
+/// rivals never get them.
 class PowerUpPanel extends StatefulWidget {
-  const PowerUpPanel({required this.onDone, super.key});
+  const PowerUpPanel({required this.onDone, super.key, this.showHeader = true});
 
   final VoidCallback onDone;
+
+  /// Whether to show the title and note; the results screen already says it.
+  final bool showHeader;
 
   @override
   State<PowerUpPanel> createState() => _PowerUpPanelState();
@@ -59,25 +62,50 @@ class _PowerUpPanelState extends State<PowerUpPanel> {
       listenable: Listenable.merge(<Listenable>[scope.race, scope.ads]),
       builder: (BuildContext context, Widget? _) {
         final PowerUps armed = scope.race.armed;
-        Widget level(int n) => n == 0
-            ? AppIcon(AppIcons.play, color: theme.colors.accent)
-            : Text(l.powerUpLevel(n), style: theme.type.callout.copyWith(color: theme.colors.accent));
+        Widget level(int n) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (n > 0) ...<Widget>[
+                  Text(l.powerUpLevel(n), style: theme.type.callout.copyWith(color: theme.colors.accent)),
+                  const SizedBox(width: AppSpacing.s8),
+                ],
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: theme.colors.accent,
+                    borderRadius: BorderRadius.circular(AppRadii.hero),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        AppIcon(AppIcons.play, size: AppIconSizes.rowTrailing, color: theme.colors.onAccent),
+                        const SizedBox(width: AppSpacing.s8),
+                        Text(l.powerUpWatch, style: theme.type.callout.copyWith(color: theme.colors.onAccent)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              l.powerUpTitle,
-              textAlign: TextAlign.center,
-              style: theme.type.title2.copyWith(color: theme.colors.textPrimary),
-            ),
-            const SizedBox(height: AppSpacing.s8),
-            Text(
-              l.powerUpNote,
-              textAlign: TextAlign.center,
-              style: theme.type.footnote.copyWith(color: theme.colors.textSecondary),
-            ),
-            const SizedBox(height: AppSpacing.s16),
+            if (widget.showHeader) ...<Widget>[
+              Text(
+                l.powerUpTitle,
+                textAlign: TextAlign.center,
+                style: theme.type.title2.copyWith(color: theme.colors.textPrimary),
+              ),
+              const SizedBox(height: AppSpacing.s8),
+              Text(
+                l.powerUpNote,
+                textAlign: TextAlign.center,
+                style: theme.type.footnote.copyWith(color: theme.colors.textSecondary),
+              ),
+              const SizedBox(height: AppSpacing.s16),
+            ],
             DecoratedBox(
               decoration: BoxDecoration(
                 color: theme.colors.bgSecondary,

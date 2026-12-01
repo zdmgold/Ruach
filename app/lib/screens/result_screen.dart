@@ -304,7 +304,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   if (canBoost && _powerUpsOpen)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
-                      child: PowerUpPanel(onDone: () => setState(() => _powerUpsOpen = false)),
+                      child: PowerUpPanel(showHeader: false, onDone: () => setState(() => _powerUpsOpen = false)),
                     ),
                   AppRow(label: l.resultHome, onTap: _home),
                 ],

@@ -426,14 +426,15 @@
   "powerUpChip": "Power-ups",
   "powerUpNote": "Watch a short video to boost your next race.",
   "powerUpTurbo": "Turbo start",
-  "powerUpTurboHint": "Start with extra boost",
+  "powerUpTurboHint": "Start with +1 boost",
   "powerUpFill": "Fast fill",
-  "powerUpFillHint": "Your boost bar fills faster",
+  "powerUpFillHint": "Boost bar fills 30% faster",
   "powerUpGold": "Gold rush",
-  "powerUpGoldHint": "Golden drops score extra points",
+  "powerUpGoldHint": "Drops and lines score ×2",
   "powerUpUnavailable": "No video is available right now. Try again soon.",
   "powerUpDone": "Done",
   "powerUpLevel": "×{n}",
+  "powerUpWatch": "Watch",
   "@powerUpLevel": {
     "placeholders": {
       "n": {
