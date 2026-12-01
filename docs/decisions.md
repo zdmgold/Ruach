@@ -56,6 +56,7 @@ All rows marked Proposed in blueprint section 1 were confirmed by the owner on 2
 | p6g | Finger steering with road help, glowing boost, rivals tuned so the player's actions decide the race | D-052 |
 | p6h | Release crash on launch fixed (R8 off), emulator smoke workflow | D-053 |
 | p6i | Golden drop scoring and results card, rivals boost and collect drops | D-054 |
+| p6j | Boost feel, interstitial after every race, rewarded power-ups mirrored to rivals | D-055 |
 | p7a to p8c | Not started | See blueprint section 10 |
 
 ## Open items
@@ -408,4 +409,12 @@ Why: the user found the rivals still dragging behind and wanted the golden drops
 - Stars: position stars unchanged (top 4, top 2, win); taking at least 70 percent of the drops adds one star, up to three (`StarRules.withDrops`).
 - Race HUD: a gold drop icon and `taken/total` under the boost meter. `RaceResult` carries `dropsTaken`, `dropsTotal`, `fullLines`.
 - Not built yet: best points saved per track, a pop-up for each drop and streak, a rival-drop count on the result. Strings added in all 11 languages (`hudDrops`, `hudDropsSemantic`, `resultScore*`).
+
+## D-055 (p6j) Boost feel, interstitials after every race, power-ups before a race
+Why: the user said the boost no longer felt like a surge, the interstitial was not showing after races, and rewarded ads should be an uncapped, clearly offered opt-in before each race, balanced by giving the rivals the same.
+- Boost feel (supersedes the corner hold in D-052): a tap always works. A boost starts with an instant kick of 12 percent of the vehicle's top speed (`RaceSimulation.boostKick`, every car), the camera pulls back 16 percent at once (`CameraRig.boostPullBack`) and eases back after, white speed streaks run down the screen edges, the sound plays and the phone vibrates (medium). The road help allows 15 percent over its corner speed while boosting before it brakes, and brakes near the edge whatever the speed. Rivals use the same physics; they choose straighter stretches (`turn < 0.25`) and boost as soon as the meter is full. Rival pace factor 0.945 to 1.045 by skill.
+- Balance report now (player taps boost only, six tracks): average place 3.7, rivals within 1 to 5 s. The player goes off the road more on the twisty tracks (8 and 16), as do the rivals: judge on a phone.
+- Interstitial: shown after every finished race (the one place), except the first two races ever, at least 90 seconds apart, never after the first Daily Run attempt of a day, never when a power-up video was watched for that race, never within 90 seconds of a rewarded video, never with the rating prompt. The old first-session rule is gone (it blocked every install-and-test session). Why you may still see none: consent not answered, no ad loaded, Remove Ads, remote switch off.
+- Power-ups (`PowerUps`, `PowerUpPanel`): Turbo start (+half a boost segment at the start), Fast fill (+20 percent meter fill), Gold rush (drop and line points x2 per level). One video per level, no cap beyond the meter's three segments. Turbo start and Fast fill are given to every rival at the same strength; Gold rush only changes points. Only in Journey, Quick Race and Elimination; not Daily, Weekly, Time Trial or Escape Run. Offered as a "Power-ups" button during the 3-second countdown (opens the panel, restarts the race with the new levels) and as a row on the result screen for the next race. `RaceProvider.arm` stores them, the next allowed race uses and clears them, a restart keeps them. Replaces the old "start with extra boost" row.
+- Not built: Double Gifts after a race (gift logic not touched), best points saved per track, pop-ups for each drop. Production ad unit ids are still the test ones.
 
