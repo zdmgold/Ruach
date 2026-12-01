@@ -19,7 +19,7 @@ import 'package:ruach/core/models/vec2.dart';
 final class PlayerAssist {
   const PlayerAssist({
     this.edgeStart = 0.7,
-    this.cornerUse = 0.8,
+    this.cornerUse = 0.9,
     this.gripBonus = 1.25,
   });
 
@@ -77,15 +77,11 @@ final class PlayerAssist {
     // With no finger down the car also drifts gently back towards the middle.
     final double lane = car.projection.onTrack ? clampDouble(lateral, -limit, limit) * 0.6 : 0;
     final Vec2 tangent = race.geometry.tangentAt(distance + look);
-    final Vec2 target;
+    // With no finger down the car takes the lane of the next drops by itself,
+    // still following the road ahead, so corners are not cut.
     final BoostOrb? next = toward == 0 ? _nextOrb(race, distance) : null;
-    if (next != null) {
-      // With no finger down the car steers into the next drops by itself.
-      final double at = clampDouble(next.lateral, -limit, limit);
-      target = race.geometry.positionAt(next.distance) + race.geometry.tangentAt(next.distance).perpendicular * at;
-    } else {
-      target = race.geometry.positionAt(distance + look) + tangent.perpendicular * lane;
-    }
+    final double aimLane = next != null ? clampDouble(next.lateral, -limit, limit) : lane;
+    final Vec2 target = race.geometry.positionAt(distance + look) + tangent.perpendicular * aimLane;
     final double error = wrapAngle((target - car.state.position).angle - car.state.heading);
     final double follow = clampDouble(error * 2.2, -1, 1);
     double steer;

@@ -40,10 +40,10 @@ void main() {
     expect(sim.player.state.speed, 0);
   });
 
-  test('the player starts at the back of a full grid', () {
+  test('the player starts in the middle of a full grid', () {
     final RaceSimulation sim = _race(rivals: 5);
     expect(sim.cars.length, 6);
-    expect(sim.player.position, 6);
+    expect(sim.player.position, 3);
     expect(sim.cars.map((c) => c.position).toSet(), <int>{1, 2, 3, 4, 5, 6});
   });
 
