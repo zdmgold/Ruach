@@ -161,6 +161,7 @@
   "inputBrake": "فرامل",
   "inputBoost": "تعزيز",
   "inputTiltFallback": "لم يُعثر على حساس الإمالة. سنستخدم الأزرار بدلًا منه.",
+  "inputTouchHint": "يمكنك أيضًا لمس الجانب الأيسر أو الأيمن من الشاشة للتوجيه",
   "pauseTitle": "متوقف مؤقتًا",
   "pauseResume": "استئناف",
   "pauseRestart": "إعادة",

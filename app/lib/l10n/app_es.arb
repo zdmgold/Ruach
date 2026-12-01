@@ -161,6 +161,7 @@
   "inputBrake": "Frenar",
   "inputBoost": "Impulso",
   "inputTiltFallback": "No se encontró sensor de inclinación. Se usan botones.",
+  "inputTouchHint": "También puedes tocar el lado izquierdo o derecho de la pantalla para girar",
   "pauseTitle": "En pausa",
   "pauseResume": "Seguir",
   "pauseRestart": "Reiniciar",

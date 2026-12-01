@@ -56,6 +56,7 @@ final class InputLabels {
     required this.brake,
     required this.boost,
     required this.tiltFallback,
+    required this.touchHint,
   });
 
   final String steerLeft;
@@ -65,6 +66,9 @@ final class InputLabels {
 
   /// One line shown when tilt was chosen but the phone has no sensor.
   final String tiltFallback;
+
+  /// Says that touching either half of the screen steers too.
+  final String touchHint;
 }
 
 /// The race controls: steer buttons, brake and boost, or a drag area, or tilt
@@ -128,6 +132,7 @@ class _InputLayerState extends State<InputLayer> {
   double _mid = 0;
   int _sideButton = 0;
   int _shake = 0;
+  bool _touched = false;
 
   ControlScheme get _scheme =>
       widget.settings.controlScheme == ControlScheme.tilt && !widget.tiltAvailable
@@ -164,27 +169,8 @@ class _InputLayerState extends State<InputLayer> {
   /// right half turns right, both at once goes straight. The car speeds up on
   /// its own; the only button is the big boost.
   Widget _halves(BuildContext context) {
-    final bool dominantRight = widget.settings.handedness == Handedness.right;
     final double bottom = (MediaQuery.maybePaddingOf(context)?.bottom ?? 0) + AppSpacing.s24;
     final InputLabels l = widget.labels;
-    final Widget steering = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        _RaceButton(
-          label: l.steerLeft,
-          onChanged: (bool v) => _sideButtonChanged(-1, v),
-          icon: AppIcons.steerLeft,
-          size: InputLayer.sideSize,
-        ),
-        const SizedBox(width: AppSpacing.s16),
-        _RaceButton(
-          label: l.steerRight,
-          onChanged: (bool v) => _sideButtonChanged(1, v),
-          icon: AppIcons.steerRight,
-          size: InputLayer.sideSize,
-        ),
-      ],
-    );
     final Widget boost = ListenableBuilder(
       listenable: widget.changes ?? const _NoChange(),
       builder: (BuildContext context, Widget? child) {
@@ -216,15 +202,29 @@ class _InputLayerState extends State<InputLayer> {
         );
       },
     );
-    // The thumb cluster: left and right sit beside the boost button, the
-    // boost on the outer edge, so one thumb does everything. Touching either
-    // half of the screen still steers too.
+    // The thumb cluster, in the bottom centre: boost in the middle with left
+    // on one side and right on the other. Touching either half of the screen
+    // steers too, and a hint says so until the first touch.
     final Widget cluster = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
-      children: dominantRight
-          ? <Widget>[steering, const SizedBox(width: AppSpacing.s16), boost]
-          : <Widget>[boost, const SizedBox(width: AppSpacing.s16), steering],
+      children: <Widget>[
+        _RaceButton(
+          label: l.steerLeft,
+          onChanged: (bool v) => _sideButtonChanged(-1, v),
+          icon: AppIcons.steerLeft,
+          size: InputLayer.sideSize,
+        ),
+        const SizedBox(width: AppSpacing.s16),
+        boost,
+        const SizedBox(width: AppSpacing.s16),
+        _RaceButton(
+          label: l.steerRight,
+          onChanged: (bool v) => _sideButtonChanged(1, v),
+          icon: AppIcons.steerRight,
+          size: InputLayer.sideSize,
+        ),
+      ],
     );
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -238,6 +238,7 @@ class _InputLayerState extends State<InputLayer> {
                   behavior: HitTestBehavior.opaque,
                   onPointerDown: (PointerDownEvent e) {
                     _pointers[e.pointer] = e.localPosition.dx;
+                    if (!_touched) setState(() => _touched = true);
                     _update();
                   },
                   onPointerMove: (PointerMoveEvent e) {
@@ -254,18 +255,26 @@ class _InputLayerState extends State<InputLayer> {
                   },
                   child: Row(
                     children: <Widget>[
-                      Expanded(child: _SideHint(icon: AppIcons.steerLeft, pressed: _leftDown)),
-                      Expanded(child: _SideHint(icon: AppIcons.steerRight, pressed: _rightDown)),
+                      Expanded(child: _SideHint(pressed: _leftDown)),
+                      Expanded(child: _SideHint(pressed: _rightDown)),
                     ],
                   ),
                 ),
               ),
-              Positioned(
-                bottom: bottom,
-                left: dominantRight ? null : AppSpacing.s16,
-                right: dominantRight ? AppSpacing.s16 : null,
-                child: cluster,
-              ),
+              Positioned(left: 0, right: 0, bottom: bottom, child: Center(child: cluster)),
+              if (!_touched)
+                Positioned(
+                  left: AppSpacing.s24,
+                  right: AppSpacing.s24,
+                  bottom: bottom + InputLayer.boostSize + 48,
+                  child: IgnorePointer(
+                    child: Text(
+                      widget.labels.touchHint,
+                      textAlign: TextAlign.center,
+                      style: AppTheme.of(context).type.callout.copyWith(color: const Color(0xCCFFFFFF)),
+                    ),
+                  ),
+                ),
             ],
           );
         },
@@ -503,28 +512,15 @@ class _StopGlyph extends StatelessWidget {
   }
 }
 
-/// A big soft arrow on one half of the screen so it is clear where to touch;
-/// the half lights up while a finger is on it.
+/// One half of the screen, which lights up softly while a finger is on it.
 class _SideHint extends StatelessWidget {
-  const _SideHint({required this.icon, required this.pressed});
+  const _SideHint({required this.pressed});
 
-  final IconData icon;
   final bool pressed;
 
   @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: pressed ? const Color(0x24FFFFFF) : const Color(0x00000000),
-      child: Align(
-        alignment: const Alignment(0, 0.55),
-        child: AppIcon(
-          icon,
-          size: 72,
-          color: pressed ? const Color(0xCCFFFFFF) : const Color(0x66FFFFFF),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      ColoredBox(color: pressed ? const Color(0x24FFFFFF) : const Color(0x00000000), child: const SizedBox.expand());
 }
 
 /// A [Listenable] that never changes, for a layer with nothing to listen to.

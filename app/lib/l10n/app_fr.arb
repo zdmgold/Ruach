@@ -161,6 +161,7 @@
   "inputBrake": "Frein",
   "inputBoost": "Turbo",
   "inputTiltFallback": "Aucun capteur d'inclinaison trouvé. Les boutons sont utilisés.",
+  "inputTouchHint": "Tu peux aussi toucher le côté gauche ou droit de l'écran pour tourner",
   "pauseTitle": "Pause",
   "pauseResume": "Reprendre",
   "pauseRestart": "Recommencer",

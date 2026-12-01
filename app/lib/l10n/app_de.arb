@@ -161,6 +161,7 @@
   "inputBrake": "Bremsen",
   "inputBoost": "Boost",
   "inputTiltFallback": "Kein Neigungssensor gefunden. Es werden Tasten verwendet.",
+  "inputTouchHint": "Du kannst auch die linke oder rechte Bildschirmseite berühren, um zu lenken",
   "pauseTitle": "Pausiert",
   "pauseResume": "Weiter",
   "pauseRestart": "Neustart",

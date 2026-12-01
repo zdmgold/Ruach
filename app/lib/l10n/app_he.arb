@@ -161,6 +161,7 @@
   "inputBrake": "בלימה",
   "inputBoost": "האצה",
   "inputTiltFallback": "לא נמצא חיישן הטיה. משתמשים בכפתורים במקום.",
+  "inputTouchHint": "אפשר גם לגעת בצד שמאל או ימין של המסך כדי לנווט",
   "pauseTitle": "מושהה",
   "pauseResume": "המשך",
   "pauseRestart": "התחלה מחדש",

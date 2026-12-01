@@ -161,6 +161,7 @@
   "inputBrake": "ブレーキ",
   "inputBoost": "ブースト",
   "inputTiltFallback": "傾きセンサーが見つかりません。ボタンを使います。",
+  "inputTouchHint": "画面の左右をタッチしてもハンドルを切れます",
   "pauseTitle": "一時停止中",
   "pauseResume": "再開",
   "pauseRestart": "やり直す",

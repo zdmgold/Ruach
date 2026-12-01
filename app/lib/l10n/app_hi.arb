@@ -161,6 +161,7 @@
   "inputBrake": "ब्रेक",
   "inputBoost": "बूस्ट",
   "inputTiltFallback": "झुकाव सेंसर नहीं मिला। बटन इस्तेमाल हो रहे हैं।",
+  "inputTouchHint": "आप स्क्रीन के बाएँ या दाएँ हिस्से को छूकर भी मोड़ सकते हैं",
   "pauseTitle": "रुका हुआ",
   "pauseResume": "फिर शुरू करें",
   "pauseRestart": "दोबारा शुरू करें",

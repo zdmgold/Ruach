@@ -161,6 +161,7 @@
   "inputBrake": "刹车",
   "inputBoost": "加速",
   "inputTiltFallback": "未找到倾斜传感器，改用按钮操作。",
+  "inputTouchHint": "也可以触摸屏幕左侧或右侧来转向",
   "pauseTitle": "已暂停",
   "pauseResume": "继续",
   "pauseRestart": "重新开始",

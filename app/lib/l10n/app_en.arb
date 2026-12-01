@@ -386,6 +386,7 @@
   "inputBrake": "Brake",
   "inputBoost": "Boost",
   "inputTiltFallback": "No tilt sensor found. Using buttons instead.",
+  "inputTouchHint": "You can also touch the left or right side of the screen to steer",
   "pauseTitle": "Paused",
   "pauseResume": "Resume",
   "pauseRestart": "Restart",

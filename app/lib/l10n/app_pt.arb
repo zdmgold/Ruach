@@ -161,6 +161,7 @@
   "inputBrake": "Frear",
   "inputBoost": "Turbo",
   "inputTiltFallback": "Nenhum sensor de inclinação encontrado. Usando botões.",
+  "inputTouchHint": "Também podes tocar no lado esquerdo ou direito do ecrã para virar",
   "pauseTitle": "Pausado",
   "pauseResume": "Continuar",
   "pauseRestart": "Reiniciar",

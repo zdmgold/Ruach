@@ -42,6 +42,7 @@ const InputLabels _inputLabels = InputLabels(
   brake: 'Brake',
   boost: 'Boost',
   tiltFallback: 'No tilt sensor, using buttons',
+  touchHint: 'Touch hint',
 );
 
 Widget _host(Widget child, {TextDirection dir = TextDirection.ltr, double scale = 1}) => Directionality(
@@ -232,21 +233,30 @@ void main() {
         expect(r.width, greaterThanOrEqualTo(96));
       });
 
-      testWidgets('left and right buttons sit beside the boost; left-handed play mirrors them', (WidgetTester tester) async {
+      testWidgets('boost is in the bottom centre with left on its left and right on its right', (WidgetTester tester) async {
         final InputController c = controller();
         await pumpHalves(tester, c);
         final Offset left = tester.getCenter(find.bySemanticsLabel('Steer left'));
         final Offset right = tester.getCenter(find.bySemanticsLabel('Steer right'));
         final Offset boost = tester.getCenter(find.bySemanticsLabel('Boost'));
-        expect(left.dx, lessThan(right.dx));
-        expect(right.dx, lessThan(boost.dx));
+        expect(boost.dx, closeTo(400, 1));
+        expect(left.dx, lessThan(boost.dx));
+        expect(right.dx, greaterThan(boost.dx));
         final TestGesture g = await tester.startGesture(left);
         expect(c.left, isTrue);
         expect(c.read(0.5).steer, lessThan(0));
         await g.up();
         expect(c.left, isFalse);
-        await pumpInput(tester, c, settings: const Settings(handedness: Handedness.left));
-        expect(tester.getCenter(find.bySemanticsLabel('Boost')).dx, lessThan(tester.getCenter(find.bySemanticsLabel('Steer left')).dx));
+      });
+
+      testWidgets('a hint says the sides steer too, until the first touch', (WidgetTester tester) async {
+        final InputController c = controller();
+        await pumpHalves(tester, c);
+        expect(find.text('Touch hint'), findsOneWidget);
+        final TestGesture g = await tester.startGesture(const Offset(60, 200));
+        await tester.pump();
+        expect(find.text('Touch hint'), findsNothing);
+        await g.up();
       });
 
       testWidgets('touching the boost button does not also steer', (WidgetTester tester) async {

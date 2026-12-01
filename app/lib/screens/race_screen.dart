@@ -231,6 +231,7 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
               brake: l.inputBrake,
               boost: l.inputBoost,
               tiltFallback: l.inputTiltFallback,
+              touchHint: l.inputTouchHint,
             ),
           ),
         ),
