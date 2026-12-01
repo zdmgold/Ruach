@@ -155,6 +155,7 @@
   "hudLapSemantic": "סיבוב {lap} מתוך {laps}",
   "hudDrops": "{taken}/{total}",
   "hudDropsSemantic": "טיפות זהב {taken} מתוך {total}",
+  "hudPointsPop": "+{n}",
   "hudTimeSemantic": "זמן {time}",
   "inputSteerLeft": "פנייה שמאלה",
   "inputSteerRight": "פנייה ימינה",

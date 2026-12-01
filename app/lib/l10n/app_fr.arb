@@ -155,6 +155,7 @@
   "hudLapSemantic": "Tour {lap} sur {laps}",
   "hudDrops": "{taken}/{total}",
   "hudDropsSemantic": "Gouttes dorées {taken} sur {total}",
+  "hudPointsPop": "+{n}",
   "hudTimeSemantic": "Temps {time}",
   "inputSteerLeft": "Tourner à gauche",
   "inputSteerRight": "Tourner à droite",

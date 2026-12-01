@@ -155,6 +155,7 @@
   "hudLapSemantic": "{laps}周中{lap}周目",
   "hudDrops": "{taken}/{total}",
   "hudDropsSemantic": "金のしずく {total}個中{taken}個",
+  "hudPointsPop": "+{n}",
   "hudTimeSemantic": "タイム {time}",
   "inputSteerLeft": "左へ",
   "inputSteerRight": "右へ",

@@ -155,6 +155,7 @@
   "hudLapSemantic": "{laps} में से लैप {lap}",
   "hudDrops": "{taken}/{total}",
   "hudDropsSemantic": "सुनहरी बूँदें {total} में से {taken}",
+  "hudPointsPop": "+{n}",
   "hudTimeSemantic": "समय {time}",
   "inputSteerLeft": "बाएँ मुड़ें",
   "inputSteerRight": "दाएँ मुड़ें",

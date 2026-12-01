@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ruach/core/logic/mode_rules.dart';
 import 'package:ruach/core/logic/race_rules.dart';
+import 'package:ruach/core/logic/race_score.dart';
 import 'package:ruach/core/logic/track_geometry.dart';
 import 'package:ruach/core/models/track.dart';
 import 'package:ruach/core/models/vec2.dart';
@@ -33,6 +34,7 @@ final class HudLabels {
     required this.timeSemantic,
     required this.drops,
     required this.dropsSemantic,
+    required this.pointsPop,
   });
 
   /// "3/6".
@@ -73,6 +75,9 @@ final class HudLabels {
 
   /// "Golden drops 12 of 27".
   final String Function(int taken, int total) dropsSemantic;
+
+  /// The "+10" that floats up beside the drop counter when a drop is taken.
+  final String Function(int points) pointsPop;
 }
 
 /// The overlay drawn over the race: position, lap, time, boost, minimap,
@@ -194,6 +199,27 @@ class _Hud extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpacing.s8),
                         Text(labels.drops(sim.orbsTaken, sim.orbsTotal), style: theme.type.callout),
+                        SizedBox(
+                          width: 56,
+                          child: sim.orbsTaken == 0
+                              ? null
+                              : TweenAnimationBuilder<double>(
+                                  key: ValueKey<int>(sim.orbsTaken),
+                                  tween: Tween<double>(begin: 0, end: 1),
+                                  duration: const Duration(milliseconds: 800),
+                                  builder: (BuildContext context, double t, Widget? child) => Opacity(
+                                    opacity: 1 - t,
+                                    child: Transform.translate(offset: Offset(0, -14 * t), child: child),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(left: AppSpacing.s8),
+                                    child: Text(
+                                      labels.pointsPop(RaceScore.perDrop * sim.powerUps.pointsMultiplier),
+                                      style: theme.type.callout.copyWith(color: WorldColors.orbCore),
+                                    ),
+                                  ),
+                                ),
+                        ),
                       ],
                     ),
                   ),

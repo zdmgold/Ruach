@@ -155,6 +155,7 @@
   "hudLapSemantic": "第 {lap} 圈，共 {laps} 圈",
   "hudDrops": "{taken}/{total}",
   "hudDropsSemantic": "金色水滴 {total} 个中的 {taken} 个",
+  "hudPointsPop": "+{n}",
   "hudTimeSemantic": "用时 {time}",
   "inputSteerLeft": "向左转向",
   "inputSteerRight": "向右转向",

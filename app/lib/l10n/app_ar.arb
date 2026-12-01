@@ -155,6 +155,7 @@
   "hudLapSemantic": "اللفة {lap} من {laps}",
   "hudDrops": "{taken}/{total}",
   "hudDropsSemantic": "القطرات الذهبية {taken} من {total}",
+  "hudPointsPop": "+{n}",
   "hudTimeSemantic": "الزمن {time}",
   "inputSteerLeft": "انعطف يسارًا",
   "inputSteerRight": "انعطف يمينًا",

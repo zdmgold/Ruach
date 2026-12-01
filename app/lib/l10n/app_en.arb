@@ -353,6 +353,14 @@
     }
   },
   "hudDropsSemantic": "Golden drops {taken} of {total}",
+  "hudPointsPop": "+{n}",
+  "@hudPointsPop": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "@hudDropsSemantic": {
     "placeholders": {
       "taken": {

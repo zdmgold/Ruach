@@ -155,6 +155,7 @@
   "hudLapSemantic": "Volta {lap} de {laps}",
   "hudDrops": "{taken}/{total}",
   "hudDropsSemantic": "Gotas douradas {taken} de {total}",
+  "hudPointsPop": "+{n}",
   "hudTimeSemantic": "Tempo {time}",
   "inputSteerLeft": "Virar à esquerda",
   "inputSteerRight": "Virar à direita",

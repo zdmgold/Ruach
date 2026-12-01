@@ -34,6 +34,7 @@ HudLabels get _labels => HudLabels(
       timeSemantic: (String t) => 'Time $t',
       drops: (int a, int b) => '$a/$b',
       dropsSemantic: (int a, int b) => 'Golden drops $a of $b',
+      pointsPop: (int n) => '+$n',
     );
 
 const InputLabels _inputLabels = InputLabels(
