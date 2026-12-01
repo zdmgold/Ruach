@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:ruach/core/logic/input_strategy.dart';
@@ -80,6 +81,7 @@ class InputLayer extends StatefulWidget {
     this.tiltAvailable = true,
     this.changes,
     this.boostReady,
+    this.boostFill,
   });
 
   /// Smallest size of a race control, in logical pixels.
@@ -88,6 +90,9 @@ class InputLayer extends StatefulWidget {
   /// The boost button in the touch-the-sides scheme: bigger, since it is the
   /// only button.
   static const double boostSize = 104;
+
+  /// The left and right buttons beside the boost.
+  static const double sideSize = 72;
 
   /// Space between race controls.
   static const double gap = 24;
@@ -107,6 +112,10 @@ class InputLayer extends StatefulWidget {
   /// it is true, so a child sees what to press.
   final bool Function()? boostReady;
 
+  /// How much boost the player has, 0 to 3 segments, for the pips above the
+  /// boost button.
+  final double Function()? boostFill;
+
   @override
   State<InputLayer> createState() => _InputLayerState();
 }
@@ -116,6 +125,9 @@ class _InputLayerState extends State<InputLayer> {
   final Map<int, double> _pointers = <int, double>{};
   bool _leftDown = false;
   bool _rightDown = false;
+  double _mid = 0;
+  int _sideButton = 0;
+  int _shake = 0;
 
   ControlScheme get _scheme =>
       widget.settings.controlScheme == ControlScheme.tilt && !widget.tiltAvailable
@@ -152,36 +164,73 @@ class _InputLayerState extends State<InputLayer> {
   /// right half turns right, both at once goes straight. The car speeds up on
   /// its own; the only button is the big boost.
   Widget _halves(BuildContext context) {
-    final InputController c = widget.controller;
+    final bool dominantRight = widget.settings.handedness == Handedness.right;
     final double bottom = (MediaQuery.maybePaddingOf(context)?.bottom ?? 0) + AppSpacing.s24;
+    final InputLabels l = widget.labels;
+    final Widget steering = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        _RaceButton(
+          label: l.steerLeft,
+          onChanged: (bool v) => _sideButtonChanged(-1, v),
+          icon: AppIcons.steerLeft,
+          size: InputLayer.sideSize,
+        ),
+        const SizedBox(width: AppSpacing.s16),
+        _RaceButton(
+          label: l.steerRight,
+          onChanged: (bool v) => _sideButtonChanged(1, v),
+          icon: AppIcons.steerRight,
+          size: InputLayer.sideSize,
+        ),
+      ],
+    );
+    final Widget boost = ListenableBuilder(
+      listenable: widget.changes ?? const _NoChange(),
+      builder: (BuildContext context, Widget? child) {
+        final bool ready = widget.boostReady?.call() ?? false;
+        final double fill = widget.boostFill?.call() ?? 0;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (widget.boostFill != null) ...<Widget>[_BoostPips(fill: fill), const SizedBox(height: AppSpacing.s8)],
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: _shake.toDouble()),
+              duration: const Duration(milliseconds: 260),
+              builder: (BuildContext context, double t, Widget? child) {
+                final double f = t - t.floorToDouble();
+                return Transform.translate(offset: Offset(math.sin(f * math.pi * 4) * (1 - f) * 8, 0), child: child);
+              },
+              child: _RaceButton(
+                label: l.boost,
+                onChanged: (bool v) {
+                  widget.controller.boost = v;
+                  if (v && !ready && widget.boostReady != null) setState(() => _shake++);
+                },
+                icon: AppIcons.boost,
+                size: InputLayer.boostSize,
+                glow: ready,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    // The thumb cluster: left and right sit beside the boost button, the
+    // boost on the outer edge, so one thumb does everything. Touching either
+    // half of the screen still steers too.
+    final Widget cluster = Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: dominantRight
+          ? <Widget>[steering, const SizedBox(width: AppSpacing.s16), boost]
+          : <Widget>[boost, const SizedBox(width: AppSpacing.s16), steering],
+    );
     return Directionality(
       textDirection: TextDirection.ltr,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints box) {
-          void update() {
-            final double mid = box.maxWidth / 2;
-            final bool left = _pointers.values.any((double x) => x < mid);
-            final bool right = _pointers.values.any((double x) => x >= mid);
-            c.left = left;
-            c.right = right;
-            // Where the finger is sets how hard the car turns (see
-            // TouchStrategy): the average of the fingers down, as a share of
-            // half the screen from the middle.
-            c.dragSteer = _pointers.isEmpty
-                ? 0
-                : clampDouble(
-                    (_pointers.values.reduce((double a, double b) => a + b) / _pointers.length - mid) / mid,
-                    -1,
-                    1,
-                  );
-            if (left != _leftDown || right != _rightDown) {
-              setState(() {
-                _leftDown = left;
-                _rightDown = right;
-              });
-            }
-          }
-
+          _mid = box.maxWidth / 2;
           return Stack(
             children: <Widget>[
               Positioned.fill(
@@ -189,19 +238,19 @@ class _InputLayerState extends State<InputLayer> {
                   behavior: HitTestBehavior.opaque,
                   onPointerDown: (PointerDownEvent e) {
                     _pointers[e.pointer] = e.localPosition.dx;
-                    update();
+                    _update();
                   },
                   onPointerMove: (PointerMoveEvent e) {
                     _pointers[e.pointer] = e.localPosition.dx;
-                    update();
+                    _update();
                   },
                   onPointerUp: (PointerUpEvent e) {
                     _pointers.remove(e.pointer);
-                    update();
+                    _update();
                   },
                   onPointerCancel: (PointerCancelEvent e) {
                     _pointers.remove(e.pointer);
-                    update();
+                    _update();
                   },
                   child: Row(
                     children: <Widget>[
@@ -212,27 +261,55 @@ class _InputLayerState extends State<InputLayer> {
                 ),
               ),
               Positioned(
-                left: 0,
-                right: 0,
                 bottom: bottom,
-                child: Center(
-                  child: ListenableBuilder(
-                    listenable: widget.changes ?? const _NoChange(),
-                    builder: (BuildContext context, Widget? child) => _RaceButton(
-                      label: widget.labels.boost,
-                      onChanged: (bool v) => c.boost = v,
-                      icon: AppIcons.boost,
-                      size: InputLayer.boostSize,
-                      glow: widget.boostReady?.call() ?? false,
-                    ),
-                  ),
-                ),
+                left: dominantRight ? null : AppSpacing.s16,
+                right: dominantRight ? AppSpacing.s16 : null,
+                child: cluster,
               ),
             ],
           );
         },
       ),
     );
+  }
+
+  void _sideButtonChanged(int side, bool down) {
+    if (down) {
+      _sideButton = side;
+    } else if (_sideButton == side) {
+      _sideButton = 0;
+    }
+    _update();
+  }
+
+  /// Works out left, right and how hard to turn from the fingers on the
+  /// screen and the two buttons beside the boost.
+  void _update() {
+    final InputController c = widget.controller;
+    final double mid = _mid <= 0 ? 1 : _mid;
+    final bool left = _sideButton < 0 || _pointers.values.any((double x) => x < mid);
+    final bool right = _sideButton > 0 || _pointers.values.any((double x) => x >= mid);
+    c.left = left;
+    c.right = right;
+    // A finger's place sets how hard the car turns (see TouchStrategy); a
+    // button gives a steady turn.
+    if (_sideButton != 0) {
+      c.dragSteer = _sideButton * 0.8;
+    } else {
+      c.dragSteer = _pointers.isEmpty
+          ? 0
+          : clampDouble(
+              (_pointers.values.reduce((double a, double b) => a + b) / _pointers.length - mid) / mid,
+              -1,
+              1,
+            );
+    }
+    if (left != _leftDown || right != _rightDown) {
+      setState(() {
+        _leftDown = left;
+        _rightDown = right;
+      });
+    }
   }
 
   @override
@@ -459,4 +536,46 @@ class _NoChange implements Listenable {
 
   @override
   void removeListener(VoidCallback listener) {}
+}
+
+/// Three pips above the boost button: one per segment, filling as the meter
+/// does, so the player sees how many boosts are ready.
+class _BoostPips extends StatelessWidget {
+  const _BoostPips({required this.fill});
+
+  final double fill;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppThemeData theme = AppTheme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        for (int i = 0; i < 3; i++) ...<Widget>[
+          if (i > 0) const SizedBox(width: AppSpacing.s8),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: theme.colors.bgSecondary.withValues(alpha: 0.82),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: theme.colors.border, width: AppStroke.hairline),
+            ),
+            child: SizedBox(
+              width: 30,
+              height: 12,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: clampDouble(fill - i, 0, 1),
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: theme.colors.accent, borderRadius: BorderRadius.circular(6)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }
