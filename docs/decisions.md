@@ -58,6 +58,7 @@ All rows marked Proposed in blueprint section 1 were confirmed by the owner on 2
 | p6i | Golden drop scoring and results card, rivals boost and collect drops | D-054 |
 | p6j | Boost feel, interstitial after every race, rewarded power-ups mirrored to rivals (superseded) | D-055 |
 | p6k | Player-only power-ups, auto-collected drops, comeback boost, mid-grid start | D-056 |
+| p6l | Thumb cluster, boost pips, power-up panel redesign, test-build stats | D-057 |
 | p7a to p8c | Not started | See blueprint section 10 |
 
 ## Open items
@@ -427,3 +428,10 @@ Why: the player lagged behind (boost not there when needed, drops missed because
 - The player starts mid-grid. Assist corner planning raised to 0.95 so the player is not slower than rivals in bends.
 - Balance report (six tracks, bot players): idle average 6.0 (never presses boost), late presses 3.2, ready presses 2.8; tracks 8 and 16 stay 6th for the bot (hairpins). Rivals' own boost left unchanged: a tapping bot does not out-earn them by much.
 - Still to build: boost ring and pips, thumb-reach controls beside boost, power-up panel redesign, test-build stats line, better emulator check.
+
+## D-057 (p6l) Thumb cluster, boost pips, power-up panel, test-build stats
+- Touch-the-sides scheme keeps half-screen steering and adds left and right buttons beside the boost button (boost on the outer edge; left-handed play mirrors). Buttons give a steady turn.
+- Three pips above the boost button show the meter; pressing boost with none ready shakes the button (sound and haptic cue from D-056).
+- Power-up panel: gold Watch pill per offer, a x-n badge once watched, effects in numbers (+1 boost, +30 percent fill, x2 points); the results screen shows the panel without its own header.
+- `RUACH_TEST` dart-define (set only for the `fast` test APK) shows a footnote on the result screen: drops, empty boost taps, furthest behind, comebacks.
+- Rivals' pace base lowered to 0.93 (bot players win tracks 1, 4 and 11 with a ready boost; twisty tracks 8 and 16 still lose for the bot).
