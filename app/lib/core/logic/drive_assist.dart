@@ -19,7 +19,7 @@ import 'package:ruach/core/models/vec2.dart';
 final class PlayerAssist {
   const PlayerAssist({
     this.edgeStart = 0.7,
-    this.cornerUse = 0.9,
+    this.cornerUse = 0.95,
     this.gripBonus = 1.25,
   });
 
