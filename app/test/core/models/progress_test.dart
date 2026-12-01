@@ -26,6 +26,7 @@ void main() {
       ownedVehicleIds: <String>{'light_chariot', 'heavy_chariot'},
       earnedLiveryIds: <String>{'gold'},
       bestLapMillis: <String, int>{'nile_banks': 61234},
+      bestPoints: <String, int>{'nile_banks': 740},
       ghosts: <String, String>{'nile_banks': 'QUJD'},
       dailyRuns: <String, DailyRunRecord>{
         '2026-11-19': const DailyRunRecord(attempts: 2, completed: true, bestPosition: 1),

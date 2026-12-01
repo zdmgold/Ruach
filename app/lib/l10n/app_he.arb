@@ -176,6 +176,8 @@
   "resultNextTrack": "המסלול הבא",
   "resultHome": "בית",
   "resultNewBest": "שיא סיבוב חדש",
+  "resultBestPoints": "שיא נקודות {n}",
+  "resultNewBestPoints": "שיא נקודות חדש {n}",
   "resultScoreTitle": "נקודות",
   "resultScoreTotal": "סך הנקודות",
   "resultScorePlace": "מקום סיום",

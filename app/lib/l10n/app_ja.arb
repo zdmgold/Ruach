@@ -176,6 +176,8 @@
   "resultNextTrack": "次のコース",
   "resultHome": "ホーム",
   "resultNewBest": "ベストラップ更新",
+  "resultBestPoints": "ベストポイント {n}",
+  "resultNewBestPoints": "ベストポイント更新 {n}",
   "resultScoreTitle": "ポイント",
   "resultScoreTotal": "合計ポイント",
   "resultScorePlace": "順位",

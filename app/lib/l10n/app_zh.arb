@@ -176,6 +176,8 @@
   "resultNextTrack": "下一赛道",
   "resultHome": "主页",
   "resultNewBest": "新的最佳圈速",
+  "resultBestPoints": "最高分 {n}",
+  "resultNewBestPoints": "新纪录 {n}",
   "resultScoreTitle": "积分",
   "resultScoreTotal": "总积分",
   "resultScorePlace": "名次",

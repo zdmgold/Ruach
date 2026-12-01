@@ -176,6 +176,8 @@
   "resultNextTrack": "अगला ट्रैक",
   "resultHome": "होम",
   "resultNewBest": "नया सबसे तेज़ लैप",
+  "resultBestPoints": "सर्वश्रेष्ठ अंक {n}",
+  "resultNewBestPoints": "नए सर्वश्रेष्ठ अंक {n}",
   "resultScoreTitle": "अंक",
   "resultScoreTotal": "कुल अंक",
   "resultScorePlace": "अंतिम स्थान",

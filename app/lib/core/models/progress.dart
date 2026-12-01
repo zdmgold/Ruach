@@ -57,6 +57,7 @@ final class Progress {
     Set<String> ownedVehicleIds = const <String>{},
     Set<String> earnedLiveryIds = const <String>{},
     Map<String, int> bestLapMillis = const <String, int>{},
+    Map<String, int> bestPoints = const <String, int>{},
     Map<String, String> ghosts = const <String, String>{},
     Map<String, DailyRunRecord> dailyRuns = const <String, DailyRunRecord>{},
     this.currentStreak = 0,
@@ -76,6 +77,7 @@ final class Progress {
         ownedVehicleIds = Set<String>.unmodifiable(ownedVehicleIds),
         earnedLiveryIds = Set<String>.unmodifiable(earnedLiveryIds),
         bestLapMillis = Map<String, int>.unmodifiable(bestLapMillis),
+        bestPoints = Map<String, int>.unmodifiable(bestPoints),
         ghosts = Map<String, String>.unmodifiable(ghosts),
         dailyRuns = Map<String, DailyRunRecord>.unmodifiable(dailyRuns),
         weeklyCircuitMillis = Map<String, int>.unmodifiable(weeklyCircuitMillis),
@@ -113,6 +115,7 @@ final class Progress {
       ownedVehicleIds: readStringSet(m['ownedVehicleIds']),
       earnedLiveryIds: readStringSet(m['earnedLiveryIds']),
       bestLapMillis: readIntMap(m['bestLapMillis']),
+      bestPoints: readIntMap(m['bestPoints']),
       ghosts: readStringMap(m['ghosts']),
       dailyRuns: daily,
       currentStreak: _nonNegative(readInt(m['currentStreak'], 0)),
@@ -152,6 +155,9 @@ final class Progress {
 
   /// Best lap per track id, in milliseconds.
   final Map<String, int> bestLapMillis;
+
+  /// Best points of a race, by the same key as the stars.
+  final Map<String, int> bestPoints;
 
   /// Time Trial ghosts per track id: a compressed input log as base64 text,
   /// roughly 20 KB at most each.
@@ -212,6 +218,7 @@ final class Progress {
     Set<String>? ownedVehicleIds,
     Set<String>? earnedLiveryIds,
     Map<String, int>? bestLapMillis,
+    Map<String, int>? bestPoints,
     Map<String, String>? ghosts,
     Map<String, DailyRunRecord>? dailyRuns,
     int? currentStreak,
@@ -237,6 +244,7 @@ final class Progress {
         ownedVehicleIds: ownedVehicleIds ?? this.ownedVehicleIds,
         earnedLiveryIds: earnedLiveryIds ?? this.earnedLiveryIds,
         bestLapMillis: bestLapMillis ?? this.bestLapMillis,
+        bestPoints: bestPoints ?? this.bestPoints,
         ghosts: ghosts ?? this.ghosts,
         dailyRuns: dailyRuns ?? this.dailyRuns,
         currentStreak: currentStreak ?? this.currentStreak,
@@ -268,6 +276,7 @@ final class Progress {
         'ownedVehicleIds': ownedVehicleIds.toList()..sort(),
         'earnedLiveryIds': earnedLiveryIds.toList()..sort(),
         'bestLapMillis': sortedMap<int>(bestLapMillis),
+        'bestPoints': sortedMap<int>(bestPoints),
         'ghosts': sortedMap<String>(ghosts),
         'dailyRuns': sortedMap<Object?>(<String, Object?>{
           for (final MapEntry<String, DailyRunRecord> e in dailyRuns.entries)

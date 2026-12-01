@@ -7,6 +7,7 @@ import 'package:ruach/core/logic/drive_assist.dart';
 import 'package:ruach/core/logic/ghost.dart';
 import 'package:ruach/core/logic/mode_rules.dart';
 import 'package:ruach/core/logic/race_rules.dart';
+import 'package:ruach/core/logic/race_score.dart';
 import 'package:ruach/core/logic/star_rules.dart';
 import 'package:ruach/core/logic/upgrade_rules.dart';
 import 'package:ruach/core/models/drive_input.dart';
@@ -53,6 +54,9 @@ final class RaceProvider extends ChangeNotifier {
   bool _committed = false;
   int _giftsGained = 0;
   bool _newBestLap = false;
+  bool _newBestPoints = false;
+  int _points = 0;
+  int _bestPoints = 0;
   WeeklySlot? _weekly;
   PowerUps _armed = PowerUps.none;
   PowerUps _used = PowerUps.none;
@@ -109,6 +113,12 @@ final class RaceProvider extends ChangeNotifier {
   /// True when the saved race beat an earlier best lap on the track.
   bool get newBestLap => _newBestLap;
 
+  /// The points of the race just committed, the best for this track and mode,
+  /// and whether this race beat the old best.
+  int get points => _points;
+  int get bestPoints => _bestPoints;
+  bool get newBestPoints => _newBestPoints;
+
   bool get isRunning => _stage == RaceStage.running;
 
   /// Begins [config]. Any race in progress is dropped.
@@ -143,6 +153,9 @@ final class RaceProvider extends ChangeNotifier {
     _committed = false;
     _giftsGained = 0;
     _newBestLap = false;
+    _newBestPoints = false;
+    _points = 0;
+    _bestPoints = 0;
     _recorder.startLap();
     _lapStartTick = 0;
     _lapsSeen = 0;
@@ -256,8 +269,17 @@ final class RaceProvider extends ChangeNotifier {
     final RacerStanding me = result.standings.firstWhere((RacerStanding s) => s.isPlayer);
     final Duration? lap = me.bestLap;
     final double metres = _escapeMetres;
+    _points = RaceScore.ofResult(result, showPlace: config.mode != RaceMode.timeTrial);
     await _progress.change((Progress p) {
       Progress next = p;
+      if (config.mode != RaceMode.escapeRun && _points > 0) {
+        final int? oldPoints = p.bestPoints[key];
+        _bestPoints = oldPoints == null || _points > oldPoints ? _points : oldPoints;
+        if (oldPoints != null && _points > oldPoints) _newBestPoints = true;
+        if (oldPoints == null || _points > oldPoints) {
+          next = next.copyWith(bestPoints: <String, int>{...p.bestPoints, key: _points});
+        }
+      }
       if (lap != null && config.mode != RaceMode.escapeRun) {
         final int ms = lap.inMilliseconds;
         final int? old = p.bestLapMillis[config.track.id];

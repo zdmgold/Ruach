@@ -277,6 +277,11 @@ class _ResultScreenState extends State<ResultScreen> {
                       tone: race.newBestLap ? ChipTone.accent : ChipTone.neutral,
                     ),
                   if (race.newBestLap) AppChip(label: l.resultNewBest, tone: ChipTone.accent),
+                  if (_saved && race.bestPoints > 0)
+                    AppChip(
+                      label: race.newBestPoints ? l.resultNewBestPoints(race.bestPoints) : l.resultBestPoints(race.bestPoints),
+                      tone: race.newBestPoints ? ChipTone.accent : ChipTone.neutral,
+                    ),
                   if (_streak != null && _streak!.counted)
                     AppChip(label: l.streakDays(_streak!.current), tone: ChipTone.accent),
                   if (gifts > 0)

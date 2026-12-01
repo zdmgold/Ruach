@@ -176,6 +176,8 @@
   "resultNextTrack": "Siguiente pista",
   "resultHome": "Inicio",
   "resultNewBest": "Nueva mejor vuelta",
+  "resultBestPoints": "Mejores puntos {n}",
+  "resultNewBestPoints": "Nuevo récord de puntos {n}",
   "resultScoreTitle": "Puntos",
   "resultScoreTotal": "Puntos totales",
   "resultScorePlace": "Puesto final",

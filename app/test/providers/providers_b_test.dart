@@ -133,6 +133,10 @@ void main() {
       expect(await race.commit(), 3);
       expect(progress.value.giftsEarned, 3);
       expect(progress.value.starsOn(TrackCatalog.journey.first.id), 3);
+      // The points of the win are saved as the best for this track.
+      expect(race.points, greaterThanOrEqualTo(500));
+      expect(progress.value.bestPoints.values.single, race.points);
+      expect(race.bestPoints, race.points);
     });
 
     test('a race that is ended without finishing earns nothing', () async {

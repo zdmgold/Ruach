@@ -418,6 +418,22 @@
   "resultNextTrack": "Next track",
   "resultHome": "Home",
   "resultNewBest": "New best lap",
+  "resultBestPoints": "Best points {n}",
+  "resultNewBestPoints": "New best points {n}",
+  "@resultBestPoints": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@resultNewBestPoints": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "resultScoreTitle": "Points",
   "resultScoreTotal": "Total points",
   "resultScorePlace": "Finishing place",

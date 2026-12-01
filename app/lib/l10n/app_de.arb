@@ -176,6 +176,8 @@
   "resultNextTrack": "Nächste Strecke",
   "resultHome": "Start",
   "resultNewBest": "Neue Bestzeit",
+  "resultBestPoints": "Beste Punkte {n}",
+  "resultNewBestPoints": "Neue Bestpunktzahl {n}",
   "resultScoreTitle": "Punkte",
   "resultScoreTotal": "Gesamtpunkte",
   "resultScorePlace": "Platzierung",
