@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
@@ -218,12 +219,27 @@ class RaceWorld {
     final lanes = [-3.5, -1.2, 1.2, 3.5];
     for (var i = 0; i < 4; i++) {
       final root = Node();
-      final horse = await Node.fromGlbAsset('assets/horse.glb');
+      final model = await Node.fromGlbAsset('assets/horse.glb');
+      final horse = Node()..add(model);
       root.add(horse);
-      final anim = horse.findAnimationByName('Run') ??
-          (horse.parsedAnimations.isNotEmpty ? horse.parsedAnimations.first : null);
+      final bb = model.combinedWorldBounds;
+      if (bb != null) {
+        final size = bb.max - bb.min;
+        debugPrint('HORSE bounds min=${bb.min} max=${bb.max} size=$size');
+        final longest = math.max(size.x, math.max(size.y, size.z));
+        final k = longest > 0 ? 3.0 / longest : 1.0;
+        horse
+          ..scale = vm.Vector3.all(k)
+          ..position = vm.Vector3(
+            -(bb.min.x + bb.max.x) / 2 * k,
+            -bb.min.y * k,
+            1.8 - (bb.min.z + bb.max.z) / 2 * k,
+          );
+      }
+      final anim = model.findAnimationByName('Run') ??
+          (model.parsedAnimations.isNotEmpty ? model.parsedAnimations.first : null);
       if (anim != null) {
-        horse.createAnimationClip(anim)
+        model.createAnimationClip(anim)
           ..loop = true
           ..play();
       }
