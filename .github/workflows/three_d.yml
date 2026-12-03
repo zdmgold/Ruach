@@ -78,8 +78,12 @@ jobs:
             adb shell dumpsys window | grep -E "mCurrentFocus" | head -2
             SZ=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)
             W=${SZ%x*}; H=${SZ#*x}
+            adb shell cmd statusbar collapse
+            sleep 3
             adb shell input tap $((W/2)) $((H*458/1000))
-            sleep 8
+            sleep 3
+            adb shell cmd statusbar collapse
+            sleep 5
             adb exec-out screencap -p > shot.png
             adb logcat -d > logcat.txt
             adb shell pidof com.zdmgold.ruach || echo "APP NOT RUNNING"
