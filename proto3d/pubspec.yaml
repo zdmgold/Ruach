@@ -1,0 +1,32 @@
+name: ruach_proto3d
+description: Ruach 3D prototype, one track. Separate from the 2D game.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_scene:
+    git:
+      url: https://github.com/bdero/flutter_scene.git
+      ref: 7bff2faaf53a425c39813866990523a0a39a2409
+      path: packages/flutter_scene
+  scene:
+    git:
+      url: https://github.com/bdero/flutter_scene.git
+      ref: 7bff2faaf53a425c39813866990523a0a39a2409
+      path: packages/scene
+  vector_math: ^2.1.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/horse.glb

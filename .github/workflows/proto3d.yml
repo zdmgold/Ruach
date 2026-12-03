@@ -1,0 +1,61 @@
+name: proto3d
+
+# 3D prototype only. Runs on pushes to the proto-3d branch. Never touches the
+# 2D game (app/), never signs for a store.
+on:
+  push:
+    branches: [proto-3d]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+
+      - name: Generate the Android project
+        working-directory: proto3d
+        run: flutter create --org com.zdmgold --project-name ruach_proto3d --platforms android .
+
+      - name: Turn on Flutter GPU in the manifest
+        working-directory: proto3d
+        run: |
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'
+          s=open(p).read()
+          meta='<meta-data android:name="io.flutter.embedding.android.EnableFlutterGPU" android:value="true"/>\n        <meta-data android:name="io.flutter.embedding.android.EnableImpeller" android:value="true"/>\n        '
+          i=s.index('<activity')
+          s=s[:i]+meta+s[i:]
+          s=s.replace('android:label="ruach_proto3d"','android:label="Ruach 3D"')
+          open(p,'w').write(s)
+          PY
+          cat android/app/src/main/AndroidManifest.xml | head -20
+
+      - name: Analyse
+        working-directory: proto3d
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Build the APK (64-bit ARM, release mode, debug key)
+        working-directory: proto3d
+        run: flutter build apk --release --target-platform android-arm64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ruach-3d-proto-apk
+          path: proto3d/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
