@@ -1,11 +1,10 @@
 name: three_d
 
-# The 3D version of the real game. Runs only on the three-d branch and never
-# touches main. Builds an APK with the 3D race view switched on, and a second
-# job starts it on an emulator and prints a small screenshot into the log.
+# The 3D version of the real game. Never touches main. Builds an APK with the
+# 3D race view switched on, and a second job starts it on an emulator and
+# prints a small screenshot into the log. Runs only when started by hand, so
+# no APK is built unless the owner asks for one.
 on:
-  push:
-    branches: [three-d]
   workflow_dispatch:
 
 permissions:
