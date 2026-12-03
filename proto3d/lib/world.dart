@@ -74,6 +74,7 @@ class RaceWorld {
   RaceWorld._(this.track);
 
   static const laps = 3;
+  static const still = bool.fromEnvironment('PROTO_STILL');
 
   final Track track;
   final Scene scene = Scene()
@@ -264,6 +265,7 @@ class RaceWorld {
 
   void step(double dt) {
     final laneMax = track.width / 2 - 1.8;
+    if (still) dt = 0;
     for (final r in racers) {
       if (identical(r, player)) {
         final targetLane = steerTarget * laneMax;
@@ -283,7 +285,7 @@ class RaceWorld {
           math.atan2(d.x, d.z),
         );
     }
-    _placeCamera(math.min(1.0, dt * 5));
+    _placeCamera(still ? 1.0 : math.min(1.0, dt * 5));
   }
 
   void _placeCamera(double k) {

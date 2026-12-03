@@ -96,7 +96,7 @@ jobs:
           open(p,'w').write(s[:i]+meta+s[i:])
           PY
           flutter pub get
-          flutter build apk --release --target-platform android-x64
+          flutter build apk --release --target-platform android-x64 --dart-define=PROTO_STILL=true
       - name: Install Pillow
         run: pip install --break-system-packages pillow || pip install pillow
       - name: Run on an emulator
@@ -117,7 +117,7 @@ jobs:
             adb exec-out screencap -p > shot.png
             adb logcat -d > logcat.txt
             adb shell pidof com.zdmgold.ruach_proto3d || echo "APP NOT RUNNING"
-            grep -iE "FATAL|AndroidRuntime|Fatal signal|flutter|impeller|gpu" logcat.txt | head -60 | cut -c1-260
+            grep -a "HORSE" logcat.txt | cut -c1-300; grep -iE "FATAL|Fatal signal|impeller" logcat.txt | head -10 | cut -c1-260
             python3 -c "from PIL import Image; im=Image.open('shot.png').convert('RGB'); im.thumbnail((420,420)); im.save('shot.jpg',quality=55)"
             ls -l shot.png shot.jpg
             echo "SHOT_BEGIN"
