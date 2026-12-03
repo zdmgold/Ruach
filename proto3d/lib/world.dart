@@ -223,21 +223,13 @@ class RaceWorld {
       final model = await Node.fromGlbAsset('assets/horse.glb');
       final horse = Node()..add(model);
       root.add(horse);
-      final bb = model.combinedWorldBounds;
-      if (bb != null) {
-        final size = bb.max - bb.min;
-        debugPrint('HORSE bounds min=${bb.min} max=${bb.max} size=$size');
-        final longest = math.max(size.x, math.max(size.y, size.z));
-        final k = longest > 0 ? 3.0 / longest : 1.0;
-        horse
-          ..scale = vm.Vector3.all(k)
-          ..position = vm.Vector3(
-            -(bb.min.x + bb.max.x) / 2 * k,
-            -bb.min.y * k,
-            1.8 - (bb.min.z + bb.max.z) / 2 * k,
-          );
-      }
-      final anim = model.findAnimationByName('Run') ??
+      // Measured offline: about 920 units long, 690 tall, centre z = 50,
+      // feet on y = 0, facing +Z. Scaled to roughly three metres long.
+      const k = 0.0033;
+      horse
+        ..scale = vm.Vector3.all(k)
+        ..position = vm.Vector3(0, 0, 1.8 - 50 * k);
+      final anim = model.findAnimationByName('Armature|Run') ??
           (model.parsedAnimations.isNotEmpty ? model.parsedAnimations.first : null);
       if (anim != null) {
         model.createAnimationClip(anim)
