@@ -22,6 +22,11 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_scene:
+    git:
+      url: https://github.com/bdero/flutter_scene.git
+      ref: 7bff2faaf53a425c39813866990523a0a39a2409
+      path: packages/flutter_scene
   flutter_local_notifications: ^23.0.3
   flutter_timezone: ^5.1.1
   google_mobile_ads: ^9.2.0
@@ -34,6 +39,14 @@ dependencies:
   timezone: ^0.11.2
   url_launcher: ^6.3.3
   intl: ^0.20.3
+  vector_math: ^2.1.4
+
+dependency_overrides:
+  scene:
+    git:
+      url: https://github.com/bdero/flutter_scene.git
+      ref: 7bff2faaf53a425c39813866990523a0a39a2409
+      path: packages/scene
 
 dev_dependencies:
   flutter_test:
@@ -74,3 +87,4 @@ flutter:
     - assets/notices/
     - assets/verses/
     - assets/audio/
+    - assets/models/

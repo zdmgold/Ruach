@@ -450,3 +450,11 @@ Why: the user wanted boost left exactly in the bottom centre (D-057 had moved it
 - Double Gifts: after a race that gave Gifts, a "Double your Gifts (+n)" row with the gold Watch pill offers one rewarded video; on success the same number of Gifts is added again, once per race (`RaceProvider.doubleGifts`). It is the player's choice, uncapped across races, and never required. Gifts are still earned by play; the video only repeats what the race gave. The shared `WatchPill` widget is used by this row and the power-up panel.
 - `store_submission/`: listings in all 11 languages (machine drafts, only English is mine to vouch for; titles within 30 and short descriptions within 80 characters), `data_safety.md` (what the app does with data, AdMob, the open audience question, owner-only console steps), `screenshot_plan.md`. `docs/runbook.md` explains checks, test builds and the store release steps.
 - Nothing has been entered in any store console. The icon concept (p7a), signing (p7b), the final website and the Bible reader (p8) remain.
+
+## D-060: 3D replaces 2D, landscape, both vehicle families (Dec 3)
+- The 3D prototype (branch `proto-3d`, flutter_scene pinned to commit 7bff2faa…) ran at 60 fps on the owner's phone. Decision: 3D replaces the 2D renderer completely; no second mode. The 2D renderer stays only until 3D matches it, then is deleted.
+- Racing is landscape (the race screen forces landscape; menus stay portrait).
+- Both vehicle families stay: chariot with horse and modern cars.
+- Controls in 3D: drag anywhere to steer, and the bottom-centre boost with ◀ ▶ either side; both work together.
+- Work happens on branch `three-d` (from ci-analyser). The 3D view is behind `--dart-define=RUACH_3D=true`, default off, so main and the 2D game are untouched. No merge to main until the owner says.
+- Step 1 (p9a): `lib/game3d/` (road and kerb meshes from the real track centreline, chase camera, scene reading the live simulation), race screen switch, Flutter GPU manifest flag, workflow `three_d.yml`. Placeholder vehicles (blocks plus the CC0 Quaternius horse); real art is step 3.

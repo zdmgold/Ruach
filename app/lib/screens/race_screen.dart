@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flame/game.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ruach/app_scope.dart';
+import 'package:ruach/core/build_flags.dart';
 import 'package:ruach/core/logic/input_strategy.dart';
 import 'package:ruach/core/logic/race_cues.dart';
 import 'package:ruach/core/logic/race_rules.dart';
@@ -12,6 +14,7 @@ import 'package:ruach/core/models/settings.dart';
 import 'package:ruach/game/hud_layer.dart';
 import 'package:ruach/game/input_layer.dart';
 import 'package:ruach/game/race_game.dart';
+import 'package:ruach/game3d/race_scene.dart';
 import 'package:ruach/l10n/app_localizations.dart';
 import 'package:ruach/providers/feedback_provider.dart';
 import 'package:ruach/providers/race_provider.dart';
@@ -65,6 +68,14 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (threeD) {
+      unawaited(
+        SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ]),
+      );
+    }
   }
 
   @override
@@ -140,6 +151,9 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
     _race?.removeListener(_onRace);
     _ticker?.dispose();
     widget.feedback?.stopMusic();
+    if (threeD) {
+      unawaited(SystemChrome.setPreferredOrientations(<DeviceOrientation>[DeviceOrientation.portraitUp]));
+    }
     super.dispose();
   }
 
@@ -194,7 +208,9 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
     final RaceGame game = _game!;
     return Stack(
       children: <Widget>[
-        Positioned.fill(child: GameWidget<RaceGame>(game: game)),
+        Positioned.fill(
+          child: threeD ? RaceScene3D(race: race) : GameWidget<RaceGame>(game: game),
+        ),
         Positioned.fill(
           child: HudLayer(
             race: race,
