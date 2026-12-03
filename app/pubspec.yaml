@@ -88,3 +88,5 @@ flutter:
     - assets/verses/
     - assets/audio/
     - assets/models/
+    - assets/models/cars/
+    - assets/models/chariots/

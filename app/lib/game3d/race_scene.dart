@@ -11,6 +11,7 @@ import 'package:ruach/core/models/vec2.dart';
 import 'package:ruach/core/models/vehicle.dart';
 import 'package:ruach/game3d/chase_camera.dart';
 import 'package:ruach/game3d/ribbon.dart';
+import 'package:ruach/game3d/vehicle_models.dart';
 import 'package:ruach/providers/race_provider.dart';
 import 'package:ruach/theme/tokens.dart';
 import 'package:vector_math/vector_math.dart' as vm;
@@ -83,6 +84,14 @@ sc.Node _fromArrays(MeshArrays a, Color c) {
   return sc.Node(mesh: sc.Mesh(g, _flat(c)));
 }
 
+/// One vehicle's root node and its flames, which sit hidden unless boosting.
+final class _Vehicle {
+  _Vehicle(this.root, this.flames);
+
+  final sc.Node root;
+  final sc.Node flames;
+}
+
 /// The 3D objects for one race.
 final class _World {
   _World(this.sim);
@@ -91,10 +100,8 @@ final class _World {
   final sc.Scene scene = sc.Scene();
   final ChaseCamera rig = ChaseCamera();
   late final sc.PerspectiveCamera camera;
-  final List<sc.Node> _cars = <sc.Node>[];
+  final List<_Vehicle> _cars = <_Vehicle>[];
   final List<sc.Node> _orbs = <sc.Node>[];
-
-  static const String horseAsset = 'assets/models/horse.glb';
 
   /// Orbs farther than this from the player (metres) are hidden.
   static const double orbRange = 160;
@@ -147,13 +154,10 @@ final class _World {
     _addPads(g);
     _addScenery(g);
     _addOrbs();
-    for (final RaceCar car in sim.cars) {
-      final sc.Node node = await _buildVehicle(
-        car.vehicle.kind,
-        car.isPlayer ? WorldColors.playerCar : _teamColour(car.rival?.team ?? car.id),
-      );
-      scene.add(node);
-      _cars.add(node);
+    for (int i = 0; i < sim.cars.length; i++) {
+      final _Vehicle v = await _buildVehicle(sim.cars[i], i);
+      scene.add(v.root);
+      _cars.add(v);
     }
     camera = sc.PerspectiveCamera(
       position: vm.Vector3(0, 6, -10),
@@ -240,19 +244,22 @@ final class _World {
   static vm.Quaternion _yaw(double heading) =>
       vm.Quaternion.axisAngle(vm.Vector3(0, 1, 0), math.pi / 2 - heading);
 
-  Future<sc.Node> _buildVehicle(VehicleKind kind, Color body) async {
+  /// Builds one vehicle: the approved model, the horse for chariots, boost
+  /// flames at the back, and a yellow disc under the player's own vehicle.
+  Future<_Vehicle> _buildVehicle(RaceCar car, int index) async {
     final sc.Node root = sc.Node();
-    final bool chariot = kind == VehicleKind.lightChariot || kind == VehicleKind.heavyChariot;
-    if (chariot) {
-      final double wide = kind == VehicleKind.heavyChariot ? 1.2 : 1.0;
-      final sc.Node model = await sc.Node.fromGlbAsset(horseAsset);
-      // Measured offline: about 920 units long, feet on y = 0, nose to +Z.
-      const double k = 0.0027;
+    final VehicleKind kind = car.vehicle.kind;
+    final Color colour = car.isPlayer ? WorldColors.playerCar : _teamColour(car.rival?.team ?? car.id);
+    double rear = -2.4;
+    if (VehicleModels.isChariot(kind)) {
+      root.add(await sc.Node.fromGlbAsset(VehicleModels.chariot(kind, colour)));
+      final sc.Node model = await sc.Node.fromGlbAsset(VehicleModels.horse);
+      const double k = VehicleModels.horseScale;
       root.add(
         sc.Node()
           ..add(model)
           ..scale = vm.Vector3.all(k)
-          ..position = vm.Vector3(0, 0, 1.2 - 50 * k),
+          ..position = vm.Vector3(0, 0, VehicleModels.horseZ - 50 * k),
       );
       final sc.Animation? run = model.findAnimationByName('Armature|Run') ??
           (model.parsedAnimations.isNotEmpty ? model.parsedAnimations.first : null);
@@ -261,38 +268,39 @@ final class _World {
           ..loop = true
           ..play();
       }
-      root
-        ..add(_box(vm.Vector3(1.7 * wide, 0.25, 1.9), body, vm.Vector3(0, 0.6, -1.3)))
-        ..add(_box(vm.Vector3(1.7 * wide, 0.9, 0.2), body, vm.Vector3(0, 1.05, -2.15)))
-        ..add(_box(vm.Vector3(0.12, 0.12, 1.6), const Color(0xFF6B4423), vm.Vector3(0, 0.62, 0.0)));
-      _wheels(root, 0.55, 0.95 * wide, <double>[-1.3]);
     } else {
-      final bool big = kind == VehicleKind.utility4x4;
-      final double h = big ? 0.9 : 0.7;
-      root
-        ..add(_box(vm.Vector3(2.2, h, 4.6), body, vm.Vector3(0, 0.55 + h / 2, 0)))
-        ..add(_box(vm.Vector3(1.8, 0.7, 2.0), const Color(0xFFCFE8F5), vm.Vector3(0, 0.55 + h + 0.35, -0.3)));
-      _wheels(root, 0.5, 1.1, <double>[-1.5, 1.5]);
+      final sc.Node body = await sc.Node.fromGlbAsset(VehicleModels.car(kind, car.isPlayer ? 0 : index + 1));
+      root.add(sc.Node()
+        ..add(body)
+        ..scale = vm.Vector3.all(VehicleModels.carScale));
+      rear = -2.7;
     }
-    return root;
-  }
-
-  void _wheels(sc.Node root, double radius, double x, List<double> zs) {
-    final sc.Material m = _flat(const Color(0xFF26211A));
-    for (final double z in zs) {
-      for (final double side in <double>[-1, 1]) {
-        root.add(
-          sc.Node(
-            mesh: sc.Mesh(
-              sc.CylinderGeometry(bottomRadius: radius, topRadius: radius, height: 0.35, radialSegments: 16),
-              m,
-            ),
-          )
-            ..position = vm.Vector3(side * x, radius, z)
-            ..rotation = vm.Quaternion.axisAngle(vm.Vector3(0, 0, 1), math.pi / 2),
-        );
-      }
+    if (car.isPlayer) {
+      root.add(
+        sc.Node(
+          mesh: sc.Mesh(
+            sc.CylinderGeometry(bottomRadius: 2.5, topRadius: 2.5, height: 0.02, radialSegments: 28),
+            _flat(WorldColors.playerCar),
+          ),
+        )..position = vm.Vector3(0, 0.11, 0),
+      );
     }
+    final sc.Node flames = sc.Node();
+    for (final double side in <double>[-0.55, 0.55]) {
+      flames.add(
+        sc.Node(
+          mesh: sc.Mesh(
+            sc.CylinderGeometry(bottomRadius: 0.32, topRadius: 0, height: 2.4, radialSegments: 10),
+            _flat(const Color(0xFFFF8A00)),
+          ),
+        )
+          ..position = vm.Vector3(side, 0.7, rear - 1.2)
+          ..rotation = vm.Quaternion.axisAngle(vm.Vector3(1, 0, 0), -math.pi / 2),
+      );
+    }
+    flames.position = vm.Vector3(0, _hidden, 0);
+    root.add(flames);
+    return _Vehicle(root, flames);
   }
 
   double _time = 0;
@@ -313,9 +321,16 @@ final class _World {
   void _place() {
     for (int i = 0; i < _cars.length && i < sim.cars.length; i++) {
       final RaceCar c = sim.cars[i];
-      _cars[i]
+      _cars[i].root
         ..position = vm.Vector3(c.state.position.x, 0, c.state.position.y)
         ..rotation = _yaw(c.state.heading);
+      _cars[i].flames.position = c.boosting
+          ? vm.Vector3(0, 0, 0)
+          : vm.Vector3(0, _hidden, 0);
+      if (c.boosting) {
+        final double pulse = 0.8 + 0.3 * math.sin(_time * 40 + i);
+        _cars[i].flames.scale = vm.Vector3(1, 1, pulse);
+      }
     }
     final TrackGeometry g = sim.geometry;
     final double here = sim.player.projection.distance;
