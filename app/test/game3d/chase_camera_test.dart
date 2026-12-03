@@ -13,7 +13,7 @@ void main() {
     expect(e.$1, lessThan(10));
     expect(e.$3, closeTo(20, 1e-9));
     expect(e.$2, greaterThan(2));
-    expect(t.$1, greaterThan(10));
+    expect(t.$1, greaterThan(e.$1 + 5));
   });
 
   test('the camera follows the heading round a corner', () {

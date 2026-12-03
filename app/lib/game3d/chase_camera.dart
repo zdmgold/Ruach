@@ -11,9 +11,9 @@ typedef ScenePoint = (double x, double y, double z);
 /// screen. The 2D `CameraRig` it replaces is deleted once 3D takes over.
 final class ChaseCamera {
   ChaseCamera({
-    this.distance = 11,
-    this.height = 5,
-    this.lookAhead = 15,
+    this.distance = 12,
+    this.height = 6,
+    this.lookAhead = 6,
     this.fullSpeed = 60,
     this.speedPull = 4,
     this.boostPull = 3,
@@ -25,7 +25,9 @@ final class ChaseCamera {
   /// Metres above the road.
   final double height;
 
-  /// Metres ahead of the player the camera looks at, at full speed.
+  /// How far past the player the camera looks at full speed. At rest it looks
+  /// a little behind the player, which lifts the car up the screen so the
+  /// controls along the bottom do not cover it.
   final double lookAhead;
 
   /// Speed (m/s) that counts as full.
@@ -74,7 +76,7 @@ final class ChaseCamera {
   }
 
   ScenePoint get target {
-    final Vec2 ahead = _position + Vec2.fromAngle(_heading) * (lookAhead * (0.4 + 0.6 * _speedFrac));
+    final Vec2 ahead = _position + Vec2.fromAngle(_heading) * (lookAhead * _speedFrac - 2);
     return (ahead.x, 0.8, ahead.y);
   }
 
