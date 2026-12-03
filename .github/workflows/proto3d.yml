@@ -97,6 +97,8 @@ jobs:
           PY
           flutter pub get
           flutter build apk --release --target-platform android-x64
+      - name: Install Pillow
+        run: pip install --break-system-packages pillow || pip install pillow
       - name: Run on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -116,7 +118,7 @@ jobs:
             adb logcat -d > logcat.txt
             adb shell pidof com.zdmgold.ruach_proto3d || echo "APP NOT RUNNING"
             grep -iE "FATAL|AndroidRuntime|Fatal signal|flutter|impeller|gpu" logcat.txt | head -60 | cut -c1-260
-            convert shot.png -resize 360x -quality 55 shot.jpg
+            python3 -c "from PIL import Image; im=Image.open('shot.png').convert('RGB'); im.thumbnail((420,420)); im.save('shot.jpg',quality=55)"
             ls -l shot.png shot.jpg
             echo "SHOT_BEGIN"
             base64 -w 120 shot.jpg
