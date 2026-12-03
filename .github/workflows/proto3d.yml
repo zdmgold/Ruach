@@ -111,9 +111,7 @@ jobs:
             adb install -r proto3d/build/app/outputs/flutter-apk/app-release.apk
             adb logcat -c
             adb shell monkey -p com.zdmgold.ruach_proto3d -c android.intent.category.LAUNCHER 1
-            sleep 25
-            adb shell input swipe 300 600 900 600 400
-            sleep 4
+            sleep 75
             adb exec-out screencap -p > shot.png
             adb logcat -d > logcat.txt
             adb shell pidof com.zdmgold.ruach_proto3d || echo "APP NOT RUNNING"
