@@ -42,6 +42,19 @@ final class _StripBuilder {
     _i.addAll(<int>[base, base + 2, base + 1, base + 1, base + 2, base + 3]);
   }
 
+  /// A vertical quad standing on the ground between [a] and [b].
+  void wallQuad(Vec2 a, Vec2 b, double y0, double y1) {
+    final int base = _p.length ~/ 3;
+    for (final (Vec2 v, double y) in <(Vec2, double)>[(a, y0), (a, y1), (b, y0), (b, y1)]) {
+      _p
+        ..add(v.x)
+        ..add(y)
+        ..add(v.y);
+    }
+    _i.addAll(<int>[base, base + 1, base + 2, base + 1, base + 3, base + 2]);
+    _i.addAll(<int>[base, base + 2, base + 1, base + 1, base + 2, base + 3]);
+  }
+
   MeshArrays build() {
     final int n = _p.length ~/ 3;
     final Float32List normals = Float32List(n * 3);
@@ -96,6 +109,25 @@ abstract final class TrackMeshes {
       }
     }
     return (a.build(), b.build());
+  }
+
+  /// A low wall along both road edges, set back past the kerbs.
+  static MeshArrays barrier(TrackGeometry g, {double height = 0.8, double gap = 0.8}) {
+    final int n = _sections(g);
+    final _StripBuilder b = _StripBuilder();
+    for (int i = 0; i < n; i++) {
+      final double d0 = g.length * i / n;
+      final double d1 = g.length * (i + 1) / n;
+      for (final double sign in <double>[-1, 1]) {
+        b.wallQuad(_barrierPoint(g, d0, sign, gap), _barrierPoint(g, d1, sign, gap), 0, height);
+      }
+    }
+    return b.build();
+  }
+
+  static Vec2 _barrierPoint(TrackGeometry g, double d, double sign, double gap) {
+    final Vec2 side = g.tangentAt(d).perpendicular * sign;
+    return g.positionAt(d) + side * (g.widthAt(d) / 2 + kerbWidth + gap);
   }
 
   /// Left and right road edges at [distance].

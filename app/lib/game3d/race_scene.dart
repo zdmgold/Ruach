@@ -11,6 +11,7 @@ import 'package:ruach/core/models/vec2.dart';
 import 'package:ruach/core/models/vehicle.dart';
 import 'package:ruach/game3d/chase_camera.dart';
 import 'package:ruach/game3d/ribbon.dart';
+import 'package:ruach/game3d/track_look.dart';
 import 'package:ruach/game3d/vehicle_models.dart';
 import 'package:ruach/providers/race_provider.dart';
 import 'package:ruach/theme/tokens.dart';
@@ -72,9 +73,6 @@ double _linear(double channel) => math.pow(channel, 2.2).toDouble();
 
 sc.Material _flat(Color c) => sc.UnlitMaterial()..baseColorFactor = vm.Vector4(_linear(c.r), _linear(c.g), _linear(c.b), 1);
 
-sc.Node _box(vm.Vector3 size, Color c, vm.Vector3 at) =>
-    sc.Node(mesh: sc.Mesh(sc.CuboidGeometry(size), _flat(c)))..position = at;
-
 sc.Node _fromArrays(MeshArrays a, Color c) {
   final sc.MeshGeometry g = sc.MeshGeometry.fromArrays(
     positions: a.positions,
@@ -102,6 +100,8 @@ final class _World {
   late final sc.PerspectiveCamera camera;
   final List<_Vehicle> _cars = <_Vehicle>[];
   final List<sc.Node> _orbs = <sc.Node>[];
+  late final TrackLook look = TrackLook.of(sim.config.track);
+  final Map<String, sc.Node> _templates = <String, sc.Node>{};
 
   /// Orbs farther than this from the player (metres) are hidden.
   static const double orbRange = 160;
@@ -135,8 +135,8 @@ final class _World {
   Future<void> _populate() async {
     scene.skybox = sc.Skybox(
       sc.GradientSkySource(
-        zenithColor: vm.Vector3(0.25, 0.5, 0.9),
-        horizonColor: vm.Vector3(0.8, 0.88, 0.95),
+        zenithColor: vm.Vector3(look.zenith.$1, look.zenith.$2, look.zenith.$3),
+        horizonColor: vm.Vector3(look.horizon.$1, look.horizon.$2, look.horizon.$3),
         groundColor: vm.Vector3(0.3, 0.45, 0.25),
         sunColor: vm.Vector3(1, 0.95, 0.8),
       ),
@@ -152,7 +152,9 @@ final class _World {
       ..add(_fromArrays(kerbB, WorldColors.line));
     _addStartLine(g);
     _addPads(g);
-    _addScenery(g);
+    final Color? barrier = look.barrier;
+    if (barrier != null) scene.add(_fromArrays(TrackMeshes.barrier(g), barrier));
+    await _addScenery(g);
     _addOrbs();
     for (int i = 0; i < sim.cars.length; i++) {
       final _Vehicle v = await _buildVehicle(sim.cars[i], i);
@@ -184,8 +186,7 @@ final class _World {
       maxZ = math.max(maxZ, p.y);
     }
     final double size = math.max(maxX - minX, maxZ - minZ) + 700;
-    final Color ground =
-        sim.config.track.baseSurface == SurfaceType.sand ? WorldColors.groundSand : WorldColors.groundGrass;
+    final Color ground = look.ground;
     scene.add(
       sc.Node(mesh: sc.Mesh(sc.PlaneGeometry(width: size, depth: size), _flat(ground)))
         ..position = vm.Vector3((minX + maxX) / 2, -0.05, (minZ + maxZ) / 2),
@@ -216,18 +217,32 @@ final class _World {
     }
   }
 
-  void _addScenery(TrackGeometry g) {
+  Future<void> _addScenery(TrackGeometry g) async {
     final int seed = sim.config.track.number * 131 + 7;
-    for (final (double x, double z, double s) in TrackMeshes.scenery(g, seed)) {
-      final double h = 3 + 3 * s;
-      scene
-        ..add(_box(vm.Vector3(0.7, h, 0.7), const Color(0xFF7A5230), vm.Vector3(x, h / 2, z)))
-        ..add(
-          sc.Node(
-            mesh: sc.Mesh(sc.SphereGeometry(radius: 1.9 + 1.2 * s), _flat(WorldColors.sceneryTree)),
-          )..position = vm.Vector3(x, h + 1, z),
-        );
+    for (final (double x, double z, double u) in TrackMeshes.scenery(g, seed, spacing: look.spacing)) {
+      final Prop kind = look.pick(u);
+      final int variant = (u * 997).floor();
+      final String path = PropModels.path(kind, variant);
+      final sc.Node template = _templates[path] ??= await sc.Node.fromGlbAsset(path);
+      final double k = PropModels.scale[kind]! * (0.8 + 0.5 * ((u * 31) % 1));
+      scene.add(
+        sc.Node()
+          ..add(_instance(template))
+          ..scale = vm.Vector3.all(k)
+          ..position = vm.Vector3(x, 0, z)
+          ..rotation = vm.Quaternion.axisAngle(vm.Vector3(0, 1, 0), u * 6.28),
+      );
     }
+  }
+
+  /// A new node tree that shares the template's meshes, so each tree is a few
+  /// nodes and the model file is read once.
+  static sc.Node _instance(sc.Node t) {
+    final sc.Node n = sc.Node(name: t.name, localTransform: t.localTransform.clone(), mesh: t.mesh);
+    for (final sc.Node c in t.children) {
+      n.add(_instance(c));
+    }
+    return n;
   }
 
   void _addOrbs() {

@@ -5,3 +5,5 @@ Cars (assets/models/cars): Car Kit 3.1 by Kenney (www.kenney.nl), released under
 Horse (assets/models/horse.glb): Farm Animals pack by Quaternius (quaternius.com), CC0 1.0 Universal. Converted from FBX to GLB, animations kept.
 
 Chariots (assets/models/chariots): original models made for Ruach.
+
+Trees and rocks (assets/models/nature): Stylized Nature Pack by Quaternius (quaternius.com), CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/ . Converted from FBX to GLB, textures reduced to 256 px, normal maps dropped.
