@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flame/game.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ruach/app_scope.dart';
 import 'package:ruach/core/build_flags.dart';
@@ -68,14 +67,6 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (threeD) {
-      unawaited(
-        SystemChrome.setPreferredOrientations(<DeviceOrientation>[
-          DeviceOrientation.landscapeLeft,
-          DeviceOrientation.landscapeRight,
-        ]),
-      );
-    }
   }
 
   @override
@@ -151,9 +142,6 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
     _race?.removeListener(_onRace);
     _ticker?.dispose();
     widget.feedback?.stopMusic();
-    if (threeD) {
-      unawaited(SystemChrome.setPreferredOrientations(<DeviceOrientation>[DeviceOrientation.portraitUp]));
-    }
     super.dispose();
   }
 

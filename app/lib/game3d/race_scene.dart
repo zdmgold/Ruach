@@ -158,7 +158,7 @@ final class _World {
     camera = sc.PerspectiveCamera(
       position: vm.Vector3(0, 6, -10),
       target: vm.Vector3(0, 1, 0),
-      fovRadiansY: 60 * math.pi / 180,
+      fovRadiansY: 75 * math.pi / 180,
       fovNear: 0.3,
       fovFar: 700,
     );

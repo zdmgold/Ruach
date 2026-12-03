@@ -6,14 +6,15 @@ import 'package:ruach/core/models/vec2.dart';
 /// A point in the scene: x and z are the simulation's x and y, y is up.
 typedef ScenePoint = (double x, double y, double z);
 
-/// The 3D follow camera: behind and above the player, looking a little ahead
+/// The 3D follow camera for portrait play: behind and above the player, looking a little ahead
 /// and pulling back as speed and boost rise. Pure maths, tested without a
 /// screen. The 2D `CameraRig` it replaces is deleted once 3D takes over.
 final class ChaseCamera {
   ChaseCamera({
-    this.distance = 12,
-    this.height = 6,
+    this.distance = 11,
+    this.height = 5.5,
     this.lookAhead = 6,
+    this.speedLook = 4,
     this.fullSpeed = 60,
     this.speedPull = 4,
     this.boostPull = 3,
@@ -25,10 +26,12 @@ final class ChaseCamera {
   /// Metres above the road.
   final double height;
 
-  /// How far past the player the camera looks at full speed. At rest it looks
-  /// a little behind the player, which lifts the car up the screen so the
-  /// controls along the bottom do not cover it.
+  /// Metres ahead of the player the camera aims at. In portrait this puts the
+  /// car about two thirds of the way down the screen, above the controls.
   final double lookAhead;
+
+  /// Extra metres of look-ahead at full speed (the eye also pulls back).
+  final double speedLook;
 
   /// Speed (m/s) that counts as full.
   final double fullSpeed;
@@ -76,7 +79,7 @@ final class ChaseCamera {
   }
 
   ScenePoint get target {
-    final Vec2 ahead = _position + Vec2.fromAngle(_heading) * (lookAhead * _speedFrac - 2);
+    final Vec2 ahead = _position + Vec2.fromAngle(_heading) * (lookAhead + speedLook * _speedFrac);
     return (ahead.x, 0.8, ahead.y);
   }
 

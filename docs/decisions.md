@@ -453,8 +453,13 @@ Why: the user wanted boost left exactly in the bottom centre (D-057 had moved it
 
 ## D-060: 3D replaces 2D, landscape, both vehicle families (Dec 3)
 - The 3D prototype (branch `proto-3d`, flutter_scene pinned to commit 7bff2faa…) ran at 60 fps on the owner's phone. Decision: 3D replaces the 2D renderer completely; no second mode. The 2D renderer stays only until 3D matches it, then is deleted.
-- Racing is landscape (the race screen forces landscape; menus stay portrait).
+- Orientation: see D-061 (portrait everywhere; this line first said landscape and was reversed the same day).
 - Both vehicle families stay: chariot with horse and modern cars.
 - Controls in 3D: drag anywhere to steer, and the bottom-centre boost with ◀ ▶ either side; both work together.
 - Work happens on branch `three-d` (from ci-analyser). The 3D view is behind `--dart-define=RUACH_3D=true`, default off, so main and the 2D game are untouched. No merge to main until the owner says.
 - Step 1 (p9a): `lib/game3d/` (road and kerb meshes from the real track centreline, chase camera, scene reading the live simulation), race screen switch, Flutter GPU manifest flag, workflow `three_d.yml`. Placeholder vehicles (blocks plus the CC0 Quaternius horse); real art is step 3.
+
+## D-061: 3D stays portrait (Dec 3)
+- The landscape trial showed the 23 menu screens and the race overlay are built for portrait (result screen cut off, controls over the road). Owner chose: everything portrait, including the 3D race (Mario Kart Tour style, one-handed, no rotation).
+- The chase camera is tuned for a tall view: vertical field of view 75 degrees, 11 m behind, 5.5 m up, aimed 6 m ahead (plus a little with speed) so the car sits about two thirds down the screen above the controls.
+- No APK is built unless the owner asks: the three_d workflow is manual only.
