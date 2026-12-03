@@ -28,7 +28,8 @@ jobs:
 
       - name: Generate the Android project
         working-directory: proto3d
-        run: flutter create --org com.zdmgold --project-name ruach_proto3d --platforms android .
+        run: |
+          flutter create --org com.zdmgold --project-name ruach_proto3d --platforms android .
           rm -f test/widget_test.dart
 
       - name: Turn on Flutter GPU in the manifest
