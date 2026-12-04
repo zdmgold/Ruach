@@ -469,3 +469,10 @@ Why: the user wanted boost left exactly in the bottom centre (D-057 had moved it
 - Track looks: each of the 16 tracks gets ground, sky, roadside props (Quaternius Stylized Nature Pack, CC0) and optional barriers, chosen from its scenery tags (`TrackLook.of`). Props are placed by `TrackMeshes.scenery` at 0.6 × the look's spacing, 3–16 m beyond the kerb.
 - Checked on the emulator (one track; the CI emulator is software-rendered and slow, so this is a look, not a performance test). Real-phone frame rate still to be measured.
 - Known: the road cart uses a pickup model, which is out of period; to be swapped if the owner wants.
+
+## D-063 — 3D piece 4: ghost car and pursuit wall (branch three-d)
+- Ghost: a second copy of the player's vehicle, drawn see-through (alpha 0.4), moved along the saved best lap exactly as the 2D ghost is; hidden during the countdown; no contact, no effect on the result.
+- Pursuit wall: two translucent haze slabs across the road, placed `gap` metres behind the player (Escape Run: the simulation's gap, stronger; other pursuit tracks: fixed 90 m, fainter). It sits behind the chase camera until the pursuers close in.
+- The road cart is drawn as a heavy chariot with a horse (no pickup truck).
+- Test builds accept `--dart-define=RUACH_LOOK=escape` to start an Escape Run for emulator checks.
+- Emulator check: Red Sea Escape Run renders with sand, rocks, ford and HUD gap bar. The wall and the ghost were not on screen in that frame (wall is behind the camera; the ghost needs a saved lap), so both are verified by code and tests only until a real-phone run.
