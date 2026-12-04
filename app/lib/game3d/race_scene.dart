@@ -219,7 +219,7 @@ final class _World {
 
   Future<void> _addScenery(TrackGeometry g) async {
     final int seed = sim.config.track.number * 131 + 7;
-    for (final (double x, double z, double u) in TrackMeshes.scenery(g, seed, spacing: look.spacing)) {
+    for (final (double x, double z, double u) in TrackMeshes.scenery(g, seed, spacing: look.spacing * 0.6)) {
       final Prop kind = look.pick(u);
       final int variant = (u * 997).floor();
       final String path = PropModels.path(kind, variant);

@@ -155,7 +155,7 @@ abstract final class TrackMeshes {
       final double d = g.length * (i + rng.nextDouble() * 0.8) / count;
       final Vec2 c = g.positionAt(d);
       final Vec2 side = g.tangentAt(d).perpendicular * (rng.nextBool() ? 1.0 : -1.0);
-      final double off = g.widthAt(d) / 2 + kerbWidth + 5 + rng.nextDouble() * 22;
+      final double off = g.widthAt(d) / 2 + kerbWidth + 3 + rng.nextDouble() * 13;
       final Vec2 p = c + side * off;
       out.add((p.x, p.y, rng.nextDouble()));
     }
