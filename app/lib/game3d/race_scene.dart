@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_scene/scene.dart' as sc;
 import 'package:ruach/core/logic/boost_orbs.dart';
 import 'package:ruach/core/logic/boost_pads.dart';
+import 'package:ruach/core/logic/ghost.dart';
+import 'package:ruach/core/logic/mode_rules.dart';
 import 'package:ruach/core/logic/race_rules.dart';
 import 'package:ruach/core/logic/track_geometry.dart';
 import 'package:ruach/core/models/track.dart';
@@ -50,7 +52,7 @@ class _RaceScene3DState extends State<RaceScene3D> {
     final RaceSimulation? sim = widget.race.simulation;
     if (sim == null || identical(sim, _building)) return;
     _building = sim;
-    _World.build(sim).then((_World world) {
+    _World.build(sim, widget.race).then((_World world) {
       if (!mounted || !identical(_building, sim)) return;
       setState(() => _world = world);
     });
@@ -92,9 +94,10 @@ final class _Vehicle {
 
 /// The 3D objects for one race.
 final class _World {
-  _World(this.sim);
+  _World(this.sim, this.race);
 
   final RaceSimulation sim;
+  final RaceProvider race;
   final sc.Scene scene = sc.Scene();
   final ChaseCamera rig = ChaseCamera();
   late final sc.PerspectiveCamera camera;
@@ -103,13 +106,21 @@ final class _World {
   late final TrackLook look = TrackLook.of(sim.config.track);
   final Map<String, sc.Node> _templates = <String, sc.Node>{};
 
+  /// The Time Trial ghost: the player's best lap as a see-through car.
+  _Vehicle? _ghost;
+
+  /// The pursuit wall: two haze slabs behind the player, moved every frame.
+  sc.Node? _wall;
+  sc.Node? _wallFront;
+  sc.Node? _wallBack;
+
   /// Orbs farther than this from the player (metres) are hidden.
   static const double orbRange = 160;
   static const double _hidden = -100;
 
-  static Future<_World> build(RaceSimulation sim) async {
+  static Future<_World> build(RaceSimulation sim, RaceProvider race) async {
     await sc.Scene.preload();
-    final _World w = _World(sim);
+    final _World w = _World(sim, race);
     await w._populate();
     return w;
   }
@@ -156,6 +167,14 @@ final class _World {
     if (barrier != null) scene.add(_fromArrays(TrackMeshes.barrier(g), barrier));
     await _addScenery(g);
     _addOrbs();
+    _addWall();
+    final GhostLap? lap = race.ghost;
+    if (lap != null) {
+      final _Vehicle ghost = await _buildVehicle(sim.player, 0, ghost: true);
+      _fade(ghost.root, 0.4);
+      scene.add(ghost.root);
+      _ghost = ghost;
+    }
     for (int i = 0; i < sim.cars.length; i++) {
       final _Vehicle v = await _buildVehicle(sim.cars[i], i);
       scene.add(v.root);
@@ -261,7 +280,7 @@ final class _World {
 
   /// Builds one vehicle: the approved model, the horse for chariots, boost
   /// flames at the back, and a yellow disc under the player's own vehicle.
-  Future<_Vehicle> _buildVehicle(RaceCar car, int index) async {
+  Future<_Vehicle> _buildVehicle(RaceCar car, int index, {bool ghost = false}) async {
     final sc.Node root = sc.Node();
     final VehicleKind kind = car.vehicle.kind;
     final Color colour = car.isPlayer ? WorldColors.playerCar : _teamColour(car.rival?.team ?? car.id);
@@ -290,7 +309,7 @@ final class _World {
         ..scale = vm.Vector3.all(VehicleModels.carScale));
       rear = -2.7;
     }
-    if (car.isPlayer) {
+    if (car.isPlayer && !ghost) {
       root.add(
         sc.Node(
           mesh: sc.Mesh(
@@ -318,6 +337,77 @@ final class _World {
     return _Vehicle(root, flames);
   }
 
+  /// Makes every surface under [n] see-through.
+  static void _fade(sc.Node n, double alpha) {
+    final sc.Mesh? m = n.mesh;
+    if (m != null) {
+      for (final sc.MeshPrimitive p in m.primitives) {
+        final sc.Material mat = p.material;
+        if (mat is sc.PhysicallyBasedMaterial) {
+          final vm.Vector4 c = mat.baseColorFactor;
+          mat
+            ..alphaMode = sc.AlphaMode.blend
+            ..baseColorFactor = vm.Vector4(c.x, c.y, c.z, alpha);
+        }
+      }
+    }
+    for (final sc.Node child in n.children) {
+      _fade(child, alpha);
+    }
+  }
+
+  sc.Node _slab(Color c, double alpha, double height) {
+    final sc.UnlitMaterial mat = sc.UnlitMaterial()
+      ..alphaMode = sc.AlphaMode.blend
+      ..baseColorFactor = vm.Vector4(_linear(c.r), _linear(c.g), _linear(c.b), alpha);
+    return sc.Node(mesh: sc.Mesh(sc.CuboidGeometry(vm.Vector3(180, height, 30)), mat));
+  }
+
+  /// The pursuit wall: in an Escape Run it is the real danger and sits where
+  /// the simulation says; on other pursuit tracks it is a fainter haze.
+  void _addWall() {
+    final bool escape = race.escape != null;
+    if (!escape && !sim.config.track.pursuit) return;
+    final double a = escape ? 0.6 : 0.3;
+    final sc.Node front = _slab(WorldColors.trackSand, a, 16);
+    final sc.Node back = _slab(WorldColors.trackDirt, a, 12);
+    final sc.Node root = sc.Node()
+      ..add(front)
+      ..add(back);
+    scene.add(root);
+    _wall = root;
+    _wallFront = front;
+    _wallBack = back;
+  }
+
+  void _placeWall() {
+    final sc.Node? wall = _wall;
+    if (wall == null) return;
+    final EscapeRun? escape = race.escape;
+    final double gap = escape == null ? 90 : escape.gap.clamp(0, 400).toDouble();
+    final RaceCar p = sim.player;
+    wall
+      ..position = vm.Vector3(p.state.position.x, 0, p.state.position.y)
+      ..rotation = _yaw(p.projection.tangent.angle);
+    _wallFront!.position = vm.Vector3(0, 8, -(gap + 15));
+    _wallBack!.position = vm.Vector3(0, 6, -(gap + 45));
+  }
+
+  void _placeGhost() {
+    final _Vehicle? ghost = _ghost;
+    final GhostLap? lap = race.ghost;
+    if (ghost == null) return;
+    if (lap == null || sim.phase == RacePhase.countdown) {
+      ghost.root.position = vm.Vector3(0, _hidden, 0);
+      return;
+    }
+    final double t = sim.elapsedSeconds;
+    final Vec2 pos = lap.positionAt(t);
+    ghost.root
+      ..position = vm.Vector3(pos.x, 0, pos.y)
+      ..rotation = _yaw(lap.headingAt(t));
+  }
+
   double _time = 0;
 
   void update(double dt) {
@@ -334,6 +424,8 @@ final class _World {
   }
 
   void _place() {
+    _placeWall();
+    _placeGhost();
     for (int i = 0; i < _cars.length && i < sim.cars.length; i++) {
       final RaceCar c = sim.cars[i];
       _cars[i].root
