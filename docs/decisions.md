@@ -463,3 +463,9 @@ Why: the user wanted boost left exactly in the bottom centre (D-057 had moved it
 - The landscape trial showed the 23 menu screens and the race overlay are built for portrait (result screen cut off, controls over the road). Owner chose: everything portrait, including the 3D race (Mario Kart Tour style, one-handed, no rotation).
 - The chase camera is tuned for a tall view: vertical field of view 75 degrees, 11 m behind, 5.5 m up, aimed 6 m ahead (plus a little with speed) so the car sits about two thirds down the screen above the controls.
 - No APK is built unless the owner asks: the three_d workflow is manual only.
+
+## D-062 — 3D pieces 2 and 3: vehicles and per-track looks (branch three-d)
+- Vehicles: Kenney Car Kit (CC0) for the four car families, own chariot models plus the Quaternius horse (CC0) for chariots; verified on the emulator in portrait.
+- Track looks: each of the 16 tracks gets ground, sky, roadside props (Quaternius Stylized Nature Pack, CC0) and optional barriers, chosen from its scenery tags (`TrackLook.of`). Props are placed by `TrackMeshes.scenery` at 0.6 × the look's spacing, 3–16 m beyond the kerb.
+- Checked on the emulator (one track; the CI emulator is software-rendered and slow, so this is a look, not a performance test). Real-phone frame rate still to be measured.
+- Known: the road cart uses a pickup model, which is out of period; to be swapped if the owner wants.
