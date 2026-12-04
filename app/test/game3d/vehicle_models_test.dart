@@ -23,6 +23,14 @@ void main() {
     );
   });
 
+  test('the road cart is a heavy chariot, not a truck', () {
+    expect(VehicleModels.isChariot(VehicleKind.roadCart), isTrue);
+    expect(
+      VehicleModels.chariot(VehicleKind.roadCart, WorldColors.rivalCars[1]),
+      'assets/models/chariots/chariot_heavy_1e7bff.glb',
+    );
+  });
+
   test('every vehicle kind has a model', () {
     for (final VehicleKind k in VehicleKind.values) {
       if (VehicleModels.isChariot(k)) continue;

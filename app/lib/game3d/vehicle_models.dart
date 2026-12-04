@@ -22,7 +22,9 @@ abstract final class VehicleModels {
   static const double horseZ = 1.2;
 
   static bool isChariot(VehicleKind kind) =>
-      kind == VehicleKind.lightChariot || kind == VehicleKind.heavyChariot;
+      kind == VehicleKind.lightChariot ||
+      kind == VehicleKind.heavyChariot ||
+      kind == VehicleKind.roadCart;
 
   /// Six lowercase hex digits, matching the file names.
   static String hex(Color c) {
@@ -31,7 +33,7 @@ abstract final class VehicleModels {
   }
 
   static String chariot(VehicleKind kind, Color colour) {
-    final String weight = kind == VehicleKind.heavyChariot ? 'heavy' : 'light';
+    final String weight = kind == VehicleKind.heavyChariot || kind == VehicleKind.roadCart ? 'heavy' : 'light';
     return 'assets/models/chariots/chariot_${weight}_${hex(colour)}.glb';
   }
 
@@ -40,7 +42,6 @@ abstract final class VehicleModels {
     VehicleKind.hatch: <String>['hatchback-sports', 'sedan', 'taxi'],
     VehicleKind.roadster: <String>['race', 'sedan-sports', 'race-future'],
     VehicleKind.utility4x4: <String>['suv', 'suv-luxury'],
-    VehicleKind.roadCart: <String>['truck', 'taxi'],
   };
 
   static String car(VehicleKind kind, int variant) {
