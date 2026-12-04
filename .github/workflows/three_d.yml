@@ -59,7 +59,7 @@ jobs:
         working-directory: app
         run: |
           flutter pub get
-          flutter build apk --release --target-platform android-x64 --dart-define=RUACH_3D=true --dart-define=RUACH_TEST=true
+          flutter build apk --release --target-platform android-x64 --dart-define=RUACH_3D=true --dart-define=RUACH_TEST=true --dart-define=RUACH_LOOK=escape
       - name: Install Pillow
         run: pip install --break-system-packages pillow || pip install pillow
       - name: Run on an emulator

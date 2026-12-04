@@ -5,10 +5,14 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ruach/app_scope.dart';
 import 'package:ruach/core/build_flags.dart';
+import 'package:ruach/core/catalog/tracks.dart';
 import 'package:ruach/core/logic/input_strategy.dart';
+import 'package:ruach/core/logic/mode_rules.dart';
 import 'package:ruach/core/logic/race_cues.dart';
 import 'package:ruach/core/logic/race_rules.dart';
 import 'package:ruach/core/models/power_ups.dart';
+import 'package:ruach/core/models/race_config.dart';
+import 'package:ruach/core/models/rival.dart';
 import 'package:ruach/core/models/settings.dart';
 import 'package:ruach/game/hud_layer.dart';
 import 'package:ruach/game/input_layer.dart';
@@ -110,8 +114,18 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
     _controller.reset();
     _cues = RaceCueDetector();
     widget.feedback?.startMusic();
+    RaceConfig config = widget.args.config;
+    if (testBuild && testLook == 'escape') {
+      config = ModeRules.build(
+        mode: RaceMode.escapeRun,
+        track: TrackCatalog.all[1],
+        vehicle: config.vehicle,
+        roster: const <Rival>[],
+        seed: 1,
+      );
+    }
     race.start(
-      widget.args.config,
+      config,
       wind: widget.args.wind,
       startingBoost: widget.args.startingBoost,
       weekly: widget.args.weekly,
