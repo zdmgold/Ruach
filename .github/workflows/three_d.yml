@@ -92,7 +92,7 @@ jobs:
             grep -iE "FATAL|Fatal signal|Unhandled Exception|flutter.*(rror|xception)" logcat.txt | head -20 | cut -c1-300
             grep -E "ruach|flutter|Impeller|GPU" logcat.txt | grep -vE "FATAL EXCEPTION: (launcher|AdWorker|lowpool|AsyncTask)" | tail -25 | cut -c1-240
             python3 -c "import os; os.path.getsize('shot.png')>0 and os.system('cp shot.png shot_keep.png')"
-            python3 -c "from PIL import Image; im=Image.open('shot.png').convert('RGB'); im.thumbnail((900,900)); im.save("shot.jpg",quality=70)"
+            python3 -c "from PIL import Image; im=Image.open('shot.png').convert('RGB'); im.thumbnail((900,900)); im.save('shot.jpg',quality=70)"
             echo "SHOT_BEGIN"
             base64 -w 120 shot.jpg
             echo "SHOT_END"
