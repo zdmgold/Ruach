@@ -74,7 +74,9 @@ jobs:
             adb install -r app/build/app/outputs/flutter-apk/app-release.apk
             adb logcat -c
             adb shell monkey -p com.zdmgold.ruach -c android.intent.category.LAUNCHER 1
-            sleep 60
+            sleep 40
+            adb exec-out screencap -p > early.png || true
+            sleep 20
             adb shell dumpsys window | grep -E "mCurrentFocus" | head -2
             SZ=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)
             W=${SZ%x*}; H=${SZ#*x}
@@ -88,6 +90,8 @@ jobs:
             adb logcat -d > logcat.txt
             adb shell pidof com.zdmgold.ruach || echo "APP NOT RUNNING"
             grep -iE "FATAL|Fatal signal|Unhandled Exception|flutter.*(rror|xception)" logcat.txt | head -20 | cut -c1-300
+            grep -E "ruach|flutter|Impeller|GPU" logcat.txt | grep -vE "FATAL EXCEPTION: (launcher|AdWorker|lowpool|AsyncTask)" | tail -25 | cut -c1-240
+            python3 -c "import os; os.path.getsize('shot.png')>0 and os.system('cp shot.png shot_keep.png')"
             python3 -c "from PIL import Image; im=Image.open('shot.png').convert('RGB'); im.thumbnail((480,480)); im.save('shot.jpg',quality=55)"
             echo "SHOT_BEGIN"
             base64 -w 120 shot.jpg
