@@ -8,7 +8,6 @@ import 'package:ruach/core/config/app_config.dart';
 import 'package:ruach/core/logic/catalog_ids.dart';
 import 'package:ruach/core/logic/quick_start.dart';
 import 'package:ruach/core/models/race_config.dart';
-import 'package:ruach/core/models/track.dart';
 import 'package:ruach/l10n/app_localizations.dart';
 import 'package:ruach/screens/app_route.dart';
 import 'package:ruach/screens/daily_run_screen.dart';
