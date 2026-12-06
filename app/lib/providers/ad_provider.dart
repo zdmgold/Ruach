@@ -60,7 +60,7 @@ final class AdProvider extends ChangeNotifier {
       await _ads.initialize();
       _initialized = true;
       await _ads.load(AdFormat.interstitial);
-      await _ads.load(AdFormat.rewarded);
+      unawaited(ensureRewarded());
     } on Object {
       // Ads are optional; the game goes on without them.
     } finally {
@@ -111,17 +111,49 @@ final class AdProvider extends ChangeNotifier {
 
   bool get rewardedReady => _initialized && rewardedAllowed && _ads.isReady(AdFormat.rewarded);
 
+  Future<bool>? _rewardedLoading;
+  Timer? _rewardedRetry;
+
+  /// Makes sure a rewarded ad is loaded, waiting for it if it is not: a tap
+  /// on a Watch button must never be silently ignored. Several callers share
+  /// one load.
+  Future<bool> ensureRewarded() async {
+    if (!_switchOn || !state.canShowRewarded) return false;
+    if (!_initialized) await initialize();
+    if (!_initialized) return false;
+    if (_ads.isReady(AdFormat.rewarded)) return true;
+    final Future<bool> loading = _rewardedLoading ??= _loadRewarded();
+    return loading;
+  }
+
+  Future<bool> _loadRewarded() async {
+    bool ok = false;
+    try {
+      ok = await _ads.load(AdFormat.rewarded);
+    } on Object {
+      // Treated as not loaded.
+    }
+    _rewardedLoading = null;
+    _rewardedRetry?.cancel();
+    if (!ok) {
+      // Try again in the background so the next tap finds one ready.
+      _rewardedRetry = Timer(const Duration(seconds: 20), () => unawaited(ensureRewarded()));
+    }
+    return ok;
+  }
+
   /// Shows a rewarded ad the player chose to watch. True only if the reward
   /// was earned.
   Future<bool> showRewarded() async {
-    if (!rewardedReady) return false;
+    if (!await ensureRewarded()) return false;
     AdShowResult result = AdShowResult.unavailable;
     try {
       result = await _ads.show(AdFormat.rewarded);
     } on Object {
       // Treated as not earned.
     }
-    await _reload(AdFormat.rewarded);
+    // Load the next one in the background; the player is not kept waiting.
+    unawaited(ensureRewarded());
     if (result == AdShowResult.rewardEarned) _lastRewarded = _clock();
     return result == AdShowResult.rewardEarned;
   }
@@ -136,6 +168,7 @@ final class AdProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _rewardedRetry?.cancel();
     _consent.removeListener(_onChange);
     _flags.removeListener(_onChange);
     super.dispose();

@@ -69,7 +69,7 @@ class _PowerUpPanelState extends State<PowerUpPanel> {
                   Text(l.powerUpLevel(n), style: theme.type.callout.copyWith(color: theme.colors.accent)),
                   const SizedBox(width: AppSpacing.s8),
                 ],
-                WatchPill(label: l.powerUpWatch),
+                WatchPill(label: l.powerUpWatch, busy: _busy),
               ],
             );
         return Column(
@@ -121,7 +121,7 @@ class _PowerUpPanelState extends State<PowerUpPanel> {
                 ],
               ),
             ),
-            if (_unavailable || !scope.ads.rewardedReady)
+            if (_unavailable)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.s8),
                 child: Text(

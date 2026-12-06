@@ -6,14 +6,20 @@ import 'package:ruach/theme/tokens.dart';
 
 /// The gold "▶ Watch" pill shown on every offer that plays a short video.
 class WatchPill extends StatelessWidget {
-  const WatchPill({required this.label, super.key});
+  const WatchPill({required this.label, super.key, this.busy = false});
 
   final String label;
+
+  /// True while a video is loading or playing: the pill is dimmed so a tap
+  /// is seen to have landed.
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
     final AppThemeData theme = AppTheme.of(context);
-    return DecoratedBox(
+    return Opacity(
+      opacity: busy ? 0.5 : 1,
+      child: DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colors.accent,
         borderRadius: BorderRadius.circular(AppRadii.hero),
@@ -29,6 +35,7 @@ class WatchPill extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }

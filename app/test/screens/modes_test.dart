@@ -60,7 +60,7 @@ void main() {
       expect(find.text('Banks of the Nile'), findsNothing);
     });
 
-    testWidgets('a track starts a Journey race at once', (WidgetTester tester) async {
+    testWidgets('a track opens the before-race screen for a Journey race', (WidgetTester tester) async {
       _size(tester);
       final TestScope s = TestScope();
       await tester.pumpWidget(s.app(const ModeScreen(mode: RaceMode.journey)));

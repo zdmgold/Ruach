@@ -45,6 +45,8 @@ class _RaceScene3DState extends State<RaceScene3D> {
   @override
   void dispose() {
     widget.race.removeListener(_check);
+    _world?.dispose();
+    _world = null;
     super.dispose();
   }
 
@@ -52,8 +54,13 @@ class _RaceScene3DState extends State<RaceScene3D> {
     final RaceSimulation? sim = widget.race.simulation;
     if (sim == null || identical(sim, _building)) return;
     _building = sim;
+    _world?.dispose();
+    _world = null;
     _World.build(sim, widget.race).then((_World world) {
-      if (!mounted || !identical(_building, sim)) return;
+      if (!mounted || !identical(_building, sim)) {
+        world.dispose();
+        return;
+      }
       setState(() => _world = world);
     });
   }
@@ -104,7 +111,28 @@ final class _World {
   final List<_Vehicle> _cars = <_Vehicle>[];
   final List<sc.Node> _orbs = <sc.Node>[];
   late final TrackLook look = TrackLook.of(sim.config.track);
-  final Map<String, sc.Node> _templates = <String, sc.Node>{};
+  /// Parsed model files, kept for the whole app run and shared by every race,
+  /// so a race does not decode the same files again (and again) in memory.
+  static final Map<String, sc.Node> _templates = <String, sc.Node>{};
+
+  /// A model for one object: shares the cached file's meshes, except when
+  /// [own] is true (the ghost fades its materials, so it needs its own copy).
+  static Future<sc.Node> _model(String path, {bool own = false}) async {
+    if (own) return sc.Node.fromGlbAsset(path);
+    final sc.Node template = _templates[path] ??= await sc.Node.fromGlbAsset(path);
+    return _instance(template);
+  }
+
+  /// Lets go of everything in the scene when the race is over.
+  void dispose() {
+    scene.removeAll();
+    _cars.clear();
+    _orbs.clear();
+    _ghost = null;
+    _wall = null;
+    _wallFront = null;
+    _wallBack = null;
+  }
 
   /// The Time Trial ghost: the player's best lap as a see-through car.
   _Vehicle? _ghost;
@@ -286,7 +314,7 @@ final class _World {
     final Color colour = car.isPlayer ? WorldColors.playerCar : _teamColour(car.rival?.team ?? car.id);
     double rear = -2.4;
     if (VehicleModels.isChariot(kind)) {
-      root.add(await sc.Node.fromGlbAsset(VehicleModels.chariot(kind, colour)));
+      root.add(await _model(VehicleModels.chariot(kind, colour), own: ghost));
       final sc.Node model = await sc.Node.fromGlbAsset(VehicleModels.horse);
       const double k = VehicleModels.horseScale;
       root.add(
@@ -303,7 +331,7 @@ final class _World {
           ..play();
       }
     } else {
-      final sc.Node body = await sc.Node.fromGlbAsset(VehicleModels.car(kind, car.isPlayer ? 0 : index + 1));
+      final sc.Node body = await _model(VehicleModels.car(kind, car.isPlayer ? 0 : index + 1), own: ghost);
       root.add(sc.Node()
         ..add(body)
         ..scale = vm.Vector3.all(VehicleModels.carScale));

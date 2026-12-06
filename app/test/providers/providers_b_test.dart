@@ -292,6 +292,17 @@ void main() {
       expect(await ads.maybeShowInterstitial(), isTrue);
     });
 
+    test('a tap with no video loaded loads one and plays it, not a silent no-op', () async {
+      final AdProvider ads = makeAds();
+      consentPort.next = _granted;
+      await consent.refresh();
+      await ads.initialize();
+      adsPort.ready.remove(AdFormat.rewarded);
+      expect(ads.rewardedReady, isFalse);
+      adsPort.result = AdShowResult.rewardEarned;
+      expect(await ads.showRewarded(), isTrue);
+    });
+
     test('a rewarded ad pays only when the reward was earned', () async {
       final AdProvider ads = makeAds();
       consentPort.next = _granted;

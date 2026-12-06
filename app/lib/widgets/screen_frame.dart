@@ -32,6 +32,7 @@ class ScreenFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppThemeData theme = AppTheme.of(context);
     final double bottom = MediaQuery.paddingOf(context).bottom;
+    final bool hasBanner = banner != null && bannerHeight > 0;
     return ColoredBox(
       color: theme.colors.bgPrimary,
       child: Column(
@@ -40,7 +41,7 @@ class ScreenFrame extends StatelessWidget {
           navBar,
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.only(bottom: bottom == 0 ? 16 : bottom),
+              padding: EdgeInsets.only(bottom: hasBanner ? 16 : (bottom == 0 ? 16 : bottom)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: children,
@@ -53,6 +54,8 @@ class ScreenFrame extends StatelessWidget {
             removeAdsLabel: removeAdsLabel,
             onRemoveAds: onRemoveAds,
           ),
+          // Keep the banner and its link clear of the system navigation bar.
+          if (hasBanner) SizedBox(height: bottom),
         ],
       ),
     );

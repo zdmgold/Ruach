@@ -7,6 +7,7 @@ import 'package:ruach/core/catalog/tracks.dart';
 import 'package:ruach/core/catalog/vehicles.dart';
 import 'package:ruach/core/logic/daily_seed.dart';
 import 'package:ruach/core/logic/mode_rules.dart';
+import 'package:ruach/core/models/power_ups.dart';
 import 'package:ruach/core/models/race_config.dart';
 import 'package:ruach/core/models/track.dart';
 import 'package:ruach/core/models/vec2.dart';
@@ -14,6 +15,7 @@ import 'package:ruach/core/models/vehicle.dart';
 import 'package:ruach/l10n/app_localizations.dart';
 import 'package:ruach/l10n/names.dart';
 import 'package:ruach/providers/race_provider.dart';
+import 'package:ruach/screens/power_up_panel.dart';
 import 'package:ruach/screens/routes.dart';
 import 'package:ruach/screens/verse_block.dart';
 import 'package:ruach/theme/app_theme.dart';
@@ -56,6 +58,7 @@ class _TrackIntroScreenState extends State<TrackIntroScreen> {
   final int _seed = DateTime.now().millisecondsSinceEpoch & 0x7fffffff;
   bool _busy = false;
   bool _videoUnavailable = false;
+  bool _powerUpsOpen = false;
 
   bool get _isDaily => widget.mode == RaceMode.dailyRun;
 
@@ -132,7 +135,7 @@ class _TrackIntroScreenState extends State<TrackIntroScreen> {
     final AppLocalizations l = AppLocalizations.of(context);
     final AppThemeData theme = AppTheme.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge(<Listenable>[scope.progress, scope.garage, scope.daily]),
+      listenable: Listenable.merge(<Listenable>[scope.progress, scope.garage, scope.daily, scope.ads, scope.race]),
       builder: (BuildContext context, Widget? _) {
         final RaceConfig config = _config(scope);
         final Vehicle vehicle = config.vehicle;
@@ -197,6 +200,23 @@ class _TrackIntroScreenState extends State<TrackIntroScreen> {
                   onSelected: (String id) => unawaited(scope.garage.select(id)),
                 ),
               ),
+            ],
+            if (PowerUps.allowedIn(widget.mode) && scope.ads.rewardedAllowed) ...<Widget>[
+              const SizedBox(height: AppSpacing.s8),
+              AppRow(
+                icon: AppIcons.boost,
+                label: l.powerUpChip,
+                subtitle: l.powerUpNote,
+                onTap: () => setState(() => _powerUpsOpen = !_powerUpsOpen),
+              ),
+              if (_powerUpsOpen)
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.s16),
+                  child: PowerUpPanel(
+                    showHeader: false,
+                    onDone: () => setState(() => _powerUpsOpen = false),
+                  ),
+                ),
             ],
             if (_videoUnavailable)
               Padding(

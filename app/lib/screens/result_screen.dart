@@ -69,6 +69,7 @@ class _ResultScreenState extends State<ResultScreen> {
   int _starsShown = 0;
   int _giftsShown = 0;
   bool _doubling = false;
+  bool _doubleFailed = false;
 
   @override
   void dispose() {
@@ -159,13 +160,20 @@ class _ResultScreenState extends State<ResultScreen> {
 
   Future<void> _doubleGifts(AppScope scope) async {
     if (_doubling) return;
-    _doubling = true;
+    setState(() {
+      _doubling = true;
+      _doubleFailed = false;
+    });
     final bool earned = await scope.ads.showRewarded();
     if (earned) {
       final int extra = await scope.race.doubleGifts();
       if (mounted && extra > 0) setState(() => _giftsShown += extra);
     }
-    _doubling = false;
+    if (!mounted) return;
+    setState(() {
+      _doubling = false;
+      _doubleFailed = !earned;
+    });
   }
 
   VerseMoment _moment(RaceResult r) {
@@ -317,8 +325,19 @@ class _ResultScreenState extends State<ResultScreen> {
                     AppRow(
                       icon: AppIcons.gift,
                       label: l.resultDoubleGifts(gifts),
-                      trailing: WatchPill(label: l.powerUpWatch),
+                      trailing: WatchPill(label: l.powerUpWatch, busy: _doubling),
                       onTap: () => unawaited(_doubleGifts(scope)),
+                    ),
+                  if (_doubleFailed)
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.s8),
+                      child: Text(
+                        l.powerUpUnavailable,
+                        textAlign: TextAlign.center,
+                        style: AppTheme.of(context).type.footnote.copyWith(
+                              color: AppTheme.of(context).colors.textSecondary,
+                            ),
+                      ),
                     ),
                   if (canBoost)
                     AppRow(

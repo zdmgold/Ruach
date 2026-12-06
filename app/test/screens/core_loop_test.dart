@@ -74,7 +74,7 @@ void main() {
       expect(s.pushed.last.$1, Routes.dailyRun);
     });
 
-    testWidgets('Play goes straight to a race', (WidgetTester tester) async {
+    testWidgets('Play opens the before-race screen', (WidgetTester tester) async {
       await _size(tester);
       final TestScope s = TestScope();
       await tester.pumpWidget(s.app(const HomeScreen()));

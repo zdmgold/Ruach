@@ -3,11 +3,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:ruach/app_services.dart';
-import 'package:ruach/core/catalog/rivals.dart';
 import 'package:ruach/core/catalog/tracks.dart';
 import 'package:ruach/core/config/app_config.dart';
 import 'package:ruach/core/logic/catalog_ids.dart';
-import 'package:ruach/core/logic/mode_rules.dart';
 import 'package:ruach/core/logic/quick_start.dart';
 import 'package:ruach/core/models/race_config.dart';
 import 'package:ruach/core/models/track.dart';
@@ -152,21 +150,17 @@ class _RuachAppState extends State<RuachApp> with WidgetsBindingObserver {
         ),
       );
 
-  /// The race to start now: the asked-for track, or the next Journey track,
-  /// with the saved vehicle and upgrades.
-  RaceArgs _playArgs(PlayArgs? play) {
+  /// Every race starts from the before-race screen, where the player picks a
+  /// vehicle and may opt in to a video power-up: the asked-for track, or the
+  /// next Journey track.
+  Widget _beforeRace(PlayArgs? play) {
     final RaceMode mode = play?.mode ?? RaceMode.journey;
-    final String trackId = play?.trackId ?? QuickStart.nextTrack(_s.progress.value);
-    final Track track = TrackCatalog.byId(trackId) ?? TrackCatalog.byId(TrackIds.journey.first)!;
-    return RaceArgs(
-      config: ModeRules.build(
-        mode: mode,
-        track: track,
-        vehicle: _s.garage.selected,
-        roster: RivalCatalog.all,
-        seed: DateTime.now().millisecondsSinceEpoch & 0x7fffffff,
-        upgrades: _s.garage.levels,
-      ),
+    final String asked = play?.trackId ?? QuickStart.nextTrack(_s.progress.value);
+    final String trackId = TrackCatalog.byId(asked) == null ? TrackIds.journey.first : asked;
+    return TrackIntroScreen(
+      mode: mode,
+      trackId: trackId,
+      onShare: _s.ports.share.shareText,
     );
   }
 
@@ -207,7 +201,7 @@ class _RuachAppState extends State<RuachApp> with WidgetsBindingObserver {
           );
         }
       case Routes.play:
-        return _race(_playArgs(args is PlayArgs ? args : null));
+        return _beforeRace(args is PlayArgs ? args : null);
       case Routes.race:
         if (args is RaceArgs) {
           return _race(args);
