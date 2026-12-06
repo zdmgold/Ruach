@@ -1,0 +1,52 @@
+name: stress3d
+
+on: workflow_dispatch
+
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build for the emulator
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-x64 --dart-define=RUACH_3D=true --dart-define=RUACH_TEST=true
+      - name: Random-touch stress test on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          ram-size: 3072M
+          disable-animations: true
+          script: |
+            adb install -r app/build/app/outputs/flutter-apk/app-release.apk
+            adb logcat -c
+            adb shell monkey -p com.zdmgold.ruach -c android.intent.category.LAUNCHER 1
+            sleep 45
+            ( for i in 1 2 3 4 5 6 7 8; do echo "MEM $i $(date +%T) $(adb shell dumpsys meminfo com.zdmgold.ruach | grep -E 'TOTAL PSS|TOTAL:' | head -1 | tr -s ' ')"; sleep 45; done ) &
+            adb shell monkey -p com.zdmgold.ruach --throttle 350 --pct-touch 75 --pct-motion 15 --pct-majornav 5 --pct-nav 0 --pct-syskeys 0 --pct-appswitch 0 --monitor-native-crashes --kill-process-after-error -s 11 -v 900 > monkey.txt 2>&1 || true
+            wait
+            tail -12 monkey.txt
+            adb shell pidof com.zdmgold.ruach || echo "APP NOT RUNNING"
+            adb logcat -d > logcat.txt
+            echo "---- crash lines"
+            grep -iE "FATAL EXCEPTION|Fatal signal|Unhandled Exception|SIGSEGV|SIGABRT|lowmemorykiller|Out of memory|OutOfMemory|has died|ANR in com.zdmgold" logcat.txt | head -30 | cut -c1-300
+            echo "---- flutter errors"
+            grep -E "flutter" logcat.txt | grep -iE "exception|error|failed" | head -20 | cut -c1-300
