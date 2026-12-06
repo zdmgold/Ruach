@@ -223,6 +223,8 @@ class _RuachAppState extends State<RuachApp> with WidgetsBindingObserver {
       case Routes.beforeRace:
         return _beforeRace(args is PlayArgs ? args : null);
       case Routes.play:
+        // A fresh install has never chosen a vehicle: ask before the first race.
+        if (!_s.garage.hasChosen && args == null) return _beforeRace(null);
         return _race(_playArgs(args is PlayArgs ? args : null));
       case Routes.race:
         if (args is RaceArgs) {

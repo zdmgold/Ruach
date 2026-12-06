@@ -101,6 +101,8 @@ class _TrackIntroScreenState extends State<TrackIntroScreen> {
       _videoUnavailable = false;
     });
     final NavigatorState navigator = Navigator.of(context);
+    // Starting from here confirms the vehicle shown, so it is not asked again.
+    await scope.garage.select(scope.garage.selected.id);
     if (_isDaily && scope.daily.nextAttemptIsExtra && !scope.entitlement.adsRemoved) {
       final bool earned = await scope.ads.showRewarded();
       if (!earned) {

@@ -21,6 +21,11 @@ final class GarageProvider extends ChangeNotifier {
   final ProgressProvider _progress;
   final KeyValueStore _store;
   String _selected = VehicleIds.lightChariot;
+  bool _chosen = false;
+
+  /// True once the player has picked a vehicle (or started a race from the
+  /// before-race screen), so a first launch can ask before the first race.
+  bool get hasChosen => _chosen;
 
   Progress get _p => _progress.value;
 
@@ -64,6 +69,7 @@ final class GarageProvider extends ChangeNotifier {
       final String? id = await _store.getString(selectedKey);
       if (id != null && VehicleCatalog.byId(id) != null) {
         _selected = id;
+        _chosen = true;
         notifyListeners();
       }
     } on Object {
@@ -77,6 +83,7 @@ final class GarageProvider extends ChangeNotifier {
       return false;
     }
     _selected = vehicleId;
+    _chosen = true;
     notifyListeners();
     try {
       await _store.setString(selectedKey, vehicleId);

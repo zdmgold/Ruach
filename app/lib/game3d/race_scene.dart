@@ -31,7 +31,8 @@ final class RaceScene3D extends StatefulWidget {
   State<RaceScene3D> createState() => _RaceScene3DState();
 }
 
-class _RaceScene3DState extends State<RaceScene3D> {
+class _RaceScene3DState extends State<RaceScene3D> with SingleTickerProviderStateMixin {
+  late final AnimationController _spin = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
   RaceSimulation? _building;
   _World? _world;
 
@@ -45,6 +46,7 @@ class _RaceScene3DState extends State<RaceScene3D> {
   @override
   void dispose() {
     widget.race.removeListener(_check);
+    _spin.dispose();
     _world?.dispose();
     _world = null;
     super.dispose();
@@ -68,13 +70,65 @@ class _RaceScene3DState extends State<RaceScene3D> {
   @override
   Widget build(BuildContext context) {
     final _World? world = _world;
-    if (world == null) return const SizedBox.expand();
+    if (world == null) return _Loading(spin: _spin);
     return sc.SceneView(
       world.scene,
       cameraBuilder: (_) => world.camera,
       onTick: (Duration elapsed, double dt) => world.update(dt),
     );
   }
+}
+
+/// Shown while the track and vehicles load: a turning ring, so the screen is
+/// never just dark.
+final class _Loading extends StatelessWidget {
+  const _Loading({required this.spin});
+
+  final Animation<double> spin;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: const Color(0xFF14110D),
+      child: Center(
+        child: SizedBox(
+          width: 64,
+          height: 64,
+          child: AnimatedBuilder(
+            animation: spin,
+            builder: (BuildContext _, Widget? child) =>
+                CustomPaint(painter: _RingPainter(spin.value)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _RingPainter extends CustomPainter {
+  const _RingPainter(this.turn);
+
+  final double turn;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect r = Offset.zero & size;
+    final Paint faint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
+      ..color = const Color(0xFF3A3228);
+    final Paint bright = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFFF0A04B);
+    canvas
+      ..drawArc(r.deflate(4), 0, math.pi * 2, false, faint)
+      ..drawArc(r.deflate(4), turn * math.pi * 2, math.pi * 0.6, false, bright);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.turn != turn;
 }
 
 /// Converts an sRGB channel (0 to 1) to the linear value the engine expects.

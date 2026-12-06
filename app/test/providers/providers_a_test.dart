@@ -200,6 +200,20 @@ void main() {
       expect(kv.values[GarageProvider.selectedKey], VehicleIds.heavyChariot);
     });
 
+    test('a fresh install has not chosen; choosing or loading a saved choice counts', () async {
+      final (_, GarageProvider g, FakeKeyValueStore kv) = await make(Progress());
+      expect(g.hasChosen, isFalse);
+      await g.load();
+      expect(g.hasChosen, isFalse);
+      await g.select(VehicleIds.hatch);
+      expect(g.hasChosen, isTrue);
+      final (_, GarageProvider again, FakeKeyValueStore kv2) = await make(Progress());
+      kv2.values[GarageProvider.selectedKey] = VehicleIds.hatch;
+      await again.load();
+      expect(again.hasChosen, isTrue);
+      expect(kv.values, isNotEmpty);
+    });
+
     test('a saved choice loads; one that no longer exists falls back', () async {
       final (_, GarageProvider g, FakeKeyValueStore kv) = await make(Progress());
       kv.values[GarageProvider.selectedKey] = VehicleIds.hatch;

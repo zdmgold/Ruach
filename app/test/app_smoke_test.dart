@@ -41,9 +41,20 @@ void _phone(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('the app opens straight into a race', (WidgetTester tester) async {
+  testWidgets('a first launch asks for a vehicle before the first race', (WidgetTester tester) async {
     _phone(tester);
     final TestScope s = TestScope();
+    await tester.pumpWidget(RuachApp(services: _services(s)));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(RaceScreen), findsNothing);
+    expect(find.text('Start race'), findsOneWidget);
+  });
+
+  testWidgets('once a vehicle was chosen, the app opens straight into a race', (WidgetTester tester) async {
+    _phone(tester);
+    final TestScope s = TestScope();
+    await s.garage.select(VehicleIds.lightChariot);
     await tester.pumpWidget(RuachApp(services: _services(s)));
     await tester.pump(const Duration(milliseconds: 500));
 
