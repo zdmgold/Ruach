@@ -1,0 +1,118 @@
+{
+ "packs": [
+  {
+   "bytes": 1231216,
+   "file": "en.json.gz",
+   "language": "en",
+   "missing": [],
+   "name": "Berean Standard Bible",
+   "notice": "notices/en.txt",
+   "sha256": "cb8045c72e4e5970ed8198ec1a586be816445d51ada1d0c8faf23564213d2b46",
+   "verses": 31085
+  },
+  {
+   "bytes": 1255764,
+   "file": "es.json.gz",
+   "language": "es",
+   "missing": [],
+   "name": "Reina-Valera 1909",
+   "notice": "notices/es.txt",
+   "sha256": "46280b767072266c1f912043e91642897539e98dd866743b0a8dc06d68c755b7",
+   "verses": 31087
+  },
+  {
+   "bytes": 1312362,
+   "file": "fr.json.gz",
+   "language": "fr",
+   "missing": [],
+   "name": "Louis Segond 1910",
+   "notice": "notices/fr.txt",
+   "sha256": "5c2216c8039fc0d639b72938563f99e49f1aefd66506faa72e150e96a8f724fe",
+   "verses": 31102
+  },
+  {
+   "bytes": 1299487,
+   "file": "de.json.gz",
+   "language": "de",
+   "missing": [],
+   "name": "Luther 1912",
+   "notice": "notices/de.txt",
+   "sha256": "4972be3620978e1d15167e2fa2bba25b88dad143129aa009602d2907bcd9f785",
+   "verses": 31171
+  },
+  {
+   "bytes": 1243855,
+   "file": "pt_BR.json.gz",
+   "language": "pt_BR",
+   "missing": [],
+   "name": "Bíblia Livre",
+   "notice": "notices/pt_BR.txt",
+   "sha256": "d75c33d875bf40e7a0b6a1a6ff5fab3369bc631c97de7bd02ae36894aba50596",
+   "verses": 31102
+  },
+  {
+   "bytes": 1099062,
+   "file": "ar.json.gz",
+   "language": "ar",
+   "missing": [],
+   "name": "Smith and Van Dyck 1865",
+   "notice": "notices/ar.txt",
+   "sha256": "082160e23a43930975bb9c581a7e5f2b83f33b2db71fc627c871223de3a9105a",
+   "verses": 31102
+  },
+  {
+   "bytes": 1613553,
+   "file": "hi.json.gz",
+   "language": "hi",
+   "missing": [
+    "1Kgs.18"
+   ],
+   "name": "Indian Revised Version 2019",
+   "notice": "notices/hi.txt",
+   "sha256": "235793e914171a93d22e07a3c5f1bf4e841a1dce1e43576677c7bafc295c1252",
+   "verses": 31058
+  },
+  {
+   "bytes": 1341410,
+   "file": "ja.json.gz",
+   "language": "ja",
+   "missing": [],
+   "name": "Kougo-yaku 1954/55",
+   "notice": "notices/ja.txt",
+   "sha256": "77ea209e80727da1532cbf54fe4c99fdbc49d436a5536bee3526948c26b2a6c6",
+   "verses": 31087
+  },
+  {
+   "bytes": 1248440,
+   "file": "ko.json.gz",
+   "language": "ko",
+   "missing": [],
+   "name": "Korean Revised Version 1961",
+   "notice": "notices/ko.txt",
+   "sha256": "93f154559c9ef4918638d06b8cfc8066851ac60dca7cb5b542188c1962756947",
+   "verses": 31085
+  },
+  {
+   "bytes": 1158627,
+   "file": "zh_Hans.json.gz",
+   "language": "zh_Hans",
+   "missing": [],
+   "name": "Chinese Union Version",
+   "notice": "notices/zh_Hans.txt",
+   "sha256": "2336220c4997f6c1e5c0e11ca65f88bd549cd0e2a422662b0dd0f56be3e01fac",
+   "verses": 31100
+  },
+  {
+   "bytes": 1641824,
+   "file": "he.json.gz",
+   "language": "he",
+   "missing": [],
+   "name": "Westminster Leningrad Codex (Old Testament) + Delitzsch Hebrew New Testament 1885",
+   "notice": "notices/he.txt",
+   "sha256": "98418733b62d921611f425422adfb668021d419749e20c5cee1cf31b6321b31d",
+   "verses": 31172
+  }
+ ],
+ "schema": 1,
+ "version": 1
+}
