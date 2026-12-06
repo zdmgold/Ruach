@@ -476,3 +476,9 @@ Why: the user wanted boost left exactly in the bottom centre (D-057 had moved it
 - The road cart is drawn as a heavy chariot with a horse (no pickup truck).
 - Test builds accept `--dart-define=RUACH_LOOK=escape` to start an Escape Run for emulator checks.
 - Emulator check: Red Sea Escape Run renders with sand, rocks, ford and HUD gap bar. The wall and the ghost were not on screen in that frame (wall is behind the camera; the ghost needs a saved lap), so both are verified by code and tests only until a real-phone run.
+
+## D-064 — Fixes after the first phone test of the 3D build
+- Banner: menu screens now keep the banner and its "Remove ads" link above the system navigation bar (it was drawn under the buttons).
+- Before every menu-started race (Play, track lists, Next track, Race again) the player sees a before-race screen (`Routes.beforeRace`): vehicle choice (all cars and chariots) and an optional, opt-in video power-up panel. The first race at app launch still starts at once (D-049 flow).
+- Rewarded videos: a tap with no video ready now loads one and plays it (before, it did nothing until a background load happened to finish); failed loads retry every 20 s; the Watch pill dims while working; the result screen says when no video is available.
+- 3D memory: parsed car, chariot and scenery models are cached for the whole run and shared, and each race's scene is emptied when it ends. This targets the most likely cause of the mid-use crashes (memory growing race after race). The crash itself has not been reproduced or confirmed; the phone's own crash report would settle it.
