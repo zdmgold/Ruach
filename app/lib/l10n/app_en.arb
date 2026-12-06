@@ -648,6 +648,7 @@
   "licensesSoftware": "Software and fonts",
   "licenseBarlow": "Barlow font",
   "licensePhosphor": "Phosphor icons",
+  "licenseModels": "3D models",
   "licensesLoadFailed": "These notices could not be loaded.",
   "errorTitle": "Something went wrong",
   "errorMessage": "Ruach ran into a problem. You can try again, or email a report so it can be fixed.",

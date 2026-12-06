@@ -69,12 +69,12 @@ All rows marked Proposed in blueprint section 1 were confirmed by the owner on 2
 | # | Item | Status |
 | --- | --- | --- |
 | 1 | Repository and access token | Received 2026-11-18. The token was pasted into chat, so revoke it when the build is finished and issue a new one for any later work |
-| 2 | Cloudflare Pages project and site URL | Pending, needed after p1c and before p2f |
+| 2 | Cloudflare site URL | Resolved 2026-12-06: https://ruach.zdmgold.workers.dev (privacy at /privacy, support at /support); `AppConfig.siteBase` set |
 | 3 | Name clearance search for Ruach (Play, App Store, USPTO, EUIPO TMview, WIPO) | Pending from owner |
 | 4 | Native reviewers for non-English languages | Pending; unreviewed languages are listed below once translated |
 | 5 | Signing passwords | Requested at p7b only; a fresh password should be generated for the real keystore |
 | 6 | Apple team ID and App Store Connect key | Needed at p7b for iOS |
-| 7 | Production AdMob IDs | Needed before release; test IDs only until then |
+| 7 | Production AdMob IDs | Owner: test IDs stay until the day of submission to each store, then production IDs go in |
 | 8 | Repository license choice | Pending |
 | 9 | `app-ads.txt` on the website | Needed before ads serve in production; requires the AdMob publisher ID, so it is added once that exists |
 | 10 | Owner review of the privacy policy wording and the support FAQ | Pending before store submission; the policy describes the designed behaviour and must be re-checked against the final plugin list at p7c |
@@ -482,3 +482,10 @@ Why: the user wanted boost left exactly in the bottom centre (D-057 had moved it
 - Before every menu-started race (Play, track lists, Next track, Race again) the player sees a before-race screen (`Routes.beforeRace`): vehicle choice (all cars and chariots) and an optional, opt-in video power-up panel. The first race at app launch still starts at once (D-049 flow).
 - Rewarded videos: a tap with no video ready now loads one and plays it (before, it did nothing until a background load happened to finish); failed loads retry every 20 s; the Watch pill dims while working; the result screen says when no video is available.
 - 3D memory: parsed car, chariot and scenery models are cached for the whole run and shared, and each race's scene is emptied when it ends. This targets the most likely cause of the mid-use crashes (memory growing race after race). The crash itself has not been reproduced or confirmed; the phone's own crash report would settle it.
+
+## D-065 — Audience, name, site and licences (owner answers, 2026-12-06)
+- Audience: 13+ with ads (matches the privacy policy already live). No child-directed ad settings; the game stays easy to play.
+- Store title stays "Ruach: Bible Car Racing Game". Clearance is still the owner's to complete; a first web search (no legal search) found no racing app named Ruach but a USPTO mark "RUACHAI" exists, so a proper USPTO, EUIPO TMview and WIPO search is still needed.
+- Site: https://ruach.zdmgold.workers.dev; the app's privacy link now points at /privacy and remote flags are fetched from /flags.json.
+- Licences shown in the app: scripture texts, Barlow, Phosphor, Flutter package notices, and now the 3D models notice (Kenney, Quaternius, CC0). Sounds are synthesised (no licence). The repository's own licence is a separate choice and is still open.
+- Icon: the owner asked for several competing samples to choose from.

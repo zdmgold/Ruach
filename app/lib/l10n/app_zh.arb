@@ -281,6 +281,7 @@
   "licensesSoftware": "软件与字体",
   "licenseBarlow": "Barlow 字体",
   "licensePhosphor": "Phosphor 图标",
+  "licenseModels": "3D 模型",
   "licensesLoadFailed": "无法加载这些声明。",
   "errorTitle": "出了点问题",
   "errorMessage": "Ruach 遇到了问题。你可以再试一次，或发送邮件报告以便修复。",

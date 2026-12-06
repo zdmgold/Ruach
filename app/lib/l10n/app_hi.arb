@@ -281,6 +281,7 @@
   "licensesSoftware": "सॉफ़्टवेयर और फ़ॉन्ट",
   "licenseBarlow": "Barlow फ़ॉन्ट",
   "licensePhosphor": "Phosphor आइकन",
+  "licenseModels": "3D मॉडल",
   "licensesLoadFailed": "ये सूचनाएँ लोड नहीं हो सकीं।",
   "errorTitle": "कुछ गड़बड़ हो गई",
   "errorMessage": "Ruach में कोई समस्या आ गई। आप फिर कोशिश कर सकते हैं, या रिपोर्ट ईमेल कर सकते हैं ताकि इसे ठीक किया जा सके।",

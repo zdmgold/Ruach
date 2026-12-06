@@ -80,6 +80,7 @@ class _LicensesScreenState extends State<LicensesScreen> {
     final List<LicenseNotice> software = <LicenseNotice>[
       LicenseNotice(title: l.licenseBarlow, text: await read('assets/notices/barlow-OFL.txt')),
       LicenseNotice(title: l.licensePhosphor, text: await read('assets/notices/phosphor-MIT.txt')),
+      LicenseNotice(title: l.licenseModels, text: await read('assets/notices/models-CC0.txt')),
       ...await (widget.loadPackages ?? flutterPackageNotices)(),
     ];
     return _Notices(scripture, software);

@@ -281,6 +281,7 @@
   "licensesSoftware": "소프트웨어와 글꼴",
   "licenseBarlow": "Barlow 글꼴",
   "licensePhosphor": "Phosphor 아이콘",
+  "licenseModels": "3D 모델",
   "licensesLoadFailed": "이 고지 내용을 불러오지 못했어요.",
   "errorTitle": "문제가 생겼어요",
   "errorMessage": "Ruach에 문제가 생겼어요. 다시 시도하거나, 고칠 수 있도록 보고서를 이메일로 보내 주세요.",

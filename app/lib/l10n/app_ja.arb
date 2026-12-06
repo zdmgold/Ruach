@@ -281,6 +281,7 @@
   "licensesSoftware": "ソフトウェアとフォント",
   "licenseBarlow": "Barlowフォント",
   "licensePhosphor": "Phosphorアイコン",
+  "licenseModels": "3Dモデル",
   "licensesLoadFailed": "表示を読み込めませんでした。",
   "errorTitle": "問題が発生しました",
   "errorMessage": "Ruachで問題が起きました。もう一度試すか、修正のためにレポートをメールで送ってください。",

@@ -281,6 +281,7 @@
   "licensesSoftware": "البرمجيات والخطوط",
   "licenseBarlow": "خط Barlow",
   "licensePhosphor": "أيقونات Phosphor",
+  "licenseModels": "النماذج ثلاثية الأبعاد",
   "licensesLoadFailed": "تعذّر تحميل هذه الإشعارات.",
   "errorTitle": "حدث خطأ ما",
   "errorMessage": "واجه Ruach مشكلة. يمكنك المحاولة مرة أخرى، أو إرسال تقرير بالبريد ليتم إصلاحها.",

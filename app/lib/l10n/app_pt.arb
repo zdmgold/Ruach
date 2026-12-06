@@ -281,6 +281,7 @@
   "licensesSoftware": "Software e fontes",
   "licenseBarlow": "Fonte Barlow",
   "licensePhosphor": "Ícones Phosphor",
+  "licenseModels": "Modelos 3D",
   "licensesLoadFailed": "Não foi possível carregar estes avisos.",
   "errorTitle": "Algo deu errado",
   "errorMessage": "O Ruach teve um problema. Você pode tentar de novo ou enviar um relatório por e-mail para que seja corrigido.",
