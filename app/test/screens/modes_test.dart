@@ -68,7 +68,7 @@ void main() {
 
       await tester.tap(find.text('Banks of the Nile'));
       await tester.pumpAndSettle();
-      expect(s.pushed.last.$1, Routes.play);
+      expect(s.pushed.last.$1, Routes.beforeRace);
       final PlayArgs args = s.pushed.last.$2! as PlayArgs;
       expect(args.mode, RaceMode.journey);
       expect(args.trackId, TrackIds.journey[0]);

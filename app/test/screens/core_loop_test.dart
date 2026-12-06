@@ -82,7 +82,7 @@ void main() {
 
       await tester.tap(find.text('Play'));
       await tester.pumpAndSettle();
-      expect(s.pushed.last.$1, Routes.play);
+      expect(s.pushed.last.$1, Routes.beforeRace);
     });
 
     testWidgets('every mode is open from the start', (WidgetTester tester) async {
@@ -245,7 +245,7 @@ void main() {
 
       await tester.tap(find.text('Next track'));
       await tester.pumpAndSettle();
-      expect(s.pushed.last.$1, Routes.play);
+      expect(s.pushed.last.$1, Routes.beforeRace);
       final PlayArgs args = s.pushed.last.$2! as PlayArgs;
       expect(args.trackId, TrackIds.journey[1]);
       expect(args.mode, RaceMode.journey);

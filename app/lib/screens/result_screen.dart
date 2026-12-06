@@ -201,7 +201,7 @@ class _ResultScreenState extends State<ResultScreen> {
               ),
             )
           : Navigator.of(context).pushReplacementNamed(
-              Routes.play,
+              Routes.beforeRace,
               arguments: PlayArgs(mode: r.mode, trackId: r.trackId),
             ),
     );
@@ -209,7 +209,7 @@ class _ResultScreenState extends State<ResultScreen> {
 
   void _next(String trackId) => unawaited(
         Navigator.of(context).pushReplacementNamed(
-          Routes.play,
+          Routes.beforeRace,
           arguments: PlayArgs(mode: RaceMode.journey, trackId: trackId),
         ),
       );

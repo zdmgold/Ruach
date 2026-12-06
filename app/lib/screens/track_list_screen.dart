@@ -145,7 +145,7 @@ class _TrackListScreenState extends State<TrackListScreen> {
       trailing: stars > 0 ? StarBadge(stars: stars, semanticLabel: l.starsEarned(stars)) : null,
       onTap: () => unawaited(
         Navigator.of(context).pushNamed(
-          Routes.play,
+          Routes.beforeRace,
           arguments: PlayArgs(mode: widget.mode, trackId: id),
         ),
       ),

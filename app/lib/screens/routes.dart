@@ -23,6 +23,9 @@ abstract final class Routes {
   /// A track's introduction before a race. Argument: [TrackIntroArgs].
   static const String trackIntro = '/track-intro';
 
+  /// The vehicle and power-up screen before a race started from a menu.
+  static const String beforeRace = '/before-race';
+
   /// Today's Daily Run: setup, attempts, streak, reminder and verse.
   static const String dailyRun = '/daily';
 

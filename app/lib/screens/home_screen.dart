@@ -110,7 +110,7 @@ class HomeScreen extends StatelessWidget {
             label: l.homePlay,
             icon: AppIcons.play,
             onPressed: () => unawaited(
-              navigator.pushNamed(Routes.play),
+              navigator.pushNamed(Routes.beforeRace),
             ),
           ),
         ),

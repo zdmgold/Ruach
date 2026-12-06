@@ -3,11 +3,14 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:ruach/app_services.dart';
+import 'package:ruach/core/catalog/rivals.dart';
 import 'package:ruach/core/catalog/tracks.dart';
 import 'package:ruach/core/config/app_config.dart';
 import 'package:ruach/core/logic/catalog_ids.dart';
+import 'package:ruach/core/logic/mode_rules.dart';
 import 'package:ruach/core/logic/quick_start.dart';
 import 'package:ruach/core/models/race_config.dart';
+import 'package:ruach/core/models/track.dart';
 import 'package:ruach/l10n/app_localizations.dart';
 import 'package:ruach/screens/app_route.dart';
 import 'package:ruach/screens/daily_run_screen.dart';
@@ -149,9 +152,27 @@ class _RuachAppState extends State<RuachApp> with WidgetsBindingObserver {
         ),
       );
 
-  /// Every race starts from the before-race screen, where the player picks a
-  /// vehicle and may opt in to a video power-up: the asked-for track, or the
-  /// next Journey track.
+  /// The race to start now: the asked-for track, or the next Journey track,
+  /// with the saved vehicle and upgrades.
+  RaceArgs _playArgs(PlayArgs? play) {
+    final RaceMode mode = play?.mode ?? RaceMode.journey;
+    final String trackId = play?.trackId ?? QuickStart.nextTrack(_s.progress.value);
+    final Track track = TrackCatalog.byId(trackId) ?? TrackCatalog.byId(TrackIds.journey.first)!;
+    return RaceArgs(
+      config: ModeRules.build(
+        mode: mode,
+        track: track,
+        vehicle: _s.garage.selected,
+        roster: RivalCatalog.all,
+        seed: DateTime.now().millisecondsSinceEpoch & 0x7fffffff,
+        upgrades: _s.garage.levels,
+      ),
+    );
+  }
+
+  /// The screen before a race from the menus: the player picks a vehicle and
+  /// may opt in to a video power-up. (The first race at launch still starts at
+  /// once, by design.)
   Widget _beforeRace(PlayArgs? play) {
     final RaceMode mode = play?.mode ?? RaceMode.journey;
     final String asked = play?.trackId ?? QuickStart.nextTrack(_s.progress.value);
@@ -199,8 +220,10 @@ class _RuachAppState extends State<RuachApp> with WidgetsBindingObserver {
             onShare: _s.ports.share.shareText,
           );
         }
-      case Routes.play:
+      case Routes.beforeRace:
         return _beforeRace(args is PlayArgs ? args : null);
+      case Routes.play:
+        return _race(_playArgs(args is PlayArgs ? args : null));
       case Routes.race:
         if (args is RaceArgs) {
           return _race(args);
