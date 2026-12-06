@@ -15,12 +15,50 @@ import sys
 
 import common
 import curate
+import pack
 import parse
 
 EXPECTED_MOMENTS = {
     'upgrade': 6, 'track-intro': 16, 'welcome-back': 20, 'milestone': 30,
     'win': 40, 'podium': 40, 'encouragement': 60, 'daily': 120,
 }
+
+
+def verify_packs(parsed, sources):
+    """The full-Bible packs (p8a): manifest hashes match, every verse equals
+    its source, and a rebuild is byte-identical."""
+    problems = []
+    manifest_path = os.path.join(pack.SITE_DIR, 'manifest.json')
+    if not os.path.exists(manifest_path):
+        return ['missing ' + manifest_path]
+    with open(manifest_path, encoding='utf-8') as f:
+        manifest = json.load(f)
+    entries = {e['language']: e for e in manifest['packs']}
+    if sorted(entries) != sorted(curate.LANGUAGE_ORDER):
+        problems.append('manifest languages differ from the 11 expected')
+    for lang in curate.LANGUAGE_ORDER:
+        entry = entries.get(lang)
+        if entry is None:
+            continue
+        path = os.path.join(pack.SITE_DIR, entry['file'])
+        if common.sha256_file(path) != entry['sha256'] or os.path.getsize(path) != entry['bytes']:
+            problems.append('%s: pack does not match its manifest entry' % lang)
+        if not os.path.exists(os.path.join(pack.SITE_DIR, entry['notice'])):
+            problems.append('%s: pack notice missing' % lang)
+        with gzip.open(path, 'rb') as f:
+            data = f.read()
+        expected = pack.encode(pack.build_pack(lang, parsed[lang], sources))
+        if data != expected:
+            problems.append('%s: pack differs from a fresh build of its source' % lang)
+        loaded = json.loads(data.decode('utf-8'))
+        if len(loaded['books']) != 66:
+            problems.append('%s: pack has %d books' % (lang, len(loaded['books'])))
+        for osis, chapters in loaded['books'].items():
+            for c, verses in enumerate(chapters, start=1):
+                for v, text in enumerate(verses, start=1):
+                    if text != parsed[lang].get(osis, {}).get(c, {}).get(v, ''):
+                        problems.append('%s %s.%d.%d differs from its source' % (lang, osis, c, v))
+    return problems
 
 
 def main():
@@ -67,6 +105,8 @@ def main():
                 problems.append('%s %s differs from its source' % (lang, verse['ref']))
             if not verse['text'].strip():
                 problems.append('%s %s is empty' % (lang, verse['ref']))
+
+    problems.extend(verify_packs(parsed, sources))
 
     if problems:
         print('\n'.join(problems[:50]))
