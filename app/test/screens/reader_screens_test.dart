@@ -42,7 +42,7 @@ void main() {
 
       expect(s.packs.downloads, 1);
       expect(find.text('John 1'), findsOneWidget);
-      expect(find.text('John 1:1 text'), findsOneWidget);
+      expect(find.textContaining('John 1:1 text', findRichText: true), findsOneWidget);
     });
 
     testWidgets('offline says so and offers Try again', (WidgetTester tester) async {
@@ -151,15 +151,20 @@ void main() {
       expect(s.bookmarks.isBookmarked('en', ref), isFalse);
     });
 
-    testWidgets('Share appears only when the shell supplies it, and shares the verse', (WidgetTester tester) async {
+    testWidgets('Share is hidden when the shell supplies none', (WidgetTester tester) async {
       _size(tester);
       final TestScope s = await _installed();
       await tester.pumpWidget(s.app(const ReaderScreen()));
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('John 1:1 text', findRichText: true));
       await tester.pumpAndSettle();
+      expect(find.text('Bookmark'), findsOneWidget);
       expect(find.text('Share'), findsNothing);
+    });
 
+    testWidgets('Share sends the verse with its reference', (WidgetTester tester) async {
+      _size(tester);
+      final TestScope s = await _installed();
       String? shared;
       await tester.pumpWidget(s.app(ReaderScreen(onShare: (String t) async {
         shared = t;
