@@ -1,0 +1,3 @@
+# app-ads.txt for ruach.zdmgold.workers.dev
+# The AdMob line goes here on submission day, once the publisher ID exists:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
