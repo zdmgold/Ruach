@@ -52,12 +52,15 @@ android {
 
     buildTypes {
         release {
-            // R8 removed the generated Room database class that WorkManager
-            // (pulled in by the ads SDK) creates at start-up, which crashed the
-            // release app on launch. Shrinking stays off until keep rules are
-            // proven on a device (docs/decisions.md D-053).
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8 and resource shrinking are on. An earlier build lost the
+            // generated WorkManager database to R8 (D-053); proguard-rules.pro
+            // keeps it and the smoke_apk workflow proves a release build starts.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
             } else {
