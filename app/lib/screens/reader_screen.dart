@@ -271,30 +271,40 @@ class _ReaderScreenState extends State<ReaderScreen> {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s8),
-        child: Wrap(
-          spacing: AppSpacing.s8,
-          runSpacing: AppSpacing.s8,
-          crossAxisAlignment: WrapCrossAlignment.center,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            AppChip(
-              label: marked ? l.readerBookmarkRemove : l.readerBookmarkAdd,
-              icon: AppIcons.bookmark,
-              tone: marked ? ChipTone.accent : ChipTone.neutral,
-              onTap: () => scope.bookmarks.toggleBookmark(pack.language, ref),
+            // The four colours always share one row, even on a narrow phone.
+            Row(
+              children: <Widget>[
+                for (int i = 0; i < highlightColorCount; i++)
+                  _Swatch(
+                    color: theme.colors.highlights[i],
+                    active: colour == i,
+                    label: _highlightLabel(l, i),
+                    onTap: () => scope.bookmarks.toggleHighlight(pack.language, ref, i),
+                  ),
+              ],
             ),
-            for (int i = 0; i < highlightColorCount; i++)
-              _Swatch(
-                color: theme.colors.highlights[i],
-                active: colour == i,
-                label: _highlightLabel(l, i),
-                onTap: () => scope.bookmarks.toggleHighlight(pack.language, ref, i),
-              ),
-            if (share != null)
-              AppChip(
-                label: l.verseShare,
-                icon: AppIcons.share,
-                onTap: () => share(l.verseShareText(text, reference)),
-              ),
+            Wrap(
+              spacing: AppSpacing.s8,
+              runSpacing: AppSpacing.s8,
+              children: <Widget>[
+                AppChip(
+                  label: marked ? l.readerBookmarkRemove : l.readerBookmarkAdd,
+                  icon: AppIcons.bookmark,
+                  tone: marked ? ChipTone.accent : ChipTone.neutral,
+                  onTap: () => scope.bookmarks.toggleBookmark(pack.language, ref),
+                ),
+                if (share != null)
+                  AppChip(
+                    label: l.verseShare,
+                    icon: AppIcons.share,
+                    onTap: () => share(l.verseShareText(text, reference)),
+                  ),
+              ],
+            ),
           ],
         ),
       ),

@@ -151,8 +151,10 @@ void main() {
       expect(s.bookmarks.isBookmarked('en', ref), isFalse);
     });
 
-    testWidgets('the four colours sit in one row beside Bookmark', (WidgetTester tester) async {
-      _size(tester);
+    testWidgets('the four colours sit in one row on a narrow phone', (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final TestScope s = await _installed();
       await tester.pumpWidget(s.app(const ReaderScreen()));
       await tester.pumpAndSettle();
