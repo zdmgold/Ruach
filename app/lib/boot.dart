@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ruach/app_services.dart';
 import 'package:ruach/core/config/ad_units.dart';
+import 'package:ruach/core/build_flags.dart';
 import 'package:ruach/core/config/app_config.dart';
 import 'package:ruach/core/logic/pack_installer.dart';
 import 'package:ruach/core/logic/progress_codec.dart';
@@ -42,6 +43,9 @@ import 'package:ruach/providers/settings_provider.dart';
 import 'package:ruach/providers/theme_provider.dart';
 import 'package:ruach/providers/verse_provider.dart';
 import 'package:ruach/utils/error_handler.dart';
+
+/// Where the `RUACH_LOOK=reader` test build fetches packs from.
+const String _lookPacks = 'https://raw.githubusercontent.com/zdmgold/Ruach/three-d/website/scripture';
 
 /// Builds every service and provider in boot order and loads the saved state.
 /// Nothing here waits for the network: purchase state, consent and flags are
@@ -91,9 +95,9 @@ Future<AppServices> bootServices() async {
   final DirectoryPackStorage packStorage = await DirectoryPackStorage.open();
   final ReaderProvider reader = ReaderProvider(
     installer: PackInstaller(
-      port: PackService(),
+      port: PackService(manifestUrl: readerLook ? '$_lookPacks/manifest.json' : null),
       storage: packStorage,
-      base: Uri.parse('${AppConfig.siteBase}/scripture/'),
+      base: Uri.parse(readerLook ? '$_lookPacks/' : '${AppConfig.siteBase}/scripture/'),
     ),
     storage: packStorage,
     store: prefs,
