@@ -1,5 +1,5 @@
-"""Taps the centre of the first on-screen element whose text or description
-contains a word, from a `uiautomator dump` file (used by the three_d workflow's
+"""Taps the centre of the on-screen element whose text or description is a word
+(else contains it), from a `uiautomator dump` file (used by the three_d workflow's
 reader walk-through). `--list` prints every labelled element instead."""
 import re
 import subprocess
@@ -22,11 +22,14 @@ def main():
         for label, x, y in nodes(path):
             print('%4d,%4d  %s' % (x, y, label.replace('\n', ' ')[:70]))
         return 0
-    for label, x, y in nodes(path):
-        if word.lower() in label.lower():
-            print('tap %s at %d,%d' % (label[:40], x, y))
-            subprocess.run(['adb', 'shell', 'input', 'tap', str(x), str(y)], check=True)
-            return 0
+    found = list(nodes(path))
+    # An exact label wins over a longer label that merely contains the word.
+    for match in (lambda l: l.lower() == word.lower(), lambda l: word.lower() in l.lower()):
+        for label, x, y in found:
+            if match(label):
+                print('tap %s at %d,%d' % (label[:40], x, y))
+                subprocess.run(['adb', 'shell', 'input', 'tap', str(x), str(y)], check=True)
+                return 0
     print('no element with %r' % word)
     return 1
 
