@@ -25,3 +25,6 @@ shot c_selected
 adb logcat -d > logcat.txt
 adb shell pidof com.zdmgold.ruach || echo "APP NOT RUNNING"
 grep -iE "FATAL|Fatal signal|Unhandled Exception|flutter.*(rror|xception)" logcat.txt | head -20 | cut -c1-300
+echo "---- process death"
+grep -iE "ruach.*(died|kill)|lowmemorykiller|lmkd|am_proc_died|am_crash|SIGSEGV|backtrace|tombstone|Out of memory|OOM" logcat.txt | head -30 | cut -c1-300
+echo "---- last 40 lines"; tail -40 logcat.txt | cut -c1-260
