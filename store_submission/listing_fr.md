@@ -10,7 +10,7 @@ Ruach : Course Auto Biblique
 
 Cours en char et en voiture sur les terres bibliques. Un doigt pour conduire.
 
-## Full description (1091/4000)
+## Full description (1226/4000)
 
 Fais la course sur les terres bibliques, en chars et en voitures modernes. Touche l'écran pour tourner : le jeu t'aide à rester sur la route, c'est facile pour tous.
 
@@ -19,6 +19,7 @@ Fais la course sur les terres bibliques, en chars et en voitures modernes. Touch
 • Ramasse des gouttes dorées pour des points, remplis le turbo et rattrape les meneurs
 • Six améliorations inspirées d'Ésaïe 11:2, gagnées en jouant, jamais vendues
 • Versets bibliques choisis entre les courses, avec une bibliothèque à relire et à partager
+• Un lecteur de la Bible avec un téléchargement facultatif : lisez n’importe quel chapitre, cherchez, ajoutez des signets et surlignez
 • Onze langues, dont l'arabe et l'hébreu de droite à gauche
 • Sans compte, sans jeu en ligne
 

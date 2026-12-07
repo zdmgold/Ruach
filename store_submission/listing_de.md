@@ -10,7 +10,7 @@ Ruach: Bibel-Autorennspiel
 
 Rase mit Streitwagen und Autos durch Bibel-Länder. Ein Finger lenkt.
 
-## Full description (1023/4000)
+## Full description (1147/4000)
 
 Rase mit Streitwagen und modernen Autos durch biblische Länder. Berühre den Bildschirm zum Lenken; das Spiel hilft dir, auf der Strecke zu bleiben, und ist für alle leicht.
 
@@ -19,6 +19,7 @@ Rase mit Streitwagen und modernen Autos durch biblische Länder. Berühre den Bi
 • Sammle goldene Tropfen für Punkte, fülle den Boost und jage die Spitze
 • Sechs Verbesserungen nach Jesaja 11,2, durch Spielen verdient, nie verkauft
 • Ausgewählte Bibelverse zwischen den Rennen, mit einer Bibliothek zum Nachlesen und Teilen
+• Ein Bibelleser mit einem einmaligen, freiwilligen Download: jedes Kapitel lesen, suchen, Lesezeichen setzen und markieren
 • Elf Sprachen, auch Arabisch und Hebräisch von rechts nach links
 • Kein Konto, kein Online-Spiel
 

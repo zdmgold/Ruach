@@ -502,3 +502,10 @@ Why: the user wanted boost left exactly in the bottom centre (D-057 had moved it
 - Privacy page and `store_submission/data_safety.md` updated: the pack download is an ordinary web request to our host (IP address visible), no game data is sent, and bookmarks and highlights stay on the device.
 - Test builds accept `--dart-define=RUACH_LOOK=reader` (opens the reader and fetches packs from the three-d branch on GitHub) for the emulator walk-through (`three_d.yml`, `which=reader`).
 - Not yet done: the packs are on three-d only, so the live site serves them after the merge to main; store listings do not mention the reader yet (batch 4).
+
+## D-067 — Store-readiness code (batch 4, branch three-d)
+- R8 and resource shrinking are on for release builds, with `app/android/app/proguard-rules.pro` keeping WorkManager's generated Room database and start-up initialisers (the D-053 crash). Proven with `smoke_apk`: the shrunk release build starts on an x86_64 emulator and is still running after taps, with no fatal errors.
+- Ads are capped at PG (`maxAdContentRating`) for the 13+ audience; child-directed tags stay unset (not child-directed). Blocking sensitive categories is an AdMob console setting and stays on the owner's submission-day list.
+- `website/app-ads.txt` exists as a placeholder with the line to add once the AdMob publisher ID exists (a made-up ID would be wrong). Production ad IDs are still test IDs until then.
+- All 11 store listings gain a Bible reader line (one optional download); character counts refreshed.
+

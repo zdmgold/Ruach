@@ -10,7 +10,7 @@ Ruach: Bible Car Racing Game
 
 Race chariots and cars through Bible lands. One finger steers.
 
-## Full description (1081/4000)
+## Full description (1187/4000)
 
 Race through Bible lands in chariots and modern cars. Touch the screen to steer, and the game helps keep you on the road: it is easy enough for anyone to play.
 
@@ -19,6 +19,7 @@ Race through Bible lands in chariots and modern cars. Touch the screen to steer,
 • Collect golden drops for points, fill the boost meter and chase the leaders; every race is close
 • Six upgrades based on Isaiah 11:2, earned by playing, never sold
 • Curated Bible verses on the screens between races, with a library you can reread and share
+• A Bible reader you can add with one optional download: read any chapter, search, bookmark and highlight
 • Eleven languages, including right-to-left Arabic and Hebrew
 • No account, no online play, nothing to sign in to
 

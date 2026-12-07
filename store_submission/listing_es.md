@@ -10,7 +10,7 @@ Ruach: Carreras Bíblicas
 
 Corre con carros y coches por tierras bíblicas. Un dedo conduce.
 
-## Full description (1005/4000)
+## Full description (1116/4000)
 
 Corre por tierras bíblicas en carros y coches modernos. Toca la pantalla para girar y el juego te ayuda a mantenerte en la pista: es fácil para todos.
 
@@ -19,6 +19,7 @@ Corre por tierras bíblicas en carros y coches modernos. Toca la pantalla para g
 • Recoge gotas doradas para sumar puntos, llena el impulso y alcanza a los líderes
 • Seis mejoras basadas en Isaías 11:2, que se ganan jugando y nunca se venden
 • Versículos bíblicos seleccionados entre carreras, con una biblioteca para releer y compartir
+• Un lector de la Biblia con una descarga opcional: lee cualquier capítulo, busca, guarda marcadores y resalta
 • Once idiomas, incluidos árabe y hebreo de derecha a izquierda
 • Sin cuenta ni juego en línea
 

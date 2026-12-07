@@ -10,7 +10,7 @@ Ruach: Corrida Bíblica
 
 Corra de carruagem e carro por terras bíblicas. Um dedo conduz.
 
-## Full description (997/4000)
+## Full description (1107/4000)
 
 Corra por terras bíblicas de carruagem e de carro moderno. Toque na tela para virar e o jogo ajuda a manter você na pista: é fácil para todos.
 
@@ -19,6 +19,7 @@ Corra por terras bíblicas de carruagem e de carro moderno. Toque na tela para v
 • Pegue gotas douradas para ganhar pontos, encha o turbo e alcance os líderes
 • Seis melhorias baseadas em Isaías 11:2, ganhas jogando e nunca vendidas
 • Versículos bíblicos escolhidos entre as corridas, com uma biblioteca para reler e compartilhar
+• Um leitor da Bíblia com um download opcional: leia qualquer capítulo, pesquise, salve marcadores e destaque
 • Onze idiomas, incluindo árabe e hebraico da direita para a esquerda
 • Sem conta e sem jogo online
 

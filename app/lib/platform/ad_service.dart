@@ -27,13 +27,11 @@ final class AdService implements AdsPort {
   Future<void> initialize() async {
     if (_initialized) return;
     try {
-      // The audience is 13 and over: ads are capped at PG and the app is not
-      // treated as child-directed.
+      // The audience is 13 and over: ads are capped at PG. The child-directed
+      // tags stay unset, which means not child-directed.
       await gma.MobileAds.instance.updateRequestConfiguration(
         gma.RequestConfiguration(
           maxAdContentRating: gma.MaxAdContentRating.pg,
-          tagForChildDirectedTreatment: gma.TagForChildDirectedTreatment.no,
-          tagForUnderAgeOfConsent: gma.TagForUnderAgeOfConsent.no,
         ),
       );
       await gma.MobileAds.instance.initialize();
