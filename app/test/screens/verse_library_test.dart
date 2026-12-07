@@ -34,10 +34,25 @@ void main() {
     expect(find.text('1 VERSE COLLECTED'), findsOneWidget);
     expect(find.text('The LORD is my shepherd.'), findsOneWidget);
     expect(find.text('Psalm 23:1'), findsOneWidget);
-    expect(find.text('Read the chapter'), findsNothing);
+    expect(find.text('Read the chapter'), findsOneWidget);
+    expect(find.text('Share'), findsNothing, reason: 'share only when the shell supplies it');
   });
 
-  testWidgets('the reader link and share show only when the shell supplies them', (WidgetTester tester) async {
+  testWidgets('Read the chapter opens the Bible reader at that verse', (WidgetTester tester) async {
+    _size(tester);
+    final TestScope s = TestScope();
+    await s.verses.pick(VerseMoment.win, seed: 1);
+    await tester.pumpWidget(s.app(const VerseLibraryScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Read the chapter'));
+    await tester.pumpAndSettle();
+    expect(s.pushed.last.$1, Routes.reader);
+    expect((s.reader.book, s.reader.chapter), ('Ps', 23));
+    expect(s.reader.takeFocusVerse(), 1);
+  });
+
+  testWidgets('the share link shows when the shell supplies it', (WidgetTester tester) async {
     _size(tester);
     final TestScope s = TestScope();
     await s.verses.pick(VerseMoment.win, seed: 1);

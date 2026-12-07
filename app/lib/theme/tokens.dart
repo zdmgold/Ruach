@@ -23,6 +23,7 @@ class AppColors {
     required this.giftFill,
     required this.ruachMeter,
     required this.verseCardSurface,
+    required this.highlights,
   });
 
   /// Screen background.
@@ -65,6 +66,10 @@ class AppColors {
   /// Background of a verse card. Text on it uses the three text tokens.
   final Color verseCardSurface;
 
+  /// The four highlight colours of the Bible reader (yellow, green, blue,
+  /// pink), as backgrounds for verse text in [textPrimary].
+  final List<Color> highlights;
+
   /// Hairline border and divider colour: the tertiary text colour, faded.
   Color get border => textTertiary.withValues(alpha: 0.35);
 
@@ -84,6 +89,7 @@ class AppColors {
     giftFill: Color(0xFF1B6B3A),
     ruachMeter: Color(0xFF0E6E8A),
     verseCardSurface: Color(0xFFFBF3E0),
+    highlights: <Color>[Color(0xFFFFF0A0), Color(0xFFC8EFC0), Color(0xFFBFE3F5), Color(0xFFF8CCDD)],
   );
 
   static const AppColors dark = AppColors(
@@ -102,6 +108,28 @@ class AppColors {
     giftFill: Color(0xFF5FD08B),
     ruachMeter: Color(0xFF6CCBE8),
     verseCardSurface: Color(0xFF2A2318),
+    highlights: <Color>[Color(0xFF5A4A12), Color(0xFF23472B), Color(0xFF1F3F55), Color(0xFF5A2A3C)],
+  );
+
+  /// The Bible reader's warm paper: a light theme with a cream page and
+  /// brown ink, easier on the eyes for long reading. Used only in the reader.
+  static const AppColors sepia = AppColors(
+    bgPrimary: Color(0xFFF4ECD8),
+    bgSecondary: Color(0xFFFBF5E6),
+    bgTertiary: Color(0xFFE8DABB),
+    accent: Color(0xFF7A3E0A),
+    onAccent: Color(0xFFFFFFFF),
+    textPrimary: Color(0xFF3B2F1E),
+    textSecondary: Color(0xFF5A4A33),
+    textTertiary: Color(0xFF675640),
+    error: Color(0xFF9C2A1F),
+    success: Color(0xFF1B5E34),
+    warning: Color(0xFF7A4E00),
+    starFill: Color(0xFF8A5600),
+    giftFill: Color(0xFF1B5E34),
+    ruachMeter: Color(0xFF0B5F78),
+    verseCardSurface: Color(0xFFEFE2C4),
+    highlights: <Color>[Color(0xFFEBD27A), Color(0xFFBFD9A0), Color(0xFFA9CDE0), Color(0xFFE3B8B8)],
   );
 }
 

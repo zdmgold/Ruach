@@ -39,6 +39,8 @@ final class ReaderProvider extends ChangeNotifier {
   BiblePack? _pack;
   ReaderIndex? _index;
   PackManifest? _manifest;
+  Future<PackEntry?>? _entry;
+  String? _entryFor;
   bool _downloading = false;
   PackInstallResult? _lastResult;
   int? _focusVerse;
@@ -93,6 +95,7 @@ final class ReaderProvider extends ChangeNotifier {
     _prefs = _prefs.copyWith(language: language);
     _lastResult = null;
     _manifest = null;
+    _entry = null;
     await _openPack();
     _save();
     notifyListeners();
@@ -100,7 +103,15 @@ final class ReaderProvider extends ChangeNotifier {
 
   /// The manifest entry for the reader language (size for the prompt), or
   /// null when it cannot be fetched. Only called to show the download prompt.
-  Future<PackEntry?> entry() async {
+  Future<PackEntry?> entry() {
+    if (_entry == null || _entryFor != language) {
+      _entryFor = language;
+      _entry = _fetchEntry();
+    }
+    return _entry!;
+  }
+
+  Future<PackEntry?> _fetchEntry() async {
     _manifest ??= await _installer.manifest();
     return _manifest?.entryFor(language);
   }
@@ -120,6 +131,11 @@ final class ReaderProvider extends ChangeNotifier {
     final PackInstallResult result = await _installer.install(target);
     _downloading = false;
     _lastResult = result;
+    if (result != PackInstallResult.installed) {
+      // The next look at the size asks the site again.
+      _manifest = null;
+      _entry = null;
+    }
     if (result == PackInstallResult.installed) {
       await _refreshInstalled();
       if (target == language) await _openPack();
@@ -197,6 +213,12 @@ final class ReaderProvider extends ChangeNotifier {
   Future<void> flush() => _tail;
 
   bool get loaded => _loaded;
+
+  /// Re-lists the installed packs (Settings shows them).
+  Future<void> refreshInstalled() async {
+    await _refreshInstalled();
+    notifyListeners();
+  }
 
   Future<void> _refreshInstalled() async {
     try {

@@ -18,6 +18,8 @@ AppServices testServices(TestScope s, {FakeUrl? url, FakeLog? log}) => AppServic
       daily: s.daily,
       verses: s.verses,
       flags: s.flags,
+      reader: s.reader,
+      bookmarks: s.bookmarks,
       ports: ShellPorts(
         share: FakeShare(),
         url: url ?? FakeUrl(),

@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
+import 'package:ruach/app_scope.dart';
 import 'package:ruach/core/models/verse.dart';
 import 'package:ruach/l10n/app_localizations.dart';
 import 'package:ruach/l10n/names.dart';
+import 'package:ruach/screens/routes.dart';
 import 'package:ruach/theme/tokens.dart';
 import 'package:ruach/widgets/verse_card.dart';
 
@@ -15,6 +17,14 @@ abstract final class VerseText {
     return ref.isRange
         ? l.verseRefRange(book, ref.chapter, ref.verse, ref.endVerse)
         : l.verseRef(book, ref.chapter, ref.verse);
+  }
+}
+
+/// Opens the Bible reader at a verse card's chapter ("Read the chapter").
+abstract final class ReaderLink {
+  static void open(BuildContext context, VerseRef ref) {
+    AppScope.of(context).reader.openRef(ref);
+    Navigator.of(context).pushNamed(Routes.reader);
   }
 }
 
@@ -50,6 +60,8 @@ class _VerseBlockState extends State<VerseBlock> {
             reference: ref,
             onShare: share == null ? null : () => share(l.verseShareText(verse.text, ref)),
             shareLabel: share == null ? null : l.verseShare,
+            onReadChapter: () => ReaderLink.open(context, verse.ref),
+            readLabel: l.verseReadChapter,
           ),
         );
       },

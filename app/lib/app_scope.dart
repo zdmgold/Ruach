@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:ruach/providers/ad_provider.dart';
+import 'package:ruach/providers/bookmark_provider.dart';
 import 'package:ruach/providers/consent_provider.dart';
 import 'package:ruach/providers/daily_provider.dart';
 import 'package:ruach/providers/entitlement_provider.dart';
@@ -8,6 +9,7 @@ import 'package:ruach/providers/garage_provider.dart';
 import 'package:ruach/providers/locale_provider.dart';
 import 'package:ruach/providers/progress_provider.dart';
 import 'package:ruach/providers/race_provider.dart';
+import 'package:ruach/providers/reader_provider.dart';
 import 'package:ruach/providers/settings_provider.dart';
 import 'package:ruach/providers/theme_provider.dart';
 import 'package:ruach/providers/verse_provider.dart';
@@ -29,6 +31,8 @@ final class AppScope extends InheritedWidget {
     required this.daily,
     required this.verses,
     required this.flags,
+    required this.reader,
+    required this.bookmarks,
     required super.child,
     super.key,
   });
@@ -45,6 +49,8 @@ final class AppScope extends InheritedWidget {
   final DailyProvider daily;
   final VerseProvider verses;
   final FlagsProvider flags;
+  final ReaderProvider reader;
+  final BookmarkProvider bookmarks;
 
   static AppScope of(BuildContext context) {
     final AppScope? scope = context.getInheritedWidgetOfExactType<AppScope>();

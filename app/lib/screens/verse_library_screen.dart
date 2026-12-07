@@ -18,7 +18,7 @@ class VerseLibraryScreen extends StatefulWidget {
 
   final ShareText? onShare;
 
-  /// Opens the chapter in the Bible reader. Null until the reader ships.
+  /// Opens the chapter somewhere else instead of the Bible reader (tests).
   final void Function(VerseRef ref)? onReadChapter;
 
   @override
@@ -77,15 +77,16 @@ class _VerseLibraryScreenState extends State<VerseLibraryScreen> {
 
   Widget _card(AppLocalizations l, Verse v) {
     final ShareText? share = widget.onShare;
-    final void Function(VerseRef ref)? read = widget.onReadChapter;
+    final void Function(VerseRef ref) read =
+        widget.onReadChapter ?? (VerseRef r) => ReaderLink.open(context, r);
     final String ref = VerseText.reference(l, v.ref);
     return VerseCard(
       text: v.text,
       reference: ref,
       onShare: share == null ? null : () => share(l.verseShareText(v.text, ref)),
       shareLabel: share == null ? null : l.verseShare,
-      onReadChapter: read == null ? null : () => read(v.ref),
-      readLabel: read == null ? null : l.verseReadChapter,
+      onReadChapter: () => read(v.ref),
+      readLabel: l.verseReadChapter,
     );
   }
 }

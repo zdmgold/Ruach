@@ -11,6 +11,11 @@ abstract final class Routes {
   static const String settings = '/settings';
   static const String verseLibrary = '/verses';
   static const String language = '/settings/language';
+
+  /// The Bible reader and its book, chapter and search screens.
+  static const String reader = '/reader';
+  static const String readerNav = '/reader/books';
+  static const String readerSearch = '/reader/search';
   static const String tiltCalibration = '/settings/tilt';
   static const String licenses = '/settings/licenses';
   static const String upgrade = '/upgrade';

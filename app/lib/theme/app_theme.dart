@@ -6,13 +6,16 @@ import 'package:ruach/theme/typography.dart';
 /// The resolved look for one theme: colours and text styles.
 @immutable
 class AppThemeData {
-  AppThemeData._(this.brightness, this.colors) : type = AppTypography(colors);
+  AppThemeData._(this.brightness, this.colors, this._id) : type = AppTypography(colors);
 
   /// The warm light theme (the default).
-  factory AppThemeData.light() => AppThemeData._(Brightness.light, AppColors.light);
+  factory AppThemeData.light() => AppThemeData._(Brightness.light, AppColors.light, 'light');
 
   /// The dark theme.
-  factory AppThemeData.dark() => AppThemeData._(Brightness.dark, AppColors.dark);
+  factory AppThemeData.dark() => AppThemeData._(Brightness.dark, AppColors.dark, 'dark');
+
+  /// The Bible reader's warm paper (a light theme).
+  factory AppThemeData.sepia() => AppThemeData._(Brightness.light, AppColors.sepia, 'sepia');
 
   /// Light or dark, for the theme the system or the player chose.
   factory AppThemeData.of(Brightness brightness) =>
@@ -21,15 +24,15 @@ class AppThemeData {
   final Brightness brightness;
   final AppColors colors;
   final AppTypography type;
+  final String _id;
 
-  // Two themes are equal when they are the same brightness, so rebuilding the
+  // Two themes are equal when they are the same theme, so rebuilding the
   // theme from the same setting does not rebuild every widget that reads it.
   @override
-  bool operator ==(Object other) =>
-      other is AppThemeData && other.brightness == brightness;
+  bool operator ==(Object other) => other is AppThemeData && other._id == _id;
 
   @override
-  int get hashCode => brightness.hashCode;
+  int get hashCode => _id.hashCode;
 }
 
 /// Makes the theme available to widgets below it. This is a plain

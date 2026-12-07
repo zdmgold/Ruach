@@ -38,6 +38,16 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   String? _message;
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    // Lists the Bible packs on this device (a quick folder listing).
+    unawaited(AppScope.of(context).reader.refreshInstalled());
+  }
 
   static const int _reminderStepMinutes = 15;
 
@@ -81,6 +91,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         scope.consent,
         scope.entitlement,
         scope.ads,
+        scope.reader,
       ]),
       builder: (BuildContext context, Widget? _) => _build(context, scope),
     );
@@ -227,6 +238,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onChanged: (double v) => unawaited(_setReminderTime(scope, l, v.round())),
             ),
             value: formatClock(s.reminderHour, s.reminderMinute),
+          ),
+        SectionHeader(l.readerSettingsHeader),
+        AppRow(
+          icon: AppIcons.verse,
+          label: l.readerTitle,
+          subtitle: l.readerRowSubtitle,
+          onTap: () => push(Routes.reader),
+        ),
+        for (final String code in scope.reader.installed.toList()..sort())
+          AppRow(
+            icon: AppIcons.remove,
+            label: l.readerRemovePack(LanguageNames.of(code)),
+            onTap: () => unawaited(scope.reader.deletePack(code)),
           ),
         SectionHeader(l.settingsRemoveAds),
         AppRow(

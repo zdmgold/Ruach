@@ -55,6 +55,12 @@ abstract final class AppIcons {
   // Scripture
   static const IconData verse = IconData(0xe8f2, fontFamily: _family); // bookOpenText
   static const IconData share = IconData(0xe408, fontFamily: _family); // shareNetwork
+  static const IconData search = IconData(0xe30c, fontFamily: _family); // magnifyingGlass
+  static const IconData bookmark = IconData(0xe0ea, fontFamily: _family); // bookmarkSimple
+  static const IconData textSize = IconData(0xe6ee, fontFamily: _family); // textAa
+  static const IconData bookList = IconData(0xe2f2, fontFamily: _family); // listBullets
+  static const IconData download = IconData(0xe20c, fontFamily: _family); // downloadSimple
+  static const IconData remove = IconData(0xe4a6, fontFamily: _family); // trash
 
   // Settings
   static const IconData reminderOn = IconData(0xe0ce, fontFamily: _family); // bell

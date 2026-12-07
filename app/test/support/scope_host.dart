@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:ruach/app_scope.dart';
+import 'package:ruach/core/logic/pack_installer.dart';
 import 'package:ruach/core/logic/progress_codec.dart';
 import 'package:ruach/core/logic/verse_repository.dart';
 import 'package:ruach/core/ports/verse_source.dart';
 import 'package:ruach/l10n/app_localizations.dart';
 import 'package:ruach/providers/ad_provider.dart';
+import 'package:ruach/providers/bookmark_provider.dart';
 import 'package:ruach/providers/consent_provider.dart';
 import 'package:ruach/providers/daily_provider.dart';
 import 'package:ruach/providers/entitlement_provider.dart';
@@ -13,12 +15,14 @@ import 'package:ruach/providers/garage_provider.dart';
 import 'package:ruach/providers/locale_provider.dart';
 import 'package:ruach/providers/progress_provider.dart';
 import 'package:ruach/providers/race_provider.dart';
+import 'package:ruach/providers/reader_provider.dart';
 import 'package:ruach/providers/settings_provider.dart';
 import 'package:ruach/providers/theme_provider.dart';
 import 'package:ruach/providers/verse_provider.dart';
 import 'package:ruach/theme/app_theme.dart';
 
 import 'fakes.dart';
+import 'pack_fixture.dart';
 
 /// One verse for every moment, so screens that show a verse have something to
 /// show.
@@ -64,7 +68,31 @@ final class TestScope {
     race = RaceProvider(progress);
     daily = DailyProvider(progress, settings, notifications, clock: () => this.now);
     verses = VerseProvider(VerseRepository(StubVerses()), progress, locale);
+    final List<int> en = gzipJson(packJson());
+    packs = FakePacks(
+      manifestText(<String, List<int>>{'en': en}),
+      <String, List<int>>{'en.json.gz': en, 'en.txt': <int>[110]},
+    );
+    packStorage = FakePackStorage();
+    reader = ReaderProvider(
+      installer: PackInstaller(
+        port: packs,
+        storage: packStorage,
+        base: Uri.parse('https://example.test/scripture/'),
+      ),
+      storage: packStorage,
+      store: FakeKeyValueStore(),
+      flags: flags,
+      appLanguage: () => locale.code,
+    );
+    bookmarks = BookmarkProvider(progress);
   }
+
+  /// The Bible reader on fake packs: nothing installed until a test downloads.
+  late final FakePacks packs;
+  late final FakePackStorage packStorage;
+  late final ReaderProvider reader;
+  late final BookmarkProvider bookmarks;
 
   final DateTime now;
   final FakeBilling billing = FakeBilling();
@@ -107,6 +135,8 @@ final class TestScope {
       daily: daily,
       verses: verses,
       flags: flags,
+      reader: reader,
+      bookmarks: bookmarks,
       child: AppTheme(
         data: AppThemeData.light(),
         child: WidgetsApp(

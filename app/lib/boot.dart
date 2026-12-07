@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ruach/app_services.dart';
 import 'package:ruach/core/config/ad_units.dart';
+import 'package:ruach/core/config/app_config.dart';
+import 'package:ruach/core/logic/pack_installer.dart';
 import 'package:ruach/core/logic/progress_codec.dart';
 import 'package:ruach/core/logic/verse_repository.dart';
 import 'package:ruach/platform/ad_banner.dart';
@@ -18,11 +20,14 @@ import 'package:ruach/platform/flags_service.dart';
 import 'package:ruach/platform/haptics_service.dart';
 import 'package:ruach/platform/log_service.dart';
 import 'package:ruach/platform/notification_service.dart';
+import 'package:ruach/platform/pack_service.dart';
+import 'package:ruach/platform/pack_storage.dart';
 import 'package:ruach/platform/review_service.dart';
 import 'package:ruach/platform/share_service.dart';
 import 'package:ruach/platform/storage_service.dart';
 import 'package:ruach/platform/tilt_service.dart';
 import 'package:ruach/providers/ad_provider.dart';
+import 'package:ruach/providers/bookmark_provider.dart';
 import 'package:ruach/providers/consent_provider.dart';
 import 'package:ruach/providers/daily_provider.dart';
 import 'package:ruach/providers/entitlement_provider.dart';
@@ -32,6 +37,7 @@ import 'package:ruach/providers/garage_provider.dart';
 import 'package:ruach/providers/locale_provider.dart';
 import 'package:ruach/providers/progress_provider.dart';
 import 'package:ruach/providers/race_provider.dart';
+import 'package:ruach/providers/reader_provider.dart';
 import 'package:ruach/providers/settings_provider.dart';
 import 'package:ruach/providers/theme_provider.dart';
 import 'package:ruach/providers/verse_provider.dart';
@@ -82,6 +88,20 @@ Future<AppServices> bootServices() async {
   final DailyProvider daily = DailyProvider(progress, settings, NotificationService(onError: log.log));
   final VerseProvider verses = VerseProvider(VerseRepository(AssetVerseSource()), progress, locale);
 
+  final DirectoryPackStorage packStorage = await DirectoryPackStorage.open();
+  final ReaderProvider reader = ReaderProvider(
+    installer: PackInstaller(
+      port: PackService(),
+      storage: packStorage,
+      base: Uri.parse('${AppConfig.siteBase}/scripture/'),
+    ),
+    storage: packStorage,
+    store: prefs,
+    flags: flags,
+    appLanguage: () => locale.code,
+    onError: log.log,
+  );
+
   final TiltService tilt = TiltService();
   late final AppServices services;
   services = AppServices(
@@ -97,6 +117,8 @@ Future<AppServices> bootServices() async {
     daily: daily,
     verses: verses,
     flags: flags,
+    reader: reader,
+    bookmarks: BookmarkProvider(progress),
     ports: ShellPorts(
       share: ShareService(),
       url: UrlService(),

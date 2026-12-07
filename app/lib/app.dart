@@ -22,6 +22,9 @@ import 'package:ruach/screens/licenses_screen.dart';
 import 'package:ruach/screens/mode_screen.dart';
 import 'package:ruach/screens/onboarding_screen.dart';
 import 'package:ruach/screens/race_screen.dart';
+import 'package:ruach/screens/reader_nav_screen.dart';
+import 'package:ruach/screens/reader_screen.dart';
+import 'package:ruach/screens/reader_search_screen.dart';
 import 'package:ruach/screens/result_screen.dart';
 import 'package:ruach/screens/routes.dart';
 import 'package:ruach/screens/settings_screen.dart';
@@ -205,6 +208,12 @@ class _RuachAppState extends State<RuachApp> with WidgetsBindingObserver {
         return const LicensesScreen();
       case Routes.upgrade:
         return const UpgradeScreen();
+      case Routes.reader:
+        return ReaderScreen(onShare: _s.ports.share.shareText);
+      case Routes.readerNav:
+        return const ReaderNavScreen();
+      case Routes.readerSearch:
+        return const ReaderSearchScreen();
       case Routes.verseLibrary:
         return VerseLibraryScreen(onShare: _s.ports.share.shareText);
       case Routes.mode:

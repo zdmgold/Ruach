@@ -31,6 +31,7 @@ void main() {
   final Map<String, AppColors> themes = <String, AppColors>{
     'light': AppColors.light,
     'dark': AppColors.dark,
+    'sepia': AppColors.sepia,
   };
 
   for (final MapEntry<String, AppColors> entry in themes.entries) {
@@ -70,6 +71,12 @@ void main() {
             expect(_contrast(text.value, surface), greaterThanOrEqualTo(textFloor));
           });
         }
+      }
+
+      for (int i = 0; i < c.highlights.length; i++) {
+        test('textPrimary on highlight colour $i is at least $textFloor:1', () {
+          expect(_contrast(c.textPrimary, c.highlights[i]), greaterThanOrEqualTo(textFloor));
+        });
       }
 
       test('the label on accent is at least $textFloor:1', () {

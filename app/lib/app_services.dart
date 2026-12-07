@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ruach/app_scope.dart';
 import 'package:ruach/core/ports/device_ports.dart';
 import 'package:ruach/providers/ad_provider.dart';
+import 'package:ruach/providers/bookmark_provider.dart';
 import 'package:ruach/providers/consent_provider.dart';
 import 'package:ruach/providers/daily_provider.dart';
 import 'package:ruach/providers/entitlement_provider.dart';
@@ -11,6 +12,7 @@ import 'package:ruach/providers/garage_provider.dart';
 import 'package:ruach/providers/locale_provider.dart';
 import 'package:ruach/providers/progress_provider.dart';
 import 'package:ruach/providers/race_provider.dart';
+import 'package:ruach/providers/reader_provider.dart';
 import 'package:ruach/providers/settings_provider.dart';
 import 'package:ruach/providers/theme_provider.dart';
 import 'package:ruach/providers/verse_provider.dart';
@@ -57,6 +59,8 @@ final class AppServices {
     required this.daily,
     required this.verses,
     required this.flags,
+    required this.reader,
+    required this.bookmarks,
     required this.ports,
     required this.errors,
     this.banner,
@@ -76,6 +80,8 @@ final class AppServices {
   final DailyProvider daily;
   final VerseProvider verses;
   final FlagsProvider flags;
+  final ReaderProvider reader;
+  final BookmarkProvider bookmarks;
   final ShellPorts ports;
   final AppErrorHandler errors;
   final BannerHost? banner;
@@ -102,6 +108,8 @@ final class AppServices {
         daily: daily,
         verses: verses,
         flags: flags,
+        reader: reader,
+        bookmarks: bookmarks,
         child: child,
       );
 }

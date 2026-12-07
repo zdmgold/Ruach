@@ -754,5 +754,117 @@
         "type": "int"
       }
     }
-  }
+  },
+  "readerTitle": "Bible reader",
+  "readerRowSubtitle": "Read the whole Bible in your language",
+  "readerSettingsHeader": "Bible reader",
+  "readerLoading": "Loading…",
+  "readerDownloadTitle": "Download the Bible",
+  "readerDownloadBody": "To read the whole Bible, the {language} text (about {size} MB) is downloaded once and kept on this device. After that it works without a connection. The game does not need it.",
+  "@readerDownloadBody": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "readerDownloadBodyNoSize": "To read the whole Bible, the {language} text is downloaded once and kept on this device. After that it works without a connection. The game does not need it.",
+  "@readerDownloadBodyNoSize": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "readerLanguage": "Reading language",
+  "readerDownloadButton": "Download",
+  "readerDownloading": "Downloading…",
+  "readerRetry": "Try again",
+  "readerOffline": "The download could not be reached. Check your connection and try again.",
+  "readerCorrupt": "The download was damaged and was thrown away. Please try again.",
+  "readerUnavailable": "The Bible download is not available right now.",
+  "readerChapterTitle": "{book} {chapter}",
+  "@readerChapterTitle": {
+    "placeholders": {
+      "book": {
+        "type": "String"
+      },
+      "chapter": {
+        "type": "int"
+      }
+    }
+  },
+  "readerChapterMissing": "This chapter is not available in this translation.",
+  "readerSearch": "Search",
+  "readerSearchHint": "Search the Bible",
+  "readerSearchEmpty": "No verses found",
+  "readerSearchCount": "{count, plural, =1{1 verse found} other{{count} verses found}}",
+  "@readerSearchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readerSearchShowing": "Showing the first {shown} of {total} verses",
+  "@readerSearchShowing": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "readerBooks": "Books",
+  "readerBookmarks": "Bookmarks",
+  "readerNoBookmarks": "No bookmarks yet",
+  "readerNoBookmarksBody": "Tap a verse in the reader, then Bookmark.",
+  "readerOldTestament": "Old Testament",
+  "readerNewTestament": "New Testament",
+  "readerTextSettings": "Text and page",
+  "readerPaperLight": "White",
+  "readerPaperSepia": "Warm paper",
+  "readerPaperDark": "Dark",
+  "readerTextSmaller": "Smaller text",
+  "readerTextLarger": "Larger text",
+  "readerBookmarkAdd": "Bookmark",
+  "readerBookmarkRemove": "Remove bookmark",
+  "readerHighlightYellow": "Highlight yellow",
+  "readerHighlightGreen": "Highlight green",
+  "readerHighlightBlue": "Highlight blue",
+  "readerHighlightPink": "Highlight pink",
+  "readerPrevious": "Previous",
+  "readerNext": "Next",
+  "readerRemovePack": "Remove the {language} Bible download",
+  "@readerRemovePack": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "bookLev": "Leviticus",
+  "book1Kgs": "1 Kings",
+  "book2Kgs": "2 Kings",
+  "bookEsth": "Esther",
+  "bookSong": "Song of Solomon",
+  "bookObad": "Obadiah",
+  "bookJonah": "Jonah",
+  "bookNah": "Nahum",
+  "bookHag": "Haggai",
+  "bookMal": "Malachi",
+  "bookJoel": "Joel",
+  "bookEzek": "Ezekiel",
+  "bookDan": "Daniel",
+  "book1Tim": "1 Timothy",
+  "bookTitus": "Titus",
+  "bookPhlm": "Philemon",
+  "book2John": "2 John",
+  "book3John": "3 John",
+  "bookJude": "Jude"
 }
