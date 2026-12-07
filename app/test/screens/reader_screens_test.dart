@@ -151,6 +151,22 @@ void main() {
       expect(s.bookmarks.isBookmarked('en', ref), isFalse);
     });
 
+    testWidgets('the four colours sit in one row beside Bookmark', (WidgetTester tester) async {
+      _size(tester);
+      final TestScope s = await _installed();
+      await tester.pumpWidget(s.app(const ReaderScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('John 1:1 text', findRichText: true));
+      await tester.pumpAndSettle();
+
+      final List<double> rows = <double>[
+        for (final String c in <String>['yellow', 'green', 'blue', 'pink'])
+          tester.getCenter(find.bySemanticsLabel('Highlight $c')).dy,
+      ];
+      expect(rows.toSet().length, 1, reason: 'one row: $rows');
+      expect(tester.getSize(find.bySemanticsLabel('Highlight pink')).width, 48);
+    });
+
     testWidgets('Share is hidden when the shell supplies none', (WidgetTester tester) async {
       _size(tester);
       final TestScope s = await _installed();

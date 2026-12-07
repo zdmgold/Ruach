@@ -332,17 +332,21 @@ class _Swatch extends StatelessWidget {
       child: Pressable(
         onTap: onTap,
         semanticLabel: label,
-        builder: (BuildContext context, bool pressed) => Center(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: active ? theme.colors.accent : theme.colors.border,
-                width: active ? AppStroke.focus : AppStroke.hairline,
+        builder: (BuildContext context, bool pressed) => SizedBox(
+          width: AppHit.min,
+          height: AppHit.min,
+          child: Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: active ? theme.colors.accent : theme.colors.border,
+                  width: active ? AppStroke.focus : AppStroke.hairline,
+                ),
               ),
+              child: const SizedBox(width: 28, height: 28),
             ),
-            child: const SizedBox(width: 28, height: 28),
           ),
         ),
       ),
