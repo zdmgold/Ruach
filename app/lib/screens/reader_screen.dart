@@ -107,19 +107,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 actions: ready
                     ? <Widget>[
                         AppChip(
-                          label: '',
+                          label: '', // l10n-ok: icon-only chip, spoken label is semanticLabel
                           icon: AppIcons.search,
                           semanticLabel: l.readerSearch,
                           onTap: () => _open(Routes.readerSearch),
                         ),
                         AppChip(
-                          label: '',
+                          label: '', // l10n-ok: icon-only chip, spoken label is semanticLabel
                           icon: AppIcons.bookList,
                           semanticLabel: l.readerBooks,
                           onTap: () => _open(Routes.readerNav),
                         ),
                         AppChip(
-                          label: '',
+                          label: '', // l10n-ok: icon-only chip, spoken label is semanticLabel
                           icon: AppIcons.textSize,
                           semanticLabel: l.readerTextSettings,
                           tone: _display ? ChipTone.accent : ChipTone.neutral,
@@ -225,7 +225,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 TextSpan(
                   children: <InlineSpan>[
                     TextSpan(
-                      text: '$number ',
+                      text: '$number ', // l10n-ok: verse number
                       style: body.copyWith(
                         fontSize: body.fontSize! * 0.65,
                         fontWeight: FontWeight.w700,
@@ -235,7 +235,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     TextSpan(text: text),
                     if (marked)
                       TextSpan(
-                        text: ' ●',
+                        text: ' ●', // l10n-ok: bookmark dot
                         style: body.copyWith(fontSize: body.fontSize! * 0.6, color: theme.colors.accent),
                       ),
                   ],

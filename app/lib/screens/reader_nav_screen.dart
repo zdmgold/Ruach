@@ -118,7 +118,7 @@ class _ReaderNavScreenState extends State<ReaderNavScreen> {
               children: <Widget>[
                 for (int c = 1; c <= pack.chapterCount(book); c++)
                   AppChip(
-                    label: '$c',
+                    label: '$c', // l10n-ok: chapter number
                     semanticLabel: l.readerChapterTitle(bookName(l, book), c),
                     tone: book == reader.book && c == reader.chapter
                         ? ChipTone.accent
