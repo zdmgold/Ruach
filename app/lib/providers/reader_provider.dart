@@ -17,17 +17,13 @@ import 'package:ruach/providers/flags_provider.dart';
 /// Nothing is fetched until [download] is called after the player agreed.
 final class ReaderProvider extends ChangeNotifier {
   ReaderProvider({
-    required PackInstaller installer,
-    required PackStorage storage,
-    required KeyValueStore store,
-    required FlagsProvider flags,
-    required String Function() appLanguage,
+    required this._installer,
+    required this._storage,
+    required this._store,
+    required this._flags,
+    required this._appLanguage,
     this.onError,
-  })  : _installer = installer,
-        _storage = storage,
-        _store = store,
-        _flags = flags,
-        _appLanguage = appLanguage;
+  });
 
   static const String storageKey = 'reader';
 

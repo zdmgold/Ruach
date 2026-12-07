@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruach/core/logic/pack_installer.dart';
+import 'package:ruach/core/logic/progress_codec.dart';
 import 'package:ruach/core/models/progress.dart';
 import 'package:ruach/core/models/reader_prefs.dart';
 import 'package:ruach/core/models/verse.dart';
 import 'package:ruach/core/ports/flags_port.dart';
-import 'package:ruach/core/logic/progress_codec.dart';
 import 'package:ruach/providers/bookmark_provider.dart';
 import 'package:ruach/providers/flags_provider.dart';
 import 'package:ruach/providers/progress_provider.dart';

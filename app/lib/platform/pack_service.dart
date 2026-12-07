@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:ruach/core/config/app_config.dart';
 import 'package:ruach/core/ports/flags_port.dart';

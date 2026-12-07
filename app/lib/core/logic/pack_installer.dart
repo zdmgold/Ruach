@@ -29,12 +29,10 @@ enum PackInstallResult {
 /// system-caused, recoverable).
 final class PackInstaller {
   PackInstaller({
-    required PacksPort port,
-    required PackStorage storage,
-    required Uri base,
-  })  : _port = port,
-        _storage = storage,
-        _base = base;
+    required this._port,
+    required this._storage,
+    required this._base,
+  });
 
   final PacksPort _port;
   final PackStorage _storage;
