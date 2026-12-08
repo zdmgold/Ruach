@@ -2,6 +2,15 @@ import 'dart:ui';
 
 import 'package:ruach/core/models/vehicle.dart';
 
+/// One horse in a team: its sideways offset and centre along the vehicle in
+/// metres, and its scale.
+final class HorseSlot {
+  const HorseSlot(this.x, this.z, this.scale);
+  final double x;
+  final double z;
+  final double scale;
+}
+
 /// Which model file draws which vehicle. Pure mapping, tested without a GPU.
 ///
 /// Chariots are our own design: one file per body colour (`chariot_light_ffc400`
@@ -32,10 +41,27 @@ abstract final class VehicleModels {
     return rgb.toRadixString(16).padLeft(6, '0');
   }
 
+  /// The light chariot, the war chariot (heavy) and the road cart are three
+  /// different bodies; the cart's files are `cart_<colour>`.
   static String chariot(VehicleKind kind, Color colour) {
-    final String weight = kind == VehicleKind.heavyChariot || kind == VehicleKind.roadCart ? 'heavy' : 'light';
-    return 'assets/models/chariots/chariot_${weight}_${hex(colour)}.glb';
+    final String family = switch (kind) {
+      VehicleKind.heavyChariot => 'chariot_heavy',
+      VehicleKind.roadCart => 'cart',
+      _ => 'chariot_light',
+    };
+    return 'assets/models/chariots/${family}_${hex(colour)}.glb';
   }
+
+  /// The horses that pull each body: one for the light chariot, a pair for the
+  /// war chariot, a smaller one for the cart.
+  static List<HorseSlot> horses(VehicleKind kind) => switch (kind) {
+        VehicleKind.heavyChariot => const <HorseSlot>[
+            HorseSlot(-0.5, 1.4, horseScale),
+            HorseSlot(0.5, 1.4, horseScale),
+          ],
+        VehicleKind.roadCart => const <HorseSlot>[HorseSlot(0, 1.3, horseScale * 0.89)],
+        _ => const <HorseSlot>[HorseSlot(0, horseZ, horseScale)],
+      };
 
   /// Car looks for each kind. The first is the player's.
   static const Map<VehicleKind, List<String>> cars = <VehicleKind, List<String>>{

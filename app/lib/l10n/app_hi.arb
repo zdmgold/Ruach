@@ -370,5 +370,9 @@
   "bookPhlm": "फिलेमोन",
   "book2John": "2 यूहन्ना",
   "book3John": "3 यूहन्ना",
-  "bookJude": "यहूदा"
+  "bookJude": "यहूदा",
+  "statSpeed": "गति",
+  "statHandling": "नियंत्रण",
+  "statBoost": "बूस्ट",
+  "statValue": "{label}: {max} में से {value}"
 }

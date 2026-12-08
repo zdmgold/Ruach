@@ -370,5 +370,9 @@
   "bookPhlm": "Philemon",
   "book2John": "2. Johannes",
   "book3John": "3. Johannes",
-  "bookJude": "Judas"
+  "bookJude": "Judas",
+  "statSpeed": "Tempo",
+  "statHandling": "Handling",
+  "statBoost": "Boost",
+  "statValue": "{label}: {value} von {max}"
 }

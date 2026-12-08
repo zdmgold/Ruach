@@ -370,5 +370,9 @@
   "bookPhlm": "腓利门书",
   "book2John": "约翰二书",
   "book3John": "约翰三书",
-  "bookJude": "犹大书"
+  "bookJude": "犹大书",
+  "statSpeed": "速度",
+  "statHandling": "操控",
+  "statBoost": "加速",
+  "statValue": "{label}：{value}/{max}"
 }

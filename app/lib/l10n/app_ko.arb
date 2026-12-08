@@ -370,5 +370,9 @@
   "bookPhlm": "빌레몬서",
   "book2John": "요한이서",
   "book3John": "요한삼서",
-  "bookJude": "유다서"
+  "bookJude": "유다서",
+  "statSpeed": "속도",
+  "statHandling": "핸들링",
+  "statBoost": "부스트",
+  "statValue": "{label}: {max}점 중 {value}"
 }

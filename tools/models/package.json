@@ -1,0 +1,6 @@
+{
+  "name": "ruach-models",
+  "private": true,
+  "description": "Builds the chariot and cart models (three.js GLTFExporter) and the picker previews. Run: npm i && python3 build.py",
+  "dependencies": { "three": "0.160.0" }
+}

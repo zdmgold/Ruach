@@ -866,5 +866,23 @@
   "bookPhlm": "Philemon",
   "book2John": "2 John",
   "book3John": "3 John",
-  "bookJude": "Jude"
+  "bookJude": "Jude",
+  "statSpeed": "Speed",
+  "statHandling": "Handling",
+  "statBoost": "Boost",
+  "statValue": "{label}: {value} of {max}",
+  "@statValue": {
+    "description": "Spoken form of a vehicle stat, for example Speed: 4 of 5.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

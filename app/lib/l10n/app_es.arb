@@ -370,5 +370,9 @@
   "bookPhlm": "Filemón",
   "book2John": "2 Juan",
   "book3John": "3 Juan",
-  "bookJude": "Judas"
+  "bookJude": "Judas",
+  "statSpeed": "Velocidad",
+  "statHandling": "Manejo",
+  "statBoost": "Impulso",
+  "statValue": "{label}: {value} de {max}"
 }

@@ -370,5 +370,9 @@
   "bookPhlm": "فليمون",
   "book2John": "2 يوحنا",
   "book3John": "3 يوحنا",
-  "bookJude": "يهوذا"
+  "bookJude": "يهوذا",
+  "statSpeed": "السرعة",
+  "statHandling": "التحكم",
+  "statBoost": "التعزيز",
+  "statValue": "{label}: {value} من {max}"
 }

@@ -370,5 +370,9 @@
   "bookPhlm": "פילימון",
   "book2John": "יוחנן ב",
   "book3John": "יוחנן ג",
-  "bookJude": "יהודה"
+  "bookJude": "יהודה",
+  "statSpeed": "מהירות",
+  "statHandling": "שליטה",
+  "statBoost": "האצה",
+  "statValue": "{label}: {value} מתוך {max}"
 }

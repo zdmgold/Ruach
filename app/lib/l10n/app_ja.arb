@@ -370,5 +370,9 @@
   "bookPhlm": "ピレモンへの手紙",
   "book2John": "ヨハネの第二の手紙",
   "book3John": "ヨハネの第三の手紙",
-  "bookJude": "ユダの手紙"
+  "bookJude": "ユダの手紙",
+  "statSpeed": "スピード",
+  "statHandling": "ハンドリング",
+  "statBoost": "ブースト",
+  "statValue": "{label}: {max}段階中{value}"
 }

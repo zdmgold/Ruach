@@ -7,6 +7,7 @@ import 'package:ruach/core/catalog/tracks.dart';
 import 'package:ruach/core/catalog/vehicles.dart';
 import 'package:ruach/core/logic/daily_seed.dart';
 import 'package:ruach/core/logic/mode_rules.dart';
+import 'package:ruach/core/logic/vehicle_stats.dart';
 import 'package:ruach/core/models/power_ups.dart';
 import 'package:ruach/core/models/race_config.dart';
 import 'package:ruach/core/models/track.dart';
@@ -55,6 +56,23 @@ class TrackIntroScreen extends StatefulWidget {
 }
 
 class _TrackIntroScreenState extends State<TrackIntroScreen> {
+  /// A vehicle card with its three stats as pips.
+  static VehicleChoice _choice(AppLocalizations l, Vehicle v) {
+    final VehicleStats s = VehicleStats.of(v, VehicleCatalog.all);
+    VehicleStat stat(String label, int pips) =>
+        VehicleStat(label: label, pips: pips, spoken: l.statValue(label, pips, VehicleStats.maxPips));
+    return VehicleChoice(
+      id: v.id,
+      label: vehicleName(l, v.kind),
+      kind: v.kind,
+      stats: <VehicleStat>[
+        stat(l.statSpeed, s.speed),
+        stat(l.statHandling, s.handling),
+        stat(l.statBoost, s.boost),
+      ],
+    );
+  }
+
   final int _seed = DateTime.now().millisecondsSinceEpoch & 0x7fffffff;
   bool _busy = false;
   bool _videoUnavailable = false;
@@ -195,8 +213,7 @@ class _TrackIntroScreenState extends State<TrackIntroScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
                 child: VehiclePicker(
                   choices: <VehicleChoice>[
-                    for (final Vehicle v in scope.garage.owned)
-                      VehicleChoice(id: v.id, label: vehicleName(l, v.kind)),
+                    for (final Vehicle v in scope.garage.owned) _choice(l, v),
                   ],
                   selectedId: vehicle.id,
                   onSelected: (String id) => unawaited(scope.garage.select(id)),

@@ -23,12 +23,25 @@ void main() {
     );
   });
 
-  test('the road cart is a heavy chariot, not a truck', () {
+  test('the road cart has its own body, not the war chariot\'s', () {
     expect(VehicleModels.isChariot(VehicleKind.roadCart), isTrue);
     expect(
       VehicleModels.chariot(VehicleKind.roadCart, WorldColors.rivalCars[1]),
-      'assets/models/chariots/chariot_heavy_1e7bff.glb',
+      'assets/models/chariots/cart_1e7bff.glb',
     );
+    final Set<String> bodies = <String>{
+      for (final VehicleKind k in <VehicleKind>[VehicleKind.lightChariot, VehicleKind.heavyChariot, VehicleKind.roadCart])
+        VehicleModels.chariot(k, WorldColors.playerCar),
+    };
+    expect(bodies, hasLength(3));
+  });
+
+  test('the war chariot is pulled by a pair, the others by one horse', () {
+    expect(VehicleModels.horses(VehicleKind.lightChariot), hasLength(1));
+    expect(VehicleModels.horses(VehicleKind.heavyChariot), hasLength(2));
+    expect(VehicleModels.horses(VehicleKind.roadCart), hasLength(1));
+    final List<HorseSlot> pair = VehicleModels.horses(VehicleKind.heavyChariot);
+    expect(pair.first.x, -pair.last.x);
   });
 
   test('every vehicle kind has a model', () {

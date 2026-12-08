@@ -369,20 +369,21 @@ final class _World {
     double rear = -2.4;
     if (VehicleModels.isChariot(kind)) {
       root.add(await _model(VehicleModels.chariot(kind, colour), own: ghost));
-      final sc.Node model = await sc.Node.fromGlbAsset(VehicleModels.horse);
-      const double k = VehicleModels.horseScale;
-      root.add(
-        sc.Node()
-          ..add(model)
-          ..scale = vm.Vector3.all(k)
-          ..position = vm.Vector3(0, 0, VehicleModels.horseZ - 50 * k),
-      );
-      final sc.Animation? run = model.findAnimationByName('Armature|Run') ??
-          (model.parsedAnimations.isNotEmpty ? model.parsedAnimations.first : null);
-      if (run != null) {
-        model.createAnimationClip(run)
-          ..loop = true
-          ..play();
+      for (final HorseSlot slot in VehicleModels.horses(kind)) {
+        final sc.Node model = await sc.Node.fromGlbAsset(VehicleModels.horse);
+        root.add(
+          sc.Node()
+            ..add(model)
+            ..scale = vm.Vector3.all(slot.scale)
+            ..position = vm.Vector3(slot.x, 0, slot.z - 50 * slot.scale),
+        );
+        final sc.Animation? run = model.findAnimationByName('Armature|Run') ??
+            (model.parsedAnimations.isNotEmpty ? model.parsedAnimations.first : null);
+        if (run != null) {
+          model.createAnimationClip(run)
+            ..loop = true
+            ..play();
+        }
       }
     } else {
       final sc.Node body = await _model(VehicleModels.car(kind, car.isPlayer ? 0 : index + 1), own: ghost);

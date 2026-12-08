@@ -370,5 +370,9 @@
   "bookPhlm": "Philémon",
   "book2John": "2 Jean",
   "book3John": "3 Jean",
-  "bookJude": "Jude"
+  "bookJude": "Jude",
+  "statSpeed": "Vitesse",
+  "statHandling": "Maniabilité",
+  "statBoost": "Turbo",
+  "statValue": "{label} : {value} sur {max}"
 }
