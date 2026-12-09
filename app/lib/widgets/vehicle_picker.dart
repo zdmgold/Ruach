@@ -73,7 +73,7 @@ class VehiclePicker extends StatelessWidget {
           ),
         ),
         if (chosen != null && chosen.stats.isNotEmpty) ...<Widget>[
-          const SizedBox(height: AppSpacing.s12),
+          const SizedBox(height: AppSpacing.s8),
           for (final VehicleStat s in chosen.stats) _bar(theme, s),
         ],
       ],
