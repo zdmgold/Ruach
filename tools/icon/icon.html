@@ -49,7 +49,7 @@ fl.add(tongue(1.7,.34,0xfff6c8,1,.55,0,.09));
 fl.position.set(0,.8,-1.2);g.add(fl);
 const sp=new THREE.MeshBasicMaterial({color:0xffe9a0});
 for(const [x,y,z,r2] of [[.9,2.0,-3.0,.07],[-.5,2.5,-3.6,.05],[.3,2.9,-2.6,.06],[.2,1.5,-4.0,.05]]){const m=new THREE.Mesh(new THREE.SphereGeometry(r2,8,6),sp);m.position.set(x,y,z);g.add(m);}
-const ctr=new THREE.Vector3(.25,1.2,-1.4),rad=3.15;   // fixed: bounding boxes of skinned meshes are unreliable
+const ctr=new THREE.Vector3(.45,1.1,-1.15),rad=2.7;   // fixed: bounding boxes of skinned meshes are unreliable
 const cam=new THREE.PerspectiveCamera(30,1,.1,200);
 const dir=new THREE.Vector3(.58,.3,.76).normalize();
 cam.position.copy(ctr).addScaledVector(dir,rad/Math.sin(THREE.MathUtils.degToRad(15))/0.90);cam.lookAt(ctr.x,ctr.y,ctr.z);
