@@ -23,32 +23,25 @@ const tile=new THREE.Group();sc.add(tile);
 const add=o=>{tile.add(o);return o};
 // layers, back to front: sky tile, sun, hills, road
 const sky=new THREE.Mesh(new THREE.ExtrudeGeometry(rr(W,W,Rr),{depth:.5,bevelEnabled:true,bevelThickness:.22,bevelSize:.22,bevelSegments:8,curveSegments:40}),clay('#3fa3f5',{roughness:.45}));sky.castShadow=sky.receiveShadow=true;tile.add(sky);
-const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,.3,40),clay('#fff1b0',{emissive:'#ffd35a',emissiveIntensity:.35}));disc.rotation.x=Math.PI/2;disc.position.set(2.3,2.5,.85);disc.castShadow=true;tile.add(disc);
-const halo=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.75,.16,40),clay('#8fd0ff'));halo.rotation.x=Math.PI/2;halo.position.set(2.3,2.5,.62);tile.add(halo);
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,.3,40),clay('#ffffff',{emissive:'#fff6d0',emissiveIntensity:.3}));disc.rotation.x=Math.PI/2;disc.position.set(.9,1.5,.85);disc.castShadow=true;tile.add(disc);
+const halo=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.75,.16,40),clay('#8fd0ff'));halo.rotation.x=Math.PI/2;halo.position.set(.9,1.5,.62);tile.add(halo);
 // hills: bottom part of the tile, same rounded bottom corners
 function ground(top,col,z,wob){const s=new THREE.Shape();const b=-W/2+.02,rad=Rr-.02,l=-W/2+.02,rg=W/2-.02;
  s.moveTo(l+rad,b);s.lineTo(rg-rad,b);s.quadraticCurveTo(rg,b,rg,b+rad);s.lineTo(rg,top+wob);s.bezierCurveTo(rg*.4,top+wob*2,-rg*.2,top-wob*1.4,l,top);s.lineTo(l,b+rad);s.quadraticCurveTo(l,b,l+rad,b);
  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.15,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:5,curveSegments:32}),clay(col));m.position.z=z;m.castShadow=m.receiveShadow=true;tile.add(m);}
-ground(-.6,'#1fbf8a',.55,.5);
-ground(-2.1,'#2f3a52',1.0,.0);
-// road dashes
-for(let i=0;i<5;i++){const d=new THREE.Mesh(new THREE.BoxGeometry(.9,.18,.12),clay('#ffffff'));d.position.set(-3.6+i*1.8,-3.55,1.22);d.castShadow=true;tile.add(d);}
+ground(-.7,'#35c48a',.55,.25);
+const rs=new THREE.Shape();rs.moveTo(-.55,-.75);rs.lineTo(.55,-.75);rs.lineTo(2.35,-4.9);rs.lineTo(-2.35,-4.9);rs.closePath();
+const road=new THREE.Mesh(new THREE.ExtrudeGeometry(rs,{depth:.1,bevelEnabled:true,bevelThickness:.1,bevelSize:.06,bevelSegments:4}),clay('#39445e'));road.position.z=.95;road.castShadow=road.receiveShadow=true;tile.add(road);
+for(const [y,w,h] of [[-1.35,.12,.3],[-2.2,.2,.5],[-3.4,.32,.8]]){const d=new THREE.Mesh(new THREE.BoxGeometry(w,h,.1),clay('#ffffff'));d.position.set(0,y,1.2);tile.add(d);}
 const L=new GLTFLoader();const ld=f=>new Promise(res=>L.load(f,x=>res(x.scene)));
-async function palm(f,x,h,rot){const p=await ld('/assets/models/nature/'+f);const b=new THREE.Box3().setFromObject(p);const s=h/(b.max.y-b.min.y);p.scale.setScalar(s);const b2=new THREE.Box3().setFromObject(p);p.position.set(x,-1.3-b2.min.y,1.35);p.rotation.y=rot;p.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();o.material.roughness=.6}});tile.add(p);}
-await palm('PalmTree_1.glb',-3.9,4.6,0.6);await palm('PalmTree_2.glb',3.9,3.9,2.4);
-// hero: gold-red chariot and horse seen from the side, moving right, flame behind
-const hero=new THREE.Group();
-const car=BUILD.light('#ff2a1a');car.traverse(o=>{if(!o.isMesh)return;const c0=o.material.color;
- if(c0.r>.6&&c0.g<.2)o.material=new THREE.MeshPhysicalMaterial({color:c0,roughness:.3,clearcoat:1,clearcoatRoughness:.1,side:THREE.DoubleSide});
- else if(Math.abs(c0.r-0.66)<.12&&c0.b<.05)o.material=new THREE.MeshPhysicalMaterial({color:'#ffc933',roughness:.25,metalness:1});o.castShadow=true;});hero.add(car);
-const hs=await ld('/assets/models/horse.glb');hs.scale.setScalar(.0027);hs.position.z=1.2-50*.0027;
-hs.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];o.material=ms.map(m=>{if(m.name==='Material.003'){const c=m.clone();c.color.set('#fff1d6');return c}return m});if(o.material.length===1)o.material=o.material[0];o.castShadow=true;}});hero.add(hs);
-function tongue(len,R,col,bend,py=0,order=0){const pts=[];for(let i=0;i<=24;i++){const t=i/24;pts.push(new THREE.Vector2(R*Math.sin(Math.PI*Math.pow(t,.6))*(1-.25*t),t*len));}
- const geo=new THREE.LatheGeometry(pts,28),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),t=y/len;p.setXYZ(i,x,z+bend*t*t,-y);}geo.computeVertexNormals();
- const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,depthWrite:false}));m.renderOrder=1+order;m.position.y=py;return m}
-const fl=new THREE.Group();[[3.4,1.05,0xe63a00,1.0,0],[3.0,.82,0xff7a00,.9,.03],[2.4,.58,0xffc21a,.7,.06],[1.7,.34,0xfff6c8,.5,.09]].forEach(([l,R,c,b,y],i)=>fl.add(tongue(l,R,c,b,y,i)));
-fl.scale.setScalar(.62);fl.position.set(0,.8,-1.15);hero.add(fl);
-hero.rotation.y=Math.PI/2;hero.scale.setScalar(1.75);hero.position.set(-.1,-2.55,1.7);tile.add(hero);
+async function palm(f,x,h,rot){const p=await ld('/assets/models/nature/'+f);const b=new THREE.Box3().setFromObject(p);const s=h/(b.max.y-b.min.y);p.scale.setScalar(s);const b2=new THREE.Box3().setFromObject(p);p.position.set(x,-1.0-b2.min.y,1.35);p.rotation.y=rot;p.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();o.material.roughness=.6}});tile.add(p);}
+await palm('PalmTree_1.glb',-3.6,4.4,0.6);await palm('PalmTree_2.glb',3.6,4.0,2.4);
+// the horse (its own dark colours) and a blue-grey car, both seen from behind
+const hs=await ld('/assets/models/horse.glb');hs.scale.setScalar(.0037);hs.rotation.y=Math.PI;hs.position.set(-1.05,-3.15,1.9);
+hs.traverse(o=>{if(o.isMesh)o.castShadow=true;});tile.add(hs);
+const cr=await ld('/assets/models/cars/suv.glb');const cb=new THREE.Box3().setFromObject(cr);cr.scale.setScalar(2.1/(cb.max.x-cb.min.x));cr.rotation.y=Math.PI;
+const cb2=new THREE.Box3().setFromObject(cr);cr.position.set(1.0-(cb2.min.x+cb2.max.x)/2,-3.3-cb2.min.y,2.0);
+cr.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();}});tile.add(cr);
 tile.rotation.set(-.16,.2,0);
 const cam=new THREE.PerspectiveCamera(20,1,1,200);cam.position.set(0,.4,37);cam.lookAt(0,0,0);
 // soft shadow of the tile on the wallpaper
