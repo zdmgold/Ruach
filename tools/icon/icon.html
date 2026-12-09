@@ -7,33 +7,51 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {BUILD} from '/models/vehicles.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const layer=new URLSearchParams(location.search).get('layer')||'both';   // bg | fg | both
 const BG='radial-gradient(circle at 50% 54%,#f7a21b 0%,#d8470c 30%,#8c1a0a 62%,#2f0806 100%)';
 const GLOW='radial-gradient(circle at 50% 54%,rgba(255,226,130,.55),rgba(255,160,40,.2) 30%,rgba(255,120,20,0) 52%)';
-bg.style.background=layer==='fg'?'transparent':BG;
+const GLOSS='radial-gradient(ellipse 80% 55% at 50% -8%,rgba(255,255,255,.42),rgba(255,255,255,0) 70%)';
+bg.style.background=layer==='fg'?'transparent':GLOSS+','+BG;
 glow.style.background=layer==='bg'?'transparent':GLOW;
 if(layer==='bg')c.style.display='none';
 const FLAME=[0xffffff,0xffe066,0xff8a00,0xe03000];
 const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});r.setClearColor(0,0);
 const sc=new THREE.Scene();
-sc.add(new THREE.HemisphereLight(0xfff0dd,0x663322,1.6));
+sc.add(new THREE.HemisphereLight(0xfff0dd,0x663322,.9));
 const d=new THREE.DirectionalLight(0xffffff,2.6);d.position.set(6,8,6);sc.add(d);
 const rim=new THREE.DirectionalLight(0xffa040,2.4);rim.position.set(-6,3,-8);sc.add(rim);
 const g=new THREE.Group();sc.add(g);
 const L=new GLTFLoader();const ld=f=>new Promise(res=>L.load(f,x=>res(x.scene)));
-g.add(BUILD.light('#ff3b30'));
-const hs=await ld('/assets/models/horse.glb');hs.scale.setScalar(0.0027);hs.position.z=1.2-50*0.0027;g.add(hs);hs.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];o.material=ms.map(m=>{if(m.name==='Material.003'){const c=m.clone();c.color.set('#fff1d6');return c}return m});if(o.material.length===1)o.material=o.material[0];}});
+const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;sc.environmentIntensity=1.1;
+const car=BUILD.light('#ff2a1a');
+car.traverse(o=>{if(!o.isMesh)return;const hex=o.material.color.getHexString();
+  if(hex.length&&o.material.color.r>.6&&o.material.color.g<.2){o.material=new THREE.MeshPhysicalMaterial({color:o.material.color,roughness:.28,metalness:.1,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});}
+  else if(Math.abs(o.material.color.r-0.66)<.12&&o.material.color.b<.05){o.material=new THREE.MeshPhysicalMaterial({color:'#ffc933',roughness:.22,metalness:1});}
+  else{o.material.roughness=.5;}});
+g.add(car);
 const fl=new THREE.Group();
-function cone(len,rad,col,op,x=0,y=0){const m=new THREE.Mesh(new THREE.ConeGeometry(rad,len,24,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y,-len/2);return m}
-for(const [l,rd,c2,o] of [[4.2,1.25,FLAME[3],.45],[3.6,1.0,FLAME[2],.6],[2.9,.7,FLAME[1],.72],[2.0,.4,FLAME[0],.88]])fl.add(cone(l,rd,c2,o));
-for(let i=0;i<8;i++){const a=i/8*6.283;fl.add(cone(2.6+Math.sin(i*2.1)*.9,.22,FLAME[2],.45,Math.cos(a)*1.25,Math.sin(a)*.9));}
-fl.position.set(0,.95,-1.0);g.add(fl);
-// sparks
+// A teardrop flame lying along -Z from the chariot, its tip curling upward.
+function tongue(len,R,col,op,bend,px=0,py=0,pz=0,rotY=0){
+  const pts=[];for(let i=0;i<=24;i++){const t=i/24;pts.push(new THREE.Vector2(R*Math.sin(Math.PI*Math.pow(t,.6))*(1-.25*t),t*len));}
+  const geo=new THREE.LatheGeometry(pts,28);const p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),t=y/len;p.setXYZ(i,x,z+bend*t*t,-y);}
+  geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));m.renderOrder=-10+(tongue.n=(tongue.n||0)+1);
+  m.position.set(px,py,pz);m.rotation.y=rotY;return m;}
+// side tongues first, then the big layers from outside in
+fl.add(tongue(2.6,.5,0xd02400,1,.9,.75,.25,0,.12));
+fl.add(tongue(2.4,.45,0xd02400,1,.8,-.75,.2,0,-.12));
+fl.add(tongue(3.4,1.05,0xe63a00,1,1.2));
+fl.add(tongue(3.0,.82,0xff7a00,1,1.0,0,.03));
+fl.add(tongue(2.4,.58,0xffc21a,1,.8,0,.06));
+fl.add(tongue(1.7,.34,0xfff6c8,1,.55,0,.09));
+fl.position.set(0,.8,-1.2);g.add(fl);
 const sp=new THREE.MeshBasicMaterial({color:0xffe9a0});
-for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.05+.04*((i*7)%3),8,6),sp);m.position.set(Math.sin(i*2.3)*1.3,.5+((i*5)%7)*.22,-2.4-i*.14*(i%5+1));g.add(m);}
-const ctr=new THREE.Vector3(.55,1.05,-.45),rad=3.15;   // fixed: bounding boxes of skinned meshes are unreliable
+for(const [x,y,z,r2] of [[.9,2.0,-3.0,.07],[-.5,2.5,-3.6,.05],[.3,2.9,-2.6,.06],[.2,1.5,-4.0,.05]]){const m=new THREE.Mesh(new THREE.SphereGeometry(r2,8,6),sp);m.position.set(x,y,z);g.add(m);}
+const ctr=new THREE.Vector3(.25,1.2,-1.4),rad=3.15;   // fixed: bounding boxes of skinned meshes are unreliable
 const cam=new THREE.PerspectiveCamera(30,1,.1,200);
-const dir=new THREE.Vector3(.5,.2,.84).normalize();
-cam.position.copy(ctr).addScaledVector(dir,rad/Math.sin(THREE.MathUtils.degToRad(15))/0.82);cam.lookAt(ctr.x,ctr.y,ctr.z);
+const dir=new THREE.Vector3(.58,.3,.76).normalize();
+cam.position.copy(ctr).addScaledVector(dir,rad/Math.sin(THREE.MathUtils.degToRad(15))/0.90);cam.lookAt(ctr.x,ctr.y,ctr.z);
 r.render(sc,cam);window.done=true;
 </script>
