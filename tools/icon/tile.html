@@ -26,12 +26,12 @@ function rr(w,h,rad){const s=new THREE.Shape(),l=-w/2,rg=w/2,b=-h/2,t=h/2;
 const ext=(shape,depth,bev,bs=5)=>new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:bs,curveSegments:32});
 const put=(g,m,z,parent=scenery)=>{const o=new THREE.Mesh(g,m);o.position.z=z;o.castShadow=o.receiveShadow=true;parent.add(o);return o};
 // SKY: a deep base slab and a lighter slab on top of it, so the sky has its own relief
-put(ext(rr(W,H,R),.5,FLAT?.001:.22,8),clay('#2f8fe8',{roughness:.45}),0);
-{const s=rr(W-(FLAT?0:.7),H*.78-(FLAT?0:.2),FLAT?.001:Math.max(R-.35,.1));const m=put(ext(s,.12,.08),clay('#5bbcff',{roughness:.5}),.8);m.position.y=FLAT?H*.11:.55;}
+put(ext(rr(W,H,R),.5,FLAT?.001:.22,8),clay('#2f8fe8',{roughness:.45}),0).receiveShadow=false;
+{const s=rr(W-(FLAT?0:.7),H*.78-(FLAT?0:.2),FLAT?.001:Math.max(R-.35,.1));const m=put(ext(s,.12,.08),clay('#5bbcff',{roughness:.5}),.8);m.position.y=FLAT?H*.11:.55;m.receiveShadow=false;}
 // sun with a halo ring behind it, clouds as stacked slabs
-const cyl=(rad,h,col,x,y,z,o)=>{const m=put(new THREE.CylinderGeometry(rad,rad,h,48),clay(col,o),z);m.rotation.x=Math.PI/2;m.position.x=x;m.position.y=y;return m};
-cyl(2.05,.14,'#9fdcff',.8,1.9,1.12);cyl(1.45,.2,'#ffffff',.8,1.9,1.3,{emissive:'#fff2c4',emissiveIntensity:.35});
-function cloud(x,y,s,z){for(const [dx,dy,rad] of [[-.8,0,.55],[0,.28,.75],[.85,0,.5],[0,-.1,.9]]){const m=put(new THREE.CylinderGeometry(rad*s,rad*s,.16,32),clay('#ffffff',{roughness:.7}),z);m.rotation.x=Math.PI/2;m.position.x=x+dx*s;m.position.y=y+dy*s;}}
+const cyl=(rad,h,col,x,y,z,o)=>{const sh=new THREE.Shape();sh.absarc(0,0,rad*.9,Math.PI*1.5,Math.PI*3.5);const m=put(new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:true,bevelThickness:rad*.1,bevelSize:rad*.1,bevelSegments:6,curveSegments:96}),clay(col,o),z);m.position.x=x;m.position.y=y;return m};
+for(const m of [cyl(1.85,.08,'#a9e2ff',-.3,2.45,1.12),cyl(1.2,.12,'#fff6d6',-.3,2.45,1.3,{emissive:'#ffe9a8',emissiveIntensity:.3})])m.receiveShadow=false;
+function cloud(x,y,s,z){for(const [dx,dy,rad] of [[-.8,0,.55],[0,.28,.75],[.85,0,.5],[0,-.1,.9]]){const sh=new THREE.Shape();sh.absarc(0,0,rad*s*.85,Math.PI*1.5,Math.PI*3.5);const m=put(new THREE.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:true,bevelThickness:.08,bevelSize:.1*s,bevelSegments:5,curveSegments:32}),clay('#ffffff',{roughness:.7}),z);m.position.x=x+dx*s;m.position.y=y+dy*s;}}
 cloud(-3.2,3.6,.9,1.14);cloud(3.5,3.3,.7,1.12);
 // GROUND: three hills, back to front, each a slab in its own green so the layers read
 function hill(top,col,z,wob,rad=R){const b=-H/2+.02,l=-W/2+.02,rg=W/2-.02,s=new THREE.Shape(),rd=Math.max(rad-.02,.001);
@@ -47,11 +47,11 @@ for(const [y,w,h] of [[-1.7,.14,.34],[-2.7,.22,.55],[-4.0,.34,.85]]){const d=put
 const L=new GLTFLoader();const ld=f=>new Promise(res=>L.load(f,x=>res(x.scene)));
 async function palm(f,x,h,rot){const p=await ld('/assets/models/nature/'+f);const b=new THREE.Box3().setFromObject(p);p.scale.setScalar(h/(b.max.y-b.min.y));const b2=new THREE.Box3().setFromObject(p);
  p.position.set(x,-1.15-b2.min.y,2.0);p.rotation.y=rot;p.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();o.material.roughness=.6}});actors.add(p);}
-await palm('PalmTree_1.glb',-3.9,4.8,.6);await palm('PalmTree_2.glb',3.9,4.3,2.4);
+await palm('PalmTree_1.glb',-3.9,4.8,.6);await palm('PalmTree_2.glb',4.4,4.3,2.4);
 // the horse and the grey SUV, big, each in its own lane, seen from behind
-const hs=await ld('/assets/models/horse.glb');hs.scale.setScalar(.0046);hs.rotation.y=Math.PI;hs.position.set(-1.2,-3.6,2.7);hs.traverse(o=>{if(o.isMesh)o.castShadow=true;});actors.add(hs);
-const cr=await ld('/assets/models/cars/suv.glb');const cb=new THREE.Box3().setFromObject(cr);cr.scale.setScalar(1.95/(cb.max.x-cb.min.x));cr.rotation.y=Math.PI;
-const cb2=new THREE.Box3().setFromObject(cr);cr.position.set(1.35-(cb2.min.x+cb2.max.x)/2,-3.75-cb2.min.y,2.8);cr.traverse(o=>{if(o.isMesh)o.castShadow=true;});actors.add(cr);
+const hs=await ld('/assets/models/horse.glb');hs.scale.setScalar(.0054);hs.rotation.y=Math.PI+.75;hs.position.set(-1.5,-3.6,2.7);hs.traverse(o=>{if(o.isMesh)o.castShadow=true;});actors.add(hs);
+const cr=await ld('/assets/models/cars/suv.glb');const cb=new THREE.Box3().setFromObject(cr);cr.scale.setScalar(2.2/(cb.max.x-cb.min.x));cr.rotation.y=Math.PI-.4;
+const cb2=new THREE.Box3().setFromObject(cr);cr.position.set(1.6-(cb2.min.x+cb2.max.x)/2,-3.75-cb2.min.y,2.8);cr.traverse(o=>{if(o.isMesh)o.castShadow=true;});actors.add(cr);
 // layer split: the background keeps the actors' shadows but not their colour
 if(LAYER==='bg')actors.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{m=m;m.colorWrite=false})}});
 if(LAYER==='fg'){scenery.visible=false;sun.castShadow=false;}
