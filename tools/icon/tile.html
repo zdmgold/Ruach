@@ -3,48 +3,62 @@
 <canvas id=c width=1024 height=1024></canvas>
 <script type=importmap>{"imports":{"three":"/models/node_modules/three/build/three.module.js","three/addons/":"/models/node_modules/three/examples/jsm/"}}</script>
 <script type=module>
+// The icon scene as a moulded, layered tile.  ?mode=tile  the raised squircle on a transparent
+// backdrop (store art, previews);  ?mode=flat&layer=bg|fg|both  the same scene full-bleed and
+// square, split into a background and a foreground for the Android adaptive icon.
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {BUILD} from '/models/vehicles.js';
+const q=new URLSearchParams(location.search),FLAT=q.get('mode')==='flat',LAYER=q.get('layer')||'both';
 const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});r.setClearColor(0,0);
 r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
 const sc=new THREE.Scene();
-sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.9;
-const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-6,9,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:60});sun.shadow.bias=-.0004;sun.shadow.radius=5;sc.add(sun);
-sc.add(new THREE.HemisphereLight(0xdfeeff,0x405070,.7));
-const clay=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:0,...o});
-const W=10,Rr=2.5;
-function rr(w,h,rad,x=0,y=0){const s=new THREE.Shape(),l=x-w/2,rg=x+w/2,b=y-h/2,t=y+h/2;
+sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.95;
+const sun=new THREE.DirectionalLight(0xffffff,2.3);sun.position.set(-7,10,14);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:60});sun.shadow.bias=-.0012;sun.shadow.normalBias=.04;sun.shadow.radius=5;sc.add(sun);
+sc.add(new THREE.HemisphereLight(0xdfeeff,0x405070,.75));
+const clay=(col,o={})=>new THREE.MeshStandardMaterial({color:col,roughness:.55,metalness:0,...o});
+const W=FLAT?13:10, R=FLAT?0.001:2.5, H=FLAT?13:10;
+const scenery=new THREE.Group(), actors=new THREE.Group();
+const tile=new THREE.Group();tile.add(scenery,actors);sc.add(tile);
+function rr(w,h,rad){const s=new THREE.Shape(),l=-w/2,rg=w/2,b=-h/2,t=h/2;
  s.moveTo(l+rad,b);s.lineTo(rg-rad,b);s.quadraticCurveTo(rg,b,rg,b+rad);s.lineTo(rg,t-rad);s.quadraticCurveTo(rg,t,rg-rad,t);s.lineTo(l+rad,t);s.quadraticCurveTo(l,t,l,t-rad);s.lineTo(l,b+rad);s.quadraticCurveTo(l,b,l+rad,b);return s}
-function slab(shape,depth,z,mat,bev=.16){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:6,curveSegments:32}),mat);m.position.z=z;m.castShadow=m.receiveShadow=true;sc.add(m);return m}
-const tile=new THREE.Group();sc.add(tile);
-const add=o=>{tile.add(o);return o};
-// layers, back to front: sky tile, sun, hills, road
-const sky=new THREE.Mesh(new THREE.ExtrudeGeometry(rr(W,W,Rr),{depth:.5,bevelEnabled:true,bevelThickness:.22,bevelSize:.22,bevelSegments:8,curveSegments:40}),clay('#3fa3f5',{roughness:.45}));sky.castShadow=sky.receiveShadow=true;tile.add(sky);
-const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,.3,40),clay('#ffffff',{emissive:'#fff6d0',emissiveIntensity:.3}));disc.rotation.x=Math.PI/2;disc.position.set(.9,1.5,.85);disc.castShadow=true;tile.add(disc);
-const halo=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.75,.16,40),clay('#8fd0ff'));halo.rotation.x=Math.PI/2;halo.position.set(.9,1.5,.62);tile.add(halo);
-// hills: bottom part of the tile, same rounded bottom corners
-function ground(top,col,z,wob){const s=new THREE.Shape();const b=-W/2+.02,rad=Rr-.02,l=-W/2+.02,rg=W/2-.02;
- s.moveTo(l+rad,b);s.lineTo(rg-rad,b);s.quadraticCurveTo(rg,b,rg,b+rad);s.lineTo(rg,top+wob);s.bezierCurveTo(rg*.4,top+wob*2,-rg*.2,top-wob*1.4,l,top);s.lineTo(l,b+rad);s.quadraticCurveTo(l,b,l+rad,b);
- const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.15,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:5,curveSegments:32}),clay(col));m.position.z=z;m.castShadow=m.receiveShadow=true;tile.add(m);}
-ground(-.7,'#35c48a',.55,.25);
-const rs=new THREE.Shape();rs.moveTo(-.55,-.75);rs.lineTo(.55,-.75);rs.lineTo(2.35,-4.9);rs.lineTo(-2.35,-4.9);rs.closePath();
-const road=new THREE.Mesh(new THREE.ExtrudeGeometry(rs,{depth:.1,bevelEnabled:true,bevelThickness:.1,bevelSize:.06,bevelSegments:4}),clay('#39445e'));road.position.z=.95;road.castShadow=road.receiveShadow=true;tile.add(road);
-for(const [y,w,h] of [[-1.35,.12,.3],[-2.2,.2,.5],[-3.4,.32,.8]]){const d=new THREE.Mesh(new THREE.BoxGeometry(w,h,.1),clay('#ffffff'));d.position.set(0,y,1.2);tile.add(d);}
+const ext=(shape,depth,bev,bs=5)=>new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:bs,curveSegments:32});
+const put=(g,m,z,parent=scenery)=>{const o=new THREE.Mesh(g,m);o.position.z=z;o.castShadow=o.receiveShadow=true;parent.add(o);return o};
+// SKY: a deep base slab and a lighter slab on top of it, so the sky has its own relief
+put(ext(rr(W,H,R),.5,FLAT?.001:.22,8),clay('#2f8fe8',{roughness:.45}),0);
+{const s=rr(W-(FLAT?0:.7),H*.78-(FLAT?0:.2),FLAT?.001:Math.max(R-.35,.1));const m=put(ext(s,.12,.08),clay('#5bbcff',{roughness:.5}),.8);m.position.y=FLAT?H*.11:.55;}
+// sun with a halo ring behind it, clouds as stacked slabs
+const cyl=(rad,h,col,x,y,z,o)=>{const m=put(new THREE.CylinderGeometry(rad,rad,h,48),clay(col,o),z);m.rotation.x=Math.PI/2;m.position.x=x;m.position.y=y;return m};
+cyl(2.05,.14,'#9fdcff',.8,1.9,1.12);cyl(1.45,.2,'#ffffff',.8,1.9,1.3,{emissive:'#fff2c4',emissiveIntensity:.35});
+function cloud(x,y,s,z){for(const [dx,dy,rad] of [[-.8,0,.55],[0,.28,.75],[.85,0,.5],[0,-.1,.9]]){const m=put(new THREE.CylinderGeometry(rad*s,rad*s,.16,32),clay('#ffffff',{roughness:.7}),z);m.rotation.x=Math.PI/2;m.position.x=x+dx*s;m.position.y=y+dy*s;}}
+cloud(-3.2,3.6,.9,1.14);cloud(3.5,3.3,.7,1.12);
+// GROUND: three hills, back to front, each a slab in its own green so the layers read
+function hill(top,col,z,wob,rad=R){const b=-H/2+.02,l=-W/2+.02,rg=W/2-.02,s=new THREE.Shape(),rd=Math.max(rad-.02,.001);
+ s.moveTo(l+rd,b);s.lineTo(rg-rd,b);s.quadraticCurveTo(rg,b,rg,b+rd);s.lineTo(rg,top+wob);
+ s.bezierCurveTo(rg*.45,top+wob*2.2,-rg*.25,top-wob*1.6,l,top);s.lineTo(l,b+rd);s.quadraticCurveTo(l,b,l+rd,b);
+ put(new THREE.ExtrudeGeometry(s,{depth:.14,bevelEnabled:true,bevelThickness:.1,bevelSize:.09,bevelSegments:5,curveSegments:32}),clay(col),z);}
+hill(-.1,'#0f9a78',1.05,.7);hill(-.65,'#1fbf8a',1.25,.45);hill(-1.2,'#53d49a',1.45,.3);
+// ROAD: a slab that widens toward you, with a bevelled edge and dashes that grow
+const rs=new THREE.Shape(),hy=-1.0,by=FLAT?-6.4:-4.8,bw=FLAT?4.6:3.3;
+rs.moveTo(-.85,hy);rs.lineTo(.85,hy);rs.lineTo(bw,by);rs.lineTo(-bw,by);rs.closePath();
+put(new THREE.ExtrudeGeometry(rs,{depth:.1,bevelEnabled:true,bevelThickness:.1,bevelSize:.06,bevelSegments:4}),clay('#3a4560'),1.7);
+for(const [y,w,h] of [[-1.7,.14,.34],[-2.7,.22,.55],[-4.0,.34,.85]]){const d=put(new THREE.BoxGeometry(w,h,.12),clay('#ffffff'),2.0);d.position.y=y;}
 const L=new GLTFLoader();const ld=f=>new Promise(res=>L.load(f,x=>res(x.scene)));
-async function palm(f,x,h,rot){const p=await ld('/assets/models/nature/'+f);const b=new THREE.Box3().setFromObject(p);const s=h/(b.max.y-b.min.y);p.scale.setScalar(s);const b2=new THREE.Box3().setFromObject(p);p.position.set(x,-1.0-b2.min.y,1.35);p.rotation.y=rot;p.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();o.material.roughness=.6}});tile.add(p);}
-await palm('PalmTree_1.glb',-3.6,4.4,0.6);await palm('PalmTree_2.glb',3.6,4.0,2.4);
-// the horse (its own dark colours) and a blue-grey car, both seen from behind
-const hs=await ld('/assets/models/horse.glb');hs.scale.setScalar(.0037);hs.rotation.y=Math.PI;hs.position.set(-1.05,-3.15,1.9);
-hs.traverse(o=>{if(o.isMesh)o.castShadow=true;});tile.add(hs);
-const cr=await ld('/assets/models/cars/suv.glb');const cb=new THREE.Box3().setFromObject(cr);cr.scale.setScalar(2.1/(cb.max.x-cb.min.x));cr.rotation.y=Math.PI;
-const cb2=new THREE.Box3().setFromObject(cr);cr.position.set(1.0-(cb2.min.x+cb2.max.x)/2,-3.3-cb2.min.y,2.0);
-cr.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();}});tile.add(cr);
-tile.rotation.set(-.16,.2,0);
-const cam=new THREE.PerspectiveCamera(20,1,1,200);cam.position.set(0,.4,37);cam.lookAt(0,0,0);
-// soft shadow of the tile on the wallpaper
-const sh=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.28}));sh.position.z=-1.4;sh.receiveShadow=true;sc.add(sh);
+async function palm(f,x,h,rot){const p=await ld('/assets/models/nature/'+f);const b=new THREE.Box3().setFromObject(p);p.scale.setScalar(h/(b.max.y-b.min.y));const b2=new THREE.Box3().setFromObject(p);
+ p.position.set(x,-1.15-b2.min.y,2.0);p.rotation.y=rot;p.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();o.material.roughness=.6}});actors.add(p);}
+await palm('PalmTree_1.glb',-3.9,4.8,.6);await palm('PalmTree_2.glb',3.9,4.3,2.4);
+// the horse and the grey SUV, big, each in its own lane, seen from behind
+const hs=await ld('/assets/models/horse.glb');hs.scale.setScalar(.0046);hs.rotation.y=Math.PI;hs.position.set(-1.2,-3.6,2.7);hs.traverse(o=>{if(o.isMesh)o.castShadow=true;});actors.add(hs);
+const cr=await ld('/assets/models/cars/suv.glb');const cb=new THREE.Box3().setFromObject(cr);cr.scale.setScalar(1.95/(cb.max.x-cb.min.x));cr.rotation.y=Math.PI;
+const cb2=new THREE.Box3().setFromObject(cr);cr.position.set(1.35-(cb2.min.x+cb2.max.x)/2,-3.75-cb2.min.y,2.8);cr.traverse(o=>{if(o.isMesh)o.castShadow=true;});actors.add(cr);
+// layer split: the background keeps the actors' shadows but not their colour
+if(LAYER==='bg')actors.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{m=m;m.colorWrite=false})}});
+if(LAYER==='fg'){scenery.visible=false;sun.castShadow=false;}
+let cam;
+if(FLAT){cam=new THREE.PerspectiveCamera(20,1,1,200);cam.position.set(0,0,28.4);}
+else{tile.rotation.set(-.16,.2,0);cam=new THREE.PerspectiveCamera(20,1,1,200);cam.position.set(0,.4,36);
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.3}));sh.position.z=-1.5;sh.receiveShadow=true;sc.add(sh);}
+cam.lookAt(0,0,0);
 r.render(sc,cam);window.done=true;
 </script>
