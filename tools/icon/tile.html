@@ -9,16 +9,16 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-const q=new URLSearchParams(location.search),FLAT=q.get('mode')==='flat',LAYER=q.get('layer')||'both';
+const q=new URLSearchParams(location.search),FLAT=q.get('mode')==='flat',LAYER=q.get('layer')||'both',E=FLAT?parseFloat(q.get('ext')||'1'):1;
 const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});r.setClearColor(0,0);
 r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
 const sc=new THREE.Scene();
 sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.95;
 const sun=new THREE.DirectionalLight(0xffffff,2.3);sun.position.set(-7,10,14);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
-Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:60});sun.shadow.bias=-.0012;sun.shadow.normalBias=.04;sun.shadow.radius=5;sc.add(sun);
+Object.assign(sun.shadow.camera,{left:-10*E,right:10*E,top:10*E,bottom:-10*E,near:1,far:60});sun.shadow.bias=-.0012;sun.shadow.normalBias=.04;sun.shadow.radius=5;sc.add(sun);
 sc.add(new THREE.HemisphereLight(0xdfeeff,0x405070,.75));
 const clay=(col,o={})=>new THREE.MeshStandardMaterial({color:col,roughness:.55,metalness:0,...o});
-const W=FLAT?13:10, R=FLAT?0.001:2.5, H=FLAT?13:10;
+const W=FLAT?13*E:10, R=FLAT?0.001:2.5, H=FLAT?13*E:10;
 const scenery=new THREE.Group(), actors=new THREE.Group();
 const tile=new THREE.Group();tile.add(scenery,actors);sc.add(tile);
 function rr(w,h,rad){const s=new THREE.Shape(),l=-w/2,rg=w/2,b=-h/2,t=h/2;
@@ -40,13 +40,13 @@ function hill(top,col,z,wob,rad=R){const b=-H/2+.02,l=-W/2+.02,rg=W/2-.02,s=new 
  put(new THREE.ExtrudeGeometry(s,{depth:.14,bevelEnabled:true,bevelThickness:.1,bevelSize:.09,bevelSegments:5,curveSegments:32}),clay(col),z);}
 hill(-.1,'#0f9a78',1.05,.7);hill(-.65,'#1fbf8a',1.25,.45);hill(-1.2,'#53d49a',1.45,.3);
 // ROAD: a slab that widens toward you, with a bevelled edge and dashes that grow
-const rs=new THREE.Shape(),hy=-1.0,by=FLAT?-6.4:-4.8,bw=FLAT?4.6:3.3;
+const rs=new THREE.Shape(),hy=-1.0,by=FLAT?-6.4*E:-4.8,bw=FLAT?4.6*E:3.3;
 rs.moveTo(-.85,hy);rs.lineTo(.85,hy);rs.lineTo(bw,by);rs.lineTo(-bw,by);rs.closePath();
 put(new THREE.ExtrudeGeometry(rs,{depth:.1,bevelEnabled:true,bevelThickness:.1,bevelSize:.06,bevelSegments:4}),clay('#3a4560'),1.7);
 for(const [y,w,h] of [[-1.7,.14,.34],[-2.7,.22,.55],[-4.0,.34,.85]]){const d=put(new THREE.BoxGeometry(w,h,.12),clay('#ffffff'),2.0);d.position.y=y;}
 const L=new GLTFLoader();const ld=f=>new Promise(res=>L.load(f,x=>res(x.scene)));
 async function palm(f,x,h,rot){const p=await ld('/assets/models/nature/'+f);const b=new THREE.Box3().setFromObject(p);p.scale.setScalar(h/(b.max.y-b.min.y));const b2=new THREE.Box3().setFromObject(p);
- p.position.set(x,-1.15-b2.min.y,2.0);p.rotation.y=rot;p.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();o.material.roughness=.6}});actors.add(p);}
+ p.position.set(x,-1.15-b2.min.y,2.0);p.rotation.y=rot;p.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();o.material.roughness=.6}});scenery.add(p);}
 await palm('PalmTree_1.glb',-3.9,4.8,.6);await palm('PalmTree_2.glb',4.4,4.3,2.4);
 // the horse and the grey SUV, big, each in its own lane, seen from behind
 const hs=await ld('/assets/models/horse.glb');hs.scale.setScalar(.0054);hs.rotation.y=Math.PI+.75;hs.position.set(-1.5,-3.6,2.7);hs.traverse(o=>{if(o.isMesh)o.castShadow=true;});actors.add(hs);
@@ -56,7 +56,7 @@ const cb2=new THREE.Box3().setFromObject(cr);cr.position.set(1.6-(cb2.min.x+cb2.
 if(LAYER==='bg')actors.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{m=m;m.colorWrite=false})}});
 if(LAYER==='fg'){scenery.visible=false;sun.castShadow=false;}
 let cam;
-if(FLAT){cam=new THREE.PerspectiveCamera(20,1,1,200);cam.position.set(0,0,28.4);}
+if(FLAT){cam=new THREE.PerspectiveCamera(20,1,1,200);cam.position.set(0,0,28.4*E);}
 else{tile.rotation.set(-.16,.2,0);cam=new THREE.PerspectiveCamera(20,1,1,200);cam.position.set(0,.4,36);
  const sh=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.3}));sh.position.z=-1.5;sh.receiveShadow=true;sc.add(sh);}
 cam.lookAt(0,0,0);
