@@ -114,18 +114,20 @@ void main() {
       await tester.pump();
 
       expect(find.text('Light Chariot'), findsOneWidget);
-      expect(find.text('In use'), findsOneWidget);
+      expect(find.text('Speed'), findsOneWidget);
       expect(find.text('Opens with track 9'), findsNothing);
       expect(find.text('Wisdom'), findsOneWidget);
       expect(find.text('Fear of the LORD'), findsOneWidget);
     });
 
-    testWidgets('choosing another vehicle moves "In use"', (WidgetTester tester) async {
+    testWidgets('choosing another vehicle selects it', (WidgetTester tester) async {
       await _size(tester);
       final TestScope s = TestScope();
       await tester.pumpWidget(s.app(const GarageScreen()));
       await tester.pump();
 
+      await tester.ensureVisible(find.text('Heavy Chariot'));
+      await tester.pump();
       await tester.tap(find.text('Heavy Chariot'));
       await tester.pump();
       expect(s.garage.selected.id, VehicleIds.heavyChariot);

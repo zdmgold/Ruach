@@ -11,16 +11,15 @@ import 'package:ruach/l10n/names.dart';
 import 'package:ruach/providers/garage_provider.dart';
 import 'package:ruach/screens/milestone_block.dart';
 import 'package:ruach/screens/routes.dart';
+import 'package:ruach/screens/vehicle_choice.dart';
 import 'package:ruach/screens/verse_block.dart';
-import 'package:ruach/theme/icons.dart';
 import 'package:ruach/theme/tokens.dart';
-import 'package:ruach/widgets/app_chip.dart';
-import 'package:ruach/widgets/app_row.dart';
 import 'package:ruach/widgets/gift_badge.dart';
 import 'package:ruach/widgets/nav_bar.dart';
 import 'package:ruach/widgets/screen_frame.dart';
 import 'package:ruach/widgets/section_header.dart';
 import 'package:ruach/widgets/upgrade_tile.dart';
+import 'package:ruach/widgets/vehicle_picker.dart';
 
 /// Vehicles and the six Gifts of the Spirit. Gifts are earned by racing and
 /// spent here; nothing in this screen is for sale (blueprint section 2).
@@ -85,8 +84,14 @@ class _GarageScreenState extends State<GarageScreen> {
       children: <Widget>[
         MilestoneSlot(onShare: widget.onShare),
         SectionHeader(l.garageVehiclesHeader),
-        for (final Vehicle v in VehicleCatalog.all)
-          _vehicleRow(l, garage, v),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+          child: VehiclePicker(
+            choices: <VehicleChoice>[for (final Vehicle v in VehicleCatalog.all) vehicleChoice(l, v)],
+            selectedId: garage.selected.id,
+            onSelected: (String id) => unawaited(garage.select(id)),
+          ),
+        ),
         SectionHeader(l.garageUpgradesHeader),
         for (final UpgradeKind kind in UpgradeKind.values)
           Padding(
@@ -99,21 +104,6 @@ class _GarageScreenState extends State<GarageScreen> {
             child: _upgradeTile(l, garage, kind, reference),
           ),
       ],
-    );
-  }
-
-  Widget _vehicleRow(AppLocalizations l, GarageProvider garage, Vehicle v) {
-    final bool inUse = garage.selected.id == v.id;
-    final String name = vehicleName(l, v.kind);
-    return AppRow(
-      icon: AppIcons.vehicle,
-      label: name,
-      subtitle: eraName(l, v.era),
-      onTap: inUse ? null : () => unawaited(garage.select(v.id)),
-      semanticLabel: inUse ? l.garageVehicleInUse(name) : l.garageVehicleUse(name),
-      trailing: inUse
-          ? AppChip(label: l.garageInUse, tone: ChipTone.accent)
-          : AppChip(label: l.garageUse),
     );
   }
 
