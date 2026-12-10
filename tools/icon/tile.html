@@ -8,6 +8,7 @@
 // square, split into a background and a foreground for the Android adaptive icon.
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const q=new URLSearchParams(location.search),FLAT=q.get('mode')==='flat',LAYER=q.get('layer')||'both',E=FLAT?parseFloat(q.get('ext')||'1'):1;
 const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});r.setClearColor(0,0);
@@ -49,9 +50,9 @@ async function palm(f,x,h,rot){const p=await ld('/assets/models/nature/'+f);cons
  p.position.set(x,-1.15-b2.min.y,2.0);p.rotation.y=rot;p.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();o.material.roughness=.6}});scenery.add(p);}
 await palm('PalmTree_1.glb',-3.9,4.8,.6);await palm('PalmTree_2.glb',4.4,4.3,2.4);
 // the horse and the grey SUV, big, each in its own lane, seen from behind
-const hs=await ld('/assets/models/horse.glb');hs.scale.setScalar(.0054);hs.rotation.y=Math.PI+.75;hs.position.set(-1.5,-3.6,2.7);hs.traverse(o=>{if(o.isMesh)o.castShadow=true;});actors.add(hs);
+const hs=await ld('/assets/models/horse.glb');hs.scale.setScalar(.0054);hs.rotation.y=Math.PI+.75;hs.position.set(-1.5,-3.6,2.7);hs.traverse(o=>{if(o.isMesh){o.castShadow=true;let g=o.geometry;g.deleteAttribute('normal');if(g.attributes.uv)g.deleteAttribute('uv');g=mergeVertices(g,1e-4);g.computeVertexNormals();o.geometry=g;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{m.flatShading=false;m.needsUpdate=true;});}});actors.add(hs);
 const cr=await ld('/assets/models/cars/suv.glb');const cb=new THREE.Box3().setFromObject(cr);cr.scale.setScalar(2.2/(cb.max.x-cb.min.x));cr.rotation.y=Math.PI-.4;
-const cb2=new THREE.Box3().setFromObject(cr);cr.position.set(1.6-(cb2.min.x+cb2.max.x)/2,-3.75-cb2.min.y,2.8);cr.traverse(o=>{if(o.isMesh)o.castShadow=true;});actors.add(cr);
+const cb2=new THREE.Box3().setFromObject(cr);cr.position.set(1.6-(cb2.min.x+cb2.max.x)/2,-3.75-cb2.min.y,2.8);cr.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;const m=o.material;if(m.map&&m.map.image&&!m.map.userData.fixed){const im=m.map.image,cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const cx=cv.getContext('2d');cx.drawImage(im,0,0);const d=cx.getImageData(0,0,cv.width,cv.height);for(let i=0;i<d.data.length;i+=4){if(d.data[i]>190&&d.data[i+1]>190&&d.data[i+2]>190){d.data[i]=120;d.data[i+1]=165;d.data[i+2]=205;}}cx.putImageData(d,0,0);const t=new THREE.CanvasTexture(cv);t.flipY=m.map.flipY;t.colorSpace=m.map.colorSpace;t.magFilter=THREE.NearestFilter;t.userData.fixed=true;m.map=t;m.needsUpdate=true;}});actors.add(cr);
 // layer split: the background keeps the actors' shadows but not their colour
 if(LAYER==='bg')actors.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{m=m;m.colorWrite=false})}});
 if(LAYER==='fg'){scenery.visible=false;sun.castShadow=false;}
