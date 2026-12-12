@@ -65,7 +65,7 @@ abstract final class VehicleModels {
 
   /// Car looks for each kind. The first is the player's.
   static const Map<VehicleKind, List<String>> cars = <VehicleKind, List<String>>{
-    VehicleKind.hatch: <String>['hatchback-sports', 'sedan', 'taxi'],
+    VehicleKind.hatch: <String>['hatchback-sports'],
     VehicleKind.roadster: <String>['race', 'race-future'],
     VehicleKind.utility4x4: <String>['suv', 'suv-luxury'],
   };
