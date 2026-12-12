@@ -292,12 +292,28 @@ jobs:
             adb shell input tap $((W/2)) $((H*458/1000))
             sleep 3
             adb shell cmd statusbar collapse
-            for i in 1 2 3 4; do
-              sleep 12
-              adb exec-out screencap -p > s$i.png
-              python3 -c "from PIL import Image; im=Image.open('s$i.png').convert('RGB'); im.thumbnail((640,640)); im.save('s$i.jpg',quality=60)"
-              echo "SHOT_BEGIN track ${{ matrix.track }} shot $i"
-              base64 -w 120 s$i.jpg
-              echo "SHOT_END"
-            done
+            sleep 12
+            adb exec-out screencap -p > s1.png
+            python3 -c "from PIL import Image; im=Image.open('s1.png').convert('RGB'); im.thumbnail((640,640)); im.save('s1.jpg',quality=60)"
+            echo "SHOT_BEGIN track ${{ matrix.track }} shot 1"
+            base64 -w 120 s1.jpg
+            echo "SHOT_END"
+            sleep 12
+            adb exec-out screencap -p > s2.png
+            python3 -c "from PIL import Image; im=Image.open('s2.png').convert('RGB'); im.thumbnail((640,640)); im.save('s2.jpg',quality=60)"
+            echo "SHOT_BEGIN track ${{ matrix.track }} shot 2"
+            base64 -w 120 s2.jpg
+            echo "SHOT_END"
+            sleep 12
+            adb exec-out screencap -p > s3.png
+            python3 -c "from PIL import Image; im=Image.open('s3.png').convert('RGB'); im.thumbnail((640,640)); im.save('s3.jpg',quality=60)"
+            echo "SHOT_BEGIN track ${{ matrix.track }} shot 3"
+            base64 -w 120 s3.jpg
+            echo "SHOT_END"
+            sleep 12
+            adb exec-out screencap -p > s4.png
+            python3 -c "from PIL import Image; im=Image.open('s4.png').convert('RGB'); im.thumbnail((640,640)); im.save('s4.jpg',quality=60)"
+            echo "SHOT_BEGIN track ${{ matrix.track }} shot 4"
+            base64 -w 120 s4.jpg
+            echo "SHOT_END"
             adb shell pidof com.zdmgold.ruach || echo "APP NOT RUNNING"
