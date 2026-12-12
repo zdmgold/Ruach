@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:ruach/core/catalog/track_outline.dart';
 import 'package:ruach/core/catalog/vehicles.dart';
 import 'package:ruach/core/logic/catalog_ids.dart';
 import 'package:ruach/core/logic/par_estimator.dart';
@@ -25,9 +26,11 @@ final class TrackSpec {
   const TrackSpec({
     required this.id,
     required this.number,
-    required this.radiusX,
-    required this.radiusY,
-    required this.harmonics,
+    this.radiusX = 0,
+    this.radiusY = 0,
+    this.harmonics = const <Harmonic>[],
+    this.anchors,
+    this.fillet,
     required this.width,
     this.widthWobble = 0.08,
     this.baseSurface = SurfaceType.asphalt,
@@ -41,6 +44,12 @@ final class TrackSpec {
   final double radiusX;
   final double radiusY;
   final List<Harmonic> harmonics;
+
+  /// Anchor points of a hand-shaped outline; when set, it replaces the oval
+  /// recipe. It is rounded with circular arcs of radius [fillet], or by corner
+  /// cutting when [fillet] is null (see `TrackOutline`).
+  final List<Vec2>? anchors;
+  final double? fillet;
 
   /// Road width in metres.
   final double width;
@@ -56,7 +65,7 @@ final class TrackSpec {
 
 /// The 16 tracks and 12 Now variants (blueprint section 2).
 abstract final class TrackCatalog {
-  static const int pointCount = 48;
+  static const int pointCount = 72;
 
   static const List<TrackSpec> specs = <TrackSpec>[
     TrackSpec(
@@ -72,15 +81,15 @@ abstract final class TrackCatalog {
       scenery: <String>['tide', 'dust_wall', 'dunes'],
     ),
     TrackSpec(
-      id: 'sinai_wilderness', number: 3, radiusX: 250, radiusY: 170, width: 18, widthWobble: 0.1,
-      harmonics: <Harmonic>[Harmonic(3, 0.14, 0.6), Harmonic(6, 0.02, 2.0)],
+      id: 'sinai_wilderness', number: 3, width: 18, widthWobble: 0.1,
+      anchors: <Vec2>[Vec2(-260, -120), Vec2(150, -150), Vec2(310, -20), Vec2(230, 140), Vec2(-30, 70), Vec2(-260, 160)], fillet: 70,
       baseSurface: SurfaceType.sand,
       zones: <SurfaceZone>[SurfaceZone(startFraction: 0.1, endFraction: 0.3, surface: SurfaceType.dirt)],
       scenery: <String>['mountain', 'dunes', 'scrub'],
     ),
     TrackSpec(
-      id: 'jordan_crossing', number: 4, radiusX: 240, radiusY: 150, width: 16, widthWobble: 0.1,
-      harmonics: <Harmonic>[Harmonic(2, 0.13, 2.2), Harmonic(1, 0.07, 0.9)],
+      id: 'jordan_crossing', number: 4, width: 16, widthWobble: 0.1,
+      anchors: <Vec2>[Vec2(-305, -48.8), Vec2(-134.2, -146.4), Vec2(73.2, -109.8), Vec2(280.6, -146.4), Vec2(353.8, 36.6), Vec2(134.2, 134.2), Vec2(-97.6, 73.2), Vec2(-268.4, 158.6)],
       baseSurface: SurfaceType.dirt,
       zones: <SurfaceZone>[
         SurfaceZone(startFraction: 0.22, endFraction: 0.3, surface: SurfaceType.ford),
@@ -89,48 +98,48 @@ abstract final class TrackCatalog {
       scenery: <String>['river', 'reeds', 'hills'],
     ),
     TrackSpec(
-      id: 'valley_of_elah', number: 5, radiusX: 235, radiusY: 150, width: 12, widthWobble: 0.12,
-      harmonics: <Harmonic>[Harmonic(4, 0.075, 0.4), Harmonic(2, 0.06, 1.8)],
+      id: 'valley_of_elah', number: 5, width: 12, widthWobble: 0.12,
+      anchors: <Vec2>[Vec2(-330, -120), Vec2(100, -120), Vec2(330, -40), Vec2(330, 100), Vec2(120, 100), Vec2(-100, 10), Vec2(-330, 60)], fillet: 60,
       baseSurface: SurfaceType.dirt, scenery: <String>['valley', 'oaks', 'stream'],
     ),
     TrackSpec(
-      id: 'carmel_ridge', number: 6, radiusX: 250, radiusY: 160, width: 14, widthWobble: 0.15,
-      harmonics: <Harmonic>[Harmonic(5, 0.07, 1.4), Harmonic(2, 0.04, 0.3)],
+      id: 'carmel_ridge', number: 6, width: 14, widthWobble: 0.15,
+      anchors: <Vec2>[Vec2(-268.8, 67.2), Vec2(-190.4, -100.8), Vec2(-44.8, 11.2), Vec2(67.2, -134.4), Vec2(235.2, -100.8), Vec2(302.4, 44.8), Vec2(145.6, 145.6), Vec2(-67.2, 112)],
       baseSurface: SurfaceType.dirt,
       zones: <SurfaceZone>[SurfaceZone(startFraction: 0.55, endFraction: 0.7, surface: SurfaceType.stone)],
       scenery: <String>['ridge', 'pines', 'sea_view'],
     ),
     TrackSpec(
-      id: 'jerusalem_ascent', number: 7, radiusX: 240, radiusY: 165, width: 13, widthWobble: 0.2,
-      harmonics: <Harmonic>[Harmonic(6, 0.05, 0.9), Harmonic(3, 0.05, 2.6), Harmonic(2, 0.04, 1.2)],
+      id: 'jerusalem_ascent', number: 7, width: 13, widthWobble: 0.2,
+      anchors: <Vec2>[Vec2(-270, -130), Vec2(100, -130), Vec2(100, -10), Vec2(-100, -10), Vec2(-100, 110), Vec2(270, 110), Vec2(270, 225), Vec2(-270, 225)], fillet: 60,
       baseSurface: SurfaceType.stone,
       zones: <SurfaceZone>[SurfaceZone(startFraction: 0.3, endFraction: 0.5, surface: SurfaceType.cobble)],
       scenery: <String>['stone_steps', 'walls', 'olives'],
     ),
     TrackSpec(
-      id: 'babylon_gates', number: 8, radiusX: 250, radiusY: 170, width: 14, widthWobble: 0.25,
-      harmonics: <Harmonic>[Harmonic(4, 0.11, 2.0), Harmonic(8, 0.018, 0.6)],
+      id: 'babylon_gates', number: 8, width: 14, widthWobble: 0.25,
+      anchors: <Vec2>[Vec2(-300, -130), Vec2(300, -130), Vec2(300, 130), Vec2(150, 130), Vec2(150, 10), Vec2(30, 10), Vec2(30, 130), Vec2(-300, 130)], fillet: 70,
       baseSurface: SurfaceType.stone, pursuit: true,
       zones: <SurfaceZone>[SurfaceZone(startFraction: 0.75, endFraction: 0.9, surface: SurfaceType.dirt)],
       scenery: <String>['gates', 'canal', 'dust_wall'],
     ),
     TrackSpec(
-      id: 'galilee_shore', number: 9, radiusX: 260, radiusY: 150, width: 16, widthWobble: 0.08,
-      harmonics: <Harmonic>[Harmonic(2, 0.10, 0.1), Harmonic(1, 0.09, 2.3)],
+      id: 'galilee_shore', number: 9, width: 16, widthWobble: 0.08,
+      anchors: <Vec2>[Vec2(-280, 100), Vec2(-280, -90), Vec2(60, -140), Vec2(280, -100), Vec2(280, 40), Vec2(160, 40), Vec2(120, 150), Vec2(-20, 200)], fillet: 70,
       baseSurface: SurfaceType.dirt,
       zones: <SurfaceZone>[SurfaceZone(startFraction: 0.5, endFraction: 0.65, surface: SurfaceType.sand)],
       scenery: <String>['lake', 'boats', 'reeds'],
     ),
     TrackSpec(
-      id: 'damascus_road', number: 10, radiusX: 260, radiusY: 170, width: 15, widthWobble: 0.15,
-      harmonics: <Harmonic>[Harmonic(3, 0.12, 1.2), Harmonic(2, 0.05, 0.4)],
+      id: 'damascus_road', number: 10, width: 15, widthWobble: 0.15,
+      anchors: <Vec2>[Vec2(-280, 60), Vec2(-280, -140), Vec2(200, -140), Vec2(300, -60), Vec2(300, 40), Vec2(200, 100), Vec2(50, 110), Vec2(50, -20), Vec2(-80, -20), Vec2(-80, 200), Vec2(-280, 200)], fillet: 62,
       baseSurface: SurfaceType.cobble,
       zones: <SurfaceZone>[SurfaceZone(startFraction: 0.6, endFraction: 0.78, surface: SurfaceType.dirt)],
       scenery: <String>['orchard', 'walls', 'caravan_road'],
     ),
     TrackSpec(
-      id: 'antioch_way', number: 11, radiusX: 265, radiusY: 165, width: 14, widthWobble: 0.2,
-      harmonics: <Harmonic>[Harmonic(5, 0.06, 2.5), Harmonic(3, 0.05, 1.0)],
+      id: 'antioch_way', number: 11, width: 14, widthWobble: 0.2,
+      anchors: <Vec2>[Vec2(-320, -60), Vec2(-100, -150), Vec2(0, -30), Vec2(160, -150), Vec2(330, -60), Vec2(330, 100), Vec2(150, 170), Vec2(0, 60), Vec2(-130, 170), Vec2(-320, 100)], fillet: 60,
       baseSurface: SurfaceType.cobble,
       zones: <SurfaceZone>[
         SurfaceZone(startFraction: 0.2, endFraction: 0.32, surface: SurfaceType.dirt),
@@ -144,27 +153,27 @@ abstract final class TrackCatalog {
       baseSurface: SurfaceType.cobble, scenery: <String>['cypress', 'milestones', 'tombs'],
     ),
     TrackSpec(
-      id: 'desert_pass', number: 13, radiusX: 320, radiusY: 190, width: 15, widthWobble: 0.15,
-      harmonics: <Harmonic>[Harmonic(4, 0.10, 0.5), Harmonic(2, 0.06, 2.1)],
+      id: 'desert_pass', number: 13, width: 15, widthWobble: 0.15,
+      anchors: <Vec2>[Vec2(-340, 40), Vec2(-190, -140), Vec2(-20, -40), Vec2(150, -170), Vec2(330, -80), Vec2(310, 70), Vec2(130, 160), Vec2(-60, 80), Vec2(-220, 170)],
       baseSurface: SurfaceType.asphalt,
       zones: <SurfaceZone>[SurfaceZone(startFraction: 0.35, endFraction: 0.48, surface: SurfaceType.sand)],
       scenery: <String>['mesas', 'cacti', 'guardrails'],
     ),
     TrackSpec(
-      id: 'lakeside_drive', number: 14, radiusX: 330, radiusY: 190, width: 16, widthWobble: 0.08,
-      harmonics: <Harmonic>[Harmonic(2, 0.11, 1.6), Harmonic(1, 0.06, 0.2)],
+      id: 'lakeside_drive', number: 14, width: 16, widthWobble: 0.08,
+      anchors: <Vec2>[Vec2(-310, 0), Vec2(-180, -140), Vec2(60, -150), Vec2(250, -110), Vec2(330, 10), Vec2(220, 90), Vec2(120, 10), Vec2(-10, 10), Vec2(-70, 110), Vec2(-230, 150)],
       baseSurface: SurfaceType.asphalt, scenery: <String>['lake', 'pines', 'lamps'],
     ),
     TrackSpec(
-      id: 'coast_highway', number: 15, radiusX: 340, radiusY: 200, width: 15, widthWobble: 0.18,
-      harmonics: <Harmonic>[Harmonic(3, 0.10, 0.3), Harmonic(2, 0.10, 1.5)],
+      id: 'coast_highway', number: 15, width: 15, widthWobble: 0.18,
+      anchors: <Vec2>[Vec2(-350, -90), Vec2(-150, -150), Vec2(30, -70), Vec2(170, -160), Vec2(340, -110), Vec2(360, 0), Vec2(200, 40), Vec2(60, 120), Vec2(-110, 40), Vec2(-250, 130), Vec2(-360, 70)],
       baseSurface: SurfaceType.asphalt,
       zones: <SurfaceZone>[SurfaceZone(startFraction: 0.8, endFraction: 0.9, surface: SurfaceType.sand)],
       scenery: <String>['sea', 'palms', 'guardrails'],
     ),
     TrackSpec(
-      id: 'highland_switchbacks', number: 16, radiusX: 345, radiusY: 215, width: 13, widthWobble: 0.2,
-      harmonics: <Harmonic>[Harmonic(5, 0.075, 1.9), Harmonic(3, 0.07, 0.8), Harmonic(2, 0.05, 2.4)],
+      id: 'highland_switchbacks', number: 16, width: 13, widthWobble: 0.2,
+      anchors: <Vec2>[Vec2(-140, -110), Vec2(140, -110), Vec2(140, 0), Vec2(-140, 0), Vec2(-140, 120), Vec2(240, 120), Vec2(240, -240), Vec2(-240, -240), Vec2(-240, -110)], fillet: 54,
       baseSurface: SurfaceType.asphalt,
       zones: <SurfaceZone>[SurfaceZone(startFraction: 0.5, endFraction: 0.6, surface: SurfaceType.dirt)],
       scenery: <String>['peaks', 'pines', 'guardrails'],
@@ -200,13 +209,29 @@ abstract final class TrackCatalog {
     final bool now = variant == TrackVariant.now;
     final List<Vec2> points = <Vec2>[];
     final List<double> widths = <double>[];
+    final List<Vec2>? anchors = s.anchors;
+    if (anchors != null) {
+      final double? fillet = s.fillet;
+      // Rounded-polygon tracks start halfway along their first straight, so the
+      // grid and the start line are never in a bend.
+      final List<Vec2> rounded = fillet == null
+          ? TrackOutline.chaikin(anchors, 4)
+          : TrackOutline.fillet(<Vec2>[
+              Vec2((anchors[0].x + anchors[1].x) / 2, (anchors[0].y + anchors[1].y) / 2),
+              ...anchors.sublist(1),
+              anchors[0],
+            ], fillet);
+      points.addAll(TrackOutline.resample(rounded, pointCount));
+    }
     for (int i = 0; i < pointCount; i++) {
       final double a = 2 * math.pi * i / pointCount;
-      double r = 1;
-      for (final Harmonic h in s.harmonics) {
-        r += h.amplitude * math.cos(h.k * a + h.phase);
+      if (anchors == null) {
+        double r = 1;
+        for (final Harmonic h in s.harmonics) {
+          r += h.amplitude * math.cos(h.k * a + h.phase);
+        }
+        points.add(Vec2(s.radiusX * r * math.cos(a), s.radiusY * r * math.sin(a)));
       }
-      points.add(Vec2(s.radiusX * r * math.cos(a), s.radiusY * r * math.sin(a)));
       final double wobble = 1 + s.widthWobble * math.cos(2 * a + s.number);
       widths.add(s.width * (now ? 1.1 : 1) * wobble);
     }
