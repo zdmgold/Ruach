@@ -247,6 +247,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         track: [3, 5, 7, 8, 10, 16]
     steps:
@@ -289,7 +290,7 @@ jobs:
             W=${SZ%x*}; H=${SZ#*x}
             adb shell cmd statusbar collapse
             sleep 2
-            adb shell input tap $((W/2)) $((H*458/1000))
+            adb shell input tap $((W/2)) $((H*87/100))
             sleep 3
             adb shell cmd statusbar collapse
             sleep 12
@@ -317,3 +318,4 @@ jobs:
             base64 -w 120 s4.jpg
             echo "SHOT_END"
             adb shell pidof com.zdmgold.ruach || echo "APP NOT RUNNING"
+            adb logcat -d -s AndroidRuntime:E flutter:E DEBUG:E libc:F | tail -50
