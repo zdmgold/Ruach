@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ruach/app_scope.dart';
 import 'package:ruach/core/build_flags.dart';
 import 'package:ruach/core/catalog/tracks.dart';
+import 'package:ruach/core/logic/ai_driver.dart';
 import 'package:ruach/core/logic/input_strategy.dart';
 import 'package:ruach/core/logic/mode_rules.dart';
 import 'package:ruach/core/logic/race_cues.dart';
@@ -55,6 +56,10 @@ class RaceScreen extends StatefulWidget {
 
 class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   late final InputController _controller;
+
+  /// Test builds started with `RUACH_LOOK=track:N` let the AI drive the player
+  /// round track N, so the layout can be filmed on an emulator.
+  AiDriver? _autoDriver;
   RaceGame? _game;
   RaceProvider? _race;
   bool _confirmQuit = false;
@@ -99,7 +104,9 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
     _last = elapsed;
     final RaceProvider? race = _race;
     if (race != null && race.isRunning) {
-      race.advance(dt, _controller.read(dt));
+      final RaceSimulation? live = race.simulation;
+      final AiDriver? auto = _autoDriver;
+      race.advance(dt, auto != null && live != null ? auto.drive(live, live.player) : _controller.read(dt));
       final FeedbackProvider? feedback = widget.feedback;
       final RaceSimulation? sim = race.simulation;
       if (feedback != null && sim != null) {
@@ -123,6 +130,17 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
         roster: const <Rival>[],
         seed: 1,
       );
+    }
+    if (testBuild && testLook.startsWith('track:')) {
+      final int n = int.tryParse(testLook.substring(6)) ?? 1;
+      config = ModeRules.build(
+        mode: RaceMode.quickRace,
+        track: TrackCatalog.all[(n - 1).clamp(0, 15)],
+        vehicle: config.vehicle,
+        roster: config.rivals,
+        seed: 1,
+      );
+      _autoDriver = AiDriver.forRace(config).first;
     }
     race.start(
       config,

@@ -10,7 +10,8 @@ const bool threeD = bool.fromEnvironment('RUACH_3D');
 
 /// Test APK only: `--dart-define=RUACH_LOOK=escape` starts the first race as an
 /// Escape Run on the Red Sea track, so the pursuit wall can be checked by eye.
-/// `RUACH_LOOK=reader` opens the Bible reader first and fetches the packs from
+/// `RUACH_LOOK=track:7` starts a quick race on track 7 with the AI driving the
+/// player. `RUACH_LOOK=reader` opens the Bible reader first and fetches the packs from
 /// the repository's `three-d` branch (the website is not deployed from it).
 const String testLook = String.fromEnvironment('RUACH_LOOK');
 
