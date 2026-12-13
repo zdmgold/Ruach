@@ -249,7 +249,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        track: [3, 7]
+        track: [7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -317,4 +317,4 @@ jobs:
             base64 -w 120 s4.jpg
             echo "SHOT_END"
             adb shell pidof com.zdmgold.ruach || echo "APP NOT RUNNING"
-            adb logcat -d | grep -iE "fatal|signal|abort|exception|flutter|tombstone|crash|died|SIGSEGV|backtrace|vkQueue|Impeller|ruach" | tail -90
+            adb logcat -d | grep -E "Fatal signal|F DEBUG|AndroidRuntime|Force finishing|lmkd|Process com.zdmgold|ActivityManager.*(ruach|died)|F libc|E flutter|I flutter|Out of memory|OutOfMemory" | tail -80
