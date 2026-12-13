@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:google_mobile_ads/google_mobile_ads.dart' as gma;
+import 'package:ruach/core/build_flags.dart';
 import 'package:ruach/core/config/ad_units.dart';
 import 'package:ruach/core/ports/ads_port.dart';
 
@@ -26,6 +27,9 @@ final class AdService implements AdsPort {
   @override
   Future<void> initialize() async {
     if (_initialized) return;
+    // Track-filming test builds skip the ad SDK: it starts a WebView, which
+    // crashes at launch on the CI emulator image before any race is drawn.
+    if (testBuild && testLook.startsWith('track:')) return;
     try {
       // The audience is 13 and over: ads are capped at PG. The child-directed
       // tags stay unset, which means not child-directed.
