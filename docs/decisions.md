@@ -513,3 +513,6 @@ Why: the user wanted boost left exactly in the bottom centre (D-057 had moved it
 
 ## D-068: track outlines are hand-shaped, not ovals (2026-12-12)
 Every track was an oval with a little wobble. Tracks 3 to 11 and 13 to 16 now have their own outlines: pinched bean, S-bend valley, staircase, gated notch, bay, P with an infield loop, zigzag, canyon S, lake peninsula, coast snake and a three-row switchback (tracks 1, 2 and 12 stay long ovals, the gentle ones). Outlines are a few anchor points, rounded by corner cutting or by circular arcs (`core/catalog/track_outline.dart`), 72 points each. They are designed and checked in `tools/tracks/shapes.py`: no self-touching, road edges at least 14 m apart, turning radius at least 38 m (the test demands 36), length 900 to 2200 m. Downloading track models was considered and not needed: the road is data and the 3D view builds it from the centreline.
+
+## D-069 — Smoother horse
+- The Quaternius horse (690 triangles) read as blocky. `tools/models/smooth_horse.py` welds it, applies Loop subdivision with skin weights carried over and smooth normals. Game asset: one level (2,760 triangles, still animates correctly). Icon: two levels (`tools/icon/horse_hi.glb`, 11,040 triangles), too heavy for many animated horses in a race.
