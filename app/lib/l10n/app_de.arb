@@ -263,6 +263,7 @@
   "upgradeOwned": "Werbung ist entfernt. Danke.",
   "upgradeCancelled": "Kauf abgebrochen.",
   "upgradeFailed": "Der Kauf wurde nicht abgeschlossen. Bitte versuche es erneut.",
+  "upgradeUnavailable": "„Werbung entfernen“ ist in diesem Store noch nicht verfügbar.",
   "tiltTitle": "Neigung einrichten",
   "tiltLead": "Halte dein Handy so, wie du spielst, und tippe dann auf Ausrichten.",
   "tiltSetLevel": "Ausrichten",

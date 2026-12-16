@@ -263,6 +263,7 @@
   "upgradeOwned": "広告は削除されました。ありがとうございます。",
   "upgradeCancelled": "購入をキャンセルしました。",
   "upgradeFailed": "購入が完了しませんでした。もう一度お試しください。",
+  "upgradeUnavailable": "広告の削除は、このストアではまだご利用いただけません。",
   "tiltTitle": "傾きの設定",
   "tiltLead": "いつもの持ち方でスマートフォンを構えて、「基準を設定」をタップしてください。",
   "tiltSetLevel": "基準を設定",

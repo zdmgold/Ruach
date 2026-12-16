@@ -263,6 +263,7 @@
   "upgradeOwned": "广告已移除，谢谢你。",
   "upgradeCancelled": "购买已取消。",
   "upgradeFailed": "购买未能完成，请再试一次。",
+  "upgradeUnavailable": "此商店暂未提供“移除广告”。",
   "tiltTitle": "倾斜设置",
   "tiltLead": "按你平时玩的姿势拿稳手机，然后点“校准水平”。",
   "tiltSetLevel": "校准水平",

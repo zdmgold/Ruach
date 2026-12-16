@@ -630,6 +630,7 @@
   "upgradeOwned": "Ads are removed. Thank you.",
   "upgradeCancelled": "Purchase cancelled.",
   "upgradeFailed": "The purchase did not complete. Please try again.",
+  "upgradeUnavailable": "Remove ads is not yet available in this store.",
   "tiltTitle": "Tilt setup",
   "tiltLead": "Hold your phone the way you play, then tap Set level.",
   "tiltSetLevel": "Set level",

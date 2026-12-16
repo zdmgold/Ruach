@@ -7,6 +7,9 @@ enum PurchaseResult {
   cancelled,
   pending,
   failed,
+
+  /// This store has no Remove Ads product yet (the Amazon build).
+  unavailable,
 }
 
 /// Native billing. With no backend, ownership is read from the store each

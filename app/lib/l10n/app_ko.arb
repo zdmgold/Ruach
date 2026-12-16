@@ -263,6 +263,7 @@
   "upgradeOwned": "광고가 제거됐어요. 감사합니다.",
   "upgradeCancelled": "구매가 취소됐어요.",
   "upgradeFailed": "구매가 완료되지 않았어요. 다시 시도해 주세요.",
+  "upgradeUnavailable": "광고 제거는 아직 이 스토어에서 사용할 수 없습니다.",
   "tiltTitle": "기울기 설정",
   "tiltLead": "평소 플레이하는 자세로 폰을 잡고 수평 설정을 눌러요.",
   "tiltSetLevel": "수평 설정",

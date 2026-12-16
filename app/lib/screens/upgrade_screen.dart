@@ -55,6 +55,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
         PurchaseResult.cancelled => l.upgradeCancelled,
         PurchaseResult.pending => l.upgradePending,
         PurchaseResult.failed => l.upgradeFailed,
+        PurchaseResult.unavailable => l.upgradeUnavailable,
       };
     });
   }

@@ -263,6 +263,7 @@
   "upgradeOwned": "Os anúncios foram removidos. Obrigado.",
   "upgradeCancelled": "Compra cancelada.",
   "upgradeFailed": "A compra não foi concluída. Tente de novo.",
+  "upgradeUnavailable": "Remover anúncios ainda não está disponível nesta loja.",
   "tiltTitle": "Ajuste da inclinação",
   "tiltLead": "Segure o celular como você joga e toque em Definir nível.",
   "tiltSetLevel": "Definir nível",

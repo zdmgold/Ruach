@@ -263,6 +263,7 @@
   "upgradeOwned": "Les pubs sont supprimées. Merci.",
   "upgradeCancelled": "Achat annulé.",
   "upgradeFailed": "L'achat n'a pas abouti. Réessaie, s'il te plaît.",
+  "upgradeUnavailable": "Supprimer les pubs n’est pas encore disponible dans cette boutique.",
   "tiltTitle": "Réglage de l'inclinaison",
   "tiltLead": "Tiens ton téléphone comme pour jouer, puis touche Définir le niveau.",
   "tiltSetLevel": "Définir le niveau",
