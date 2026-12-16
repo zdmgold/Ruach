@@ -1,0 +1,41 @@
+name: signing_check
+
+# Manual only. Reports which of the four Android signing secrets exist and, when
+# the keystore secret is present, prints the certificate fingerprints (public
+# values, safe to share and needed for Play and Firebase). Never prints a
+# password or the keystore itself.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Report
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          for n in KS_B64 KS_PASS KEY_PASS KEY_ALIAS; do
+            if [ -n "${!n}" ]; then echo "SECRET_SET $n"; else echo "SECRET_MISSING $n"; fi
+          done
+          [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] || { echo "KEYSTORE_NOT_READABLE"; exit 0; }
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ruach.jks"
+          echo "KEYSTORE_BYTES $(stat -c %s "$RUNNER_TEMP/ruach.jks")"
+          keytool -list -v -keystore "$RUNNER_TEMP/ruach.jks" -storepass "$KS_PASS" 2>&1 \
+            | grep -E "Keystore type|Alias name|Owner:|Valid from|SHA1:|SHA256:|Entry type|keytool error" || true
+          if [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            keytool -list -keystore "$RUNNER_TEMP/ruach.jks" -storepass "$KS_PASS" -alias "$KEY_ALIAS" -keypass "$KEY_PASS" >/dev/null 2>&1 \
+              && echo "KEY_PASSWORD_OK" || echo "KEY_PASSWORD_REJECTED"
+          fi
+          rm -f "$RUNNER_TEMP/ruach.jks"

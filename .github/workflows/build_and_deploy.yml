@@ -1,7 +1,8 @@
 name: build_and_deploy
 
 # Manual only. Never runs on a push. For now it builds the unsigned debug APK
-# (Test APK 1 and 2); the signed release build is added at batch p7b.
+# (Test APK 1 and 2). `release` builds the store-signed AAB and APK from the
+# four ANDROID_* repository secrets and fails if any is missing.
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +12,7 @@ on:
         options:
           - debug
           - fast
+          - release
         default: fast
 
 permissions:
@@ -50,6 +52,50 @@ jobs:
         run: |
           flutter pub get
           flutter build apk --release --target-platform android-arm64 --dart-define=RUACH_TEST=true
+
+      - name: Write the signing key from the repository secrets
+        if: inputs.build == 'release'
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          for n in KS_B64 KS_PASS KEY_PASS KEY_ALIAS; do
+            [ -n "${!n}" ] || { echo "Missing secret for $n"; exit 1; }
+          done
+          echo "$KS_B64" | base64 -d > app/android/ruach-release.jks
+          {
+            echo "storeFile=ruach-release.jks"
+            echo "storePassword=$KS_PASS"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASS"
+          } > app/android/key.properties
+
+      - name: Build the signed release (AAB and arm64 APK, obfuscated)
+        if: inputs.build == 'release'
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --dart-define=RUACH_3D=true
+          flutter build apk --release --target-platform android-arm64 --obfuscate --split-debug-info=build/symbols --dart-define=RUACH_3D=true
+
+      - name: Confirm the APK carries the release certificate
+        if: inputs.build == 'release'
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/app/outputs/flutter-apk/app-release.apk | grep -E "SHA-(1|256) digest|DN:"
+
+      - name: Upload the signed release
+        if: inputs.build == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruach-release
+          path: |
+            app/build/app/outputs/bundle/release/app-release.aab
+            app/build/app/outputs/flutter-apk/app-release.apk
+            app/build/symbols
+          retention-days: 14
 
       - name: Upload the debug APK
         if: inputs.build == 'debug'
