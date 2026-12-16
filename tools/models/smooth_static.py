@@ -7,7 +7,7 @@ d=open(src,'rb').read();n=struct.unpack('<I',d[12:16])[0];j=json.loads(d[20:20+n
 off=20+n;bl=struct.unpack('<I',d[off:off+4])[0];B=d[off+8:off+8+bl]
 def acc(i):
     a=j['accessors'][i];bv=j['bufferViews'][a['bufferView']]
-    ct={5126:'<f4',5123:'<u2',5125:'<u4'}[a['componentType']];nc={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}[a['type']]
+    ct={5126:'<f4',5123:'<u2',5125:'<u4',5121:'u1'}[a['componentType']];nc={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}[a['type']]
     s=bv.get('byteOffset',0)+a.get('byteOffset',0);st=bv.get('byteStride')
     if st and st!=nc*np.dtype(ct).itemsize: raise SystemExit('stride')
     return np.frombuffer(B,dtype=ct,count=a['count']*nc,offset=s).reshape(a['count'],nc).copy()
