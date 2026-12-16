@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ruach/app_scope.dart';
 import 'package:ruach/core/build_flags.dart';
 import 'package:ruach/core/catalog/tracks.dart';
+import 'package:ruach/core/catalog/vehicles.dart';
 import 'package:ruach/core/logic/ai_driver.dart';
 import 'package:ruach/core/logic/input_strategy.dart';
 import 'package:ruach/core/logic/mode_rules.dart';
@@ -15,6 +16,7 @@ import 'package:ruach/core/models/power_ups.dart';
 import 'package:ruach/core/models/race_config.dart';
 import 'package:ruach/core/models/rival.dart';
 import 'package:ruach/core/models/settings.dart';
+import 'package:ruach/core/models/vehicle.dart';
 import 'package:ruach/game/hud_layer.dart';
 import 'package:ruach/game/input_layer.dart';
 import 'package:ruach/game/race_game.dart';
@@ -132,11 +134,19 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
       );
     }
     if (testBuild && testLook.startsWith('track:')) {
-      final int n = int.tryParse(testLook.substring(6)) ?? 1;
+      final List<String> parts = testLook.substring(6).split(':');
+      final int n = int.tryParse(parts.first) ?? 1;
       config = ModeRules.build(
         mode: RaceMode.quickRace,
         track: TrackCatalog.all[(n - 1).clamp(0, 15)],
-        vehicle: config.vehicle,
+        // `track:16:roadster` / `:hatch` / `:4x4` film the car classes.
+        vehicle: parts.length > 1
+            ? <String, Vehicle>{
+                'roadster': VehicleCatalog.roadster,
+                'hatch': VehicleCatalog.hatch,
+                '4x4': VehicleCatalog.utility4x4,
+              }[parts[1]] ?? config.vehicle
+            : config.vehicle,
         roster: config.rivals,
         seed: 1,
       );

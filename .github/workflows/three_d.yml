@@ -249,7 +249,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        track: [3, 5, 7, 8, 10, 16]
+        track: ['16:roadster', '14:hatch', '15:4x4']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
