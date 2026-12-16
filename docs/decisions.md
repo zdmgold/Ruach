@@ -518,3 +518,5 @@ Every track was an oval with a little wobble. Tracks 3 to 11 and 13 to 16 now ha
 - The Quaternius horse (690 triangles) read as blocky. `tools/models/smooth_horse.py` welds it, applies Loop subdivision with skin weights carried over and smooth normals. Game asset: one level (2,760 triangles, still animates correctly). Icon: two levels (`tools/icon/horse_hi.glb`, 11,040 triangles), too heavy for many animated horses in a race.
 - The icon SUV is the Kenney SUV smoothed once by `tools/models/smooth_static.py` (UV-aware Loop, 60° creases) as `tools/icon/suv_hi.glb`; in-game cars keep the original models.
 - D-069 addendum: all nine in-game cars are now smoothed once with `tools/models/smooth_static.py` (UV-aware Loop, 60° creases); originals are in git history.
+
+- 2026-12-16: `three-d` merged into main (fast-forward, 94636f8); tagged v1.0.0-rc1. Android signing secrets set in the repository and verified by a runner (keystore opens, key password accepted).
