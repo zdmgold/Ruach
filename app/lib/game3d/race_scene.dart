@@ -211,6 +211,29 @@ final class _World {
   static const double orbRange = 160;
   static const double _hidden = -100;
 
+  static bool _warm = false;
+
+  /// Loads what every race shares (the renderer and the scenery models) so a
+  /// race does not have to wait for them. Safe to call more than once.
+  static Future<void> warmUp() async {
+    if (_warm) return;
+    _warm = true;
+    try {
+      await sc.Scene.preload();
+      for (final String path in PropModels.all()) {
+        _templates[path] ??= await sc.Node.fromGlbAsset(path);
+      }
+      for (final List<String> looks in VehicleModels.cars.values) {
+        for (final String look in looks) {
+          final String path = 'assets/models/cars/$look.glb';
+          _templates[path] ??= await sc.Node.fromGlbAsset(path);
+        }
+      }
+    } on Object {
+      _warm = false;
+    }
+  }
+
   static Future<_World> build(RaceSimulation sim, RaceProvider race) async {
     await sc.Scene.preload();
     final _World w = _World(sim, race);
@@ -554,3 +577,6 @@ final class _World {
       ..target = vm.Vector3(t.$1, t.$2, t.$3);
   }
 }
+
+/// Starts loading the shared 3D models in the background, once the app is up.
+Future<void> warmUpRaceScene() => _World.warmUp();
