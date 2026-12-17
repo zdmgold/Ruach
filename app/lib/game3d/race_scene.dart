@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -212,6 +213,20 @@ final class _World {
   static const double orbRange = 160;
   static const double _hidden = -100;
 
+  /// Horses decoded ahead of a race. Each horse needs its own copy (it is
+  /// animated), and decoding one is the slowest part of opening a race.
+  static final List<sc.Node> _horses = <sc.Node>[];
+  static const int _horseStock = 12;
+
+  static Future<void> _stockHorses() async {
+    while (_horses.length < _horseStock) {
+      _horses.add(await sc.Node.fromGlbAsset(VehicleModels.horse));
+    }
+  }
+
+  static Future<sc.Node> _takeHorse() async =>
+      _horses.isNotEmpty ? _horses.removeLast() : sc.Node.fromGlbAsset(VehicleModels.horse);
+
   static bool _warm = false;
 
   /// Loads what every race shares (the renderer and the scenery models) so a
@@ -221,6 +236,7 @@ final class _World {
     _warm = true;
     try {
       await sc.Scene.preload();
+      await _stockHorses();
       for (final String path in PropModels.all()) {
         await _template(path);
       }
@@ -301,6 +317,7 @@ final class _World {
       _cars.add(v);
     }
     debugPrint('RUACH_LOAD vehicles ${phase.elapsedMilliseconds} ms');
+    unawaited(_stockHorses());
     camera = sc.PerspectiveCamera(
       position: vm.Vector3(0, 6, -10),
       target: vm.Vector3(0, 1, 0),
@@ -409,7 +426,7 @@ final class _World {
     if (VehicleModels.isChariot(kind)) {
       root.add(await _model(VehicleModels.chariot(kind, colour), own: ghost));
       for (final HorseSlot slot in VehicleModels.horses(kind)) {
-        final sc.Node model = await sc.Node.fromGlbAsset(VehicleModels.horse);
+        final sc.Node model = await _takeHorse();
         root.add(
           sc.Node()
             ..add(model)
