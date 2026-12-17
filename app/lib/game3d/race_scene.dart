@@ -23,9 +23,14 @@ import 'package:vector_math/vector_math.dart' as vm;
 /// this widget only reads it every frame and moves the 3D objects to match.
 /// It rebuilds the whole world when the provider starts a new race.
 final class RaceScene3D extends StatefulWidget {
-  const RaceScene3D({required this.race, super.key});
+  const RaceScene3D({required this.race, super.key, this.onReady});
 
   final RaceProvider race;
+
+  /// Told false when a world starts loading and true when it can be seen (or
+  /// when loading failed, so a race never waits for ever). The race screen
+  /// holds the clock, the countdown and the music until it is true.
+  final ValueChanged<bool>? onReady;
 
   @override
   State<RaceScene3D> createState() => _RaceScene3DState();
@@ -58,12 +63,16 @@ class _RaceScene3DState extends State<RaceScene3D> with SingleTickerProviderStat
     _building = sim;
     _world?.dispose();
     _world = null;
+    widget.onReady?.call(false);
     _World.build(sim, widget.race).then((_World world) {
       if (!mounted || !identical(_building, sim)) {
         world.dispose();
         return;
       }
       setState(() => _world = world);
+      widget.onReady?.call(true);
+    }, onError: (Object _) {
+      if (mounted && identical(_building, sim)) widget.onReady?.call(true);
     });
   }
 

@@ -64,6 +64,9 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
   AiDriver? _autoDriver;
   RaceGame? _game;
   RaceProvider? _race;
+  /// The 3D world has loaded. Until then the clock, countdown and music wait,
+  /// so nothing plays behind the loading ring.
+  bool _sceneReady = !threeD;
   bool _confirmQuit = false;
   bool _powerUps = false;
   bool _left = false;
@@ -105,7 +108,7 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
         .toDouble();
     _last = elapsed;
     final RaceProvider? race = _race;
-    if (race != null && race.isRunning) {
+    if (race != null && race.isRunning && _sceneReady) {
       final RaceSimulation? live = race.simulation;
       final AiDriver? auto = _autoDriver;
       race.advance(dt, auto != null && live != null ? auto.drive(live, live.player) : _controller.read(dt));
@@ -122,7 +125,7 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
   void _begin(RaceProvider race) {
     _controller.reset();
     _cues = RaceCueDetector();
-    widget.feedback?.startMusic();
+    if (!threeD) widget.feedback?.startMusic();
     RaceConfig config = widget.args.config;
     if (testBuild && testLook == 'escape') {
       config = ModeRules.build(
@@ -158,6 +161,11 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
       startingBoost: widget.args.startingBoost,
       weekly: widget.args.weekly,
     );
+  }
+
+  void _onSceneReady(bool ready) {
+    _sceneReady = ready;
+    if (ready) widget.feedback?.startMusic();
   }
 
   void _onRace() {
@@ -239,7 +247,7 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
     return Stack(
       children: <Widget>[
         Positioned.fill(
-          child: threeD ? RaceScene3D(race: race) : GameWidget<RaceGame>(game: game),
+          child: threeD ? RaceScene3D(race: race, onReady: _onSceneReady) : GameWidget<RaceGame>(game: game),
         ),
         Positioned.fill(
           child: HudLayer(
