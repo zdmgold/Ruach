@@ -71,8 +71,6 @@ class _GarageScreenState extends State<GarageScreen> {
     return ScreenFrame(
       bannerHeight: bannerOn ? 50 : 0,
       banner: bannerOn ? widget.banner : null,
-      removeAdsLabel: l.settingsRemoveAds,
-      onRemoveAds: () => unawaited(Navigator.of(context).pushNamed(Routes.upgrade)),
       navBar: NavBar(
         title: l.garageTitle,
         onBack: () => Navigator.of(context).maybePop(),
