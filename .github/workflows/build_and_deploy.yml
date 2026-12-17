@@ -95,7 +95,7 @@ jobs:
           for n in KS_B64 KS_PASS KEY_PASS KEY_ALIAS; do
             [ -n "${!n}" ] || { echo "Missing secret for $n"; exit 1; }
           done
-          echo "$KS_B64" | base64 -d > app/android/ruach-release.jks
+          echo "$KS_B64" | base64 -d > app/android/app/ruach-release.jks
           {
             echo "storeFile=ruach-release.jks"
             echo "storePassword=$KS_PASS"
@@ -146,7 +146,7 @@ jobs:
           for n in KS_B64 KS_PASS KEY_PASS KEY_ALIAS; do
             [ -n "${!n}" ] || { echo "Missing secret for $n"; exit 1; }
           done
-          echo "$KS_B64" | base64 -d > app/android/ruach-release.jks
+          echo "$KS_B64" | base64 -d > app/android/app/ruach-release.jks
           {
             echo "storeFile=ruach-release.jks"
             echo "storePassword=$KS_PASS"
