@@ -64,7 +64,9 @@ class _RaceScene3DState extends State<RaceScene3D> with SingleTickerProviderStat
     _world?.dispose();
     _world = null;
     widget.onReady?.call(false);
+    final Stopwatch loading = Stopwatch()..start();
     _World.build(sim, widget.race).then((_World world) {
+      debugPrint('RUACH_LOAD ${loading.elapsedMilliseconds} ms');
       if (!mounted || !identical(_building, sim)) {
         world.dispose();
         return;

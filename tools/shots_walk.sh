@@ -23,5 +23,6 @@ snap s03_boost
 sleep 60
 snap s04_later
 adb logcat -d > logcat.txt
+grep -h "RUACH_LOAD" logcat.txt | cut -c1-200
 echo "---- death evidence"
 grep -iE "FATAL|Fatal signal|am_proc_died|am_crash|ruach.*(died|killed)|Process com.zdmgold.ruach|Out of memory|lowmemorykiller.*ruach|Force finishing" logcat.txt | head -20 | cut -c1-260
