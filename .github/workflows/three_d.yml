@@ -312,7 +312,7 @@ jobs:
             adb shell wm size
             adb shell cmd statusbar collapse
             sleep 2
-            adb shell input tap 160 560
+            adb shell input tap 160 600
             sleep 3
             adb shell cmd statusbar collapse
             sleep 12
