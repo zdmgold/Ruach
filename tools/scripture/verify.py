@@ -90,11 +90,11 @@ def main():
     refs = {r for refs in curated.values() for r in refs}
 
     for lang in curate.LANGUAGE_ORDER:
-        path = os.path.join(common.VERSES_DIR, lang + '.json.gz')
+        path = os.path.join(common.VERSES_DIR, lang + '.json')
         if not os.path.exists(path):
             problems.append('missing bundle ' + path)
             continue
-        with gzip.open(path, 'rb') as f:
+        with open(path, 'rb') as f:
             bundle = json.loads(f.read().decode('utf-8'))
         if {v['ref'] for v in bundle['verses']} != refs:
             problems.append('%s: bundle references differ from curated.json' % lang)

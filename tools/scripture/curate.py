@@ -5,11 +5,10 @@ keeps a reference only if it exists with text in all 11 languages and its
 chapter has the same verse count in every language (so versification
 differences cannot put the wrong verse on a card), fills each moment's quota
 in priority order without using a verse twice, writes curated.json, and writes
-app/assets/verses/<language>.json.gz.
+app/assets/verses/<language>.json.
 
     python3 tools/scripture/curate.py
 """
-import gzip
 import json
 import os
 import sys
@@ -89,8 +88,8 @@ def write_bundles(parsed, chosen):
             verses.append({'ref': ref, 'moments': moments_of[ref], 'text': parsed[lang][b][int(c)][int(v)]})
         bundle = {'schema': 1, 'language': lang, 'source': SOURCE_NAMES[lang], 'verses': verses}
         data = json.dumps(bundle, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode('utf-8')
-        # mtime=0 so the same data always gives the same bytes.
-        with gzip.GzipFile(os.path.join(VERSES_DIR, lang + '.json.gz'), 'wb', compresslevel=9, mtime=0) as f:
+        # Plain JSON: the Android build strips a .gz suffix from assets (D-070).
+        with open(os.path.join(VERSES_DIR, lang + '.json'), 'wb') as f:
             f.write(data)
     return refs
 
