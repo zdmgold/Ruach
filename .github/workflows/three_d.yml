@@ -196,6 +196,29 @@ jobs:
             echo "---- flutter errors"
             grep -E "flutter" logcat.txt | grep -iE "exception|error|failed" | head -20 | cut -c1-300
 
+  assets:
+    if: inputs.which == 'assets'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+      - name: Build and list the verse files
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-x64 --dart-define=RUACH_3D=true
+          echo '--- bundle dir'; ls -la build/flutter_assets/assets/verses 2>&1 | head -20
+          echo '--- apk'; unzip -l build/app/outputs/flutter-apk/app-release.apk | grep -iE 'verses|AssetManifest' | head -20
+
   shots:
     if: inputs.which == 'shots'
     runs-on: ubuntu-latest
