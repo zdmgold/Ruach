@@ -84,7 +84,9 @@ final class VerseRepository {
   Future<VerseBundle> _read(String language) async {
     try {
       return VerseBundle.fromJson(language, await _source.load(language));
-    } on Object {
+    } on Object catch (e) {
+      // ignore: avoid_print
+      print('RUACH_VERSE read $language failed: $e');
       return VerseBundle(language, const <Verse>[]);
     }
   }
