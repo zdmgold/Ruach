@@ -30,9 +30,9 @@ const List<String> _languages = <String>[
 final class _AssetSource implements VerseDataSource {
   @override
   Future<Object?> load(String language) async {
-    final File f = File('assets/verses/$language.json.gz');
+    final File f = File('assets/verses/$language.json');
     if (!f.existsSync()) return null;
-    return jsonDecode(utf8.decode(gzip.decode(f.readAsBytesSync())));
+    return jsonDecode(f.readAsStringSync());
   }
 }
 

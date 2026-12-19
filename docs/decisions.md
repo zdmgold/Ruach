@@ -520,3 +520,6 @@ Every track was an oval with a little wobble. Tracks 3 to 11 and 13 to 16 now ha
 - D-069 addendum: all nine in-game cars are now smoothed once with `tools/models/smooth_static.py` (UV-aware Loop, 60° creases); originals are in git history.
 
 - 2026-12-16: `three-d` merged into main (fast-forward, 94636f8); tagged v1.0.0-rc1. Android signing secrets set in the repository and verified by a runner (keystore opens, key password accepted).
+
+## D-070 (2026-12-19): verse files are plain JSON
+The Android build strips the `.gz` suffix from bundled assets and unpacks them, so `assets/verses/<language>.json.gz` could not be found on a device and every verse card was empty (found on the emulator, `RUACH_VERSE load en failed`). The bundled verse files are now `assets/verses/<language>.json` (plain JSON; the APK compresses it anyway). Downloaded Bible reader packs keep `.json.gz` (they are files, not assets).

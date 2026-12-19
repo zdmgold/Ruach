@@ -20,10 +20,7 @@ const Map<String, int> _expectedPerMoment = <String, int>{
 };
 
 Map<String, Object?> _load(String language) {
-  final List<int> bytes = gzip.decode(
-    File('assets/verses/$language.json.gz').readAsBytesSync(),
-  );
-  return jsonDecode(utf8.decode(bytes)) as Map<String, Object?>;
+  return jsonDecode(File('assets/verses/$language.json').readAsStringSync()) as Map<String, Object?>;
 }
 
 List<Map<String, Object?>> _verses(Map<String, Object?> bundle) =>

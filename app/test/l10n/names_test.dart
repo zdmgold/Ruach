@@ -47,9 +47,7 @@ void main() {
   });
 
   test('every Bible book used by a verse has a name', () {
-    final String json = utf8.decode(
-      gzip.decode(File('assets/verses/en.json.gz').readAsBytesSync()),
-    );
+    final String json = File('assets/verses/en.json').readAsStringSync();
     final Set<String> books = RegExp(r'"([1-3]?[A-Za-z]+)\.\d+\.\d+')
         .allMatches(json)
         .map((RegExpMatch m) => m.group(1)!)
