@@ -311,6 +311,7 @@ final class _World {
       _ghost = ghost;
     }
     phase.reset();
+    debugPrint('RUACH_CARS ${sim.cars.map((RaceCar c) => c.isPlayer ? 'P' : c.vehicle.kind.name).join(',')}');
     for (int i = 0; i < sim.cars.length; i++) {
       final _Vehicle v = await _buildVehicle(sim.cars[i], i);
       scene.add(v.root);

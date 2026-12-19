@@ -50,6 +50,9 @@ class _VerseBlockState extends State<VerseBlock> {
       future: _future,
       builder: (BuildContext context, AsyncSnapshot<Verse?> snapshot) {
         final Verse? verse = snapshot.data;
+        if (snapshot.connectionState == ConnectionState.done) {
+          debugPrint('RUACH_VERSE ${verse == null ? 'NONE ${snapshot.error}' : verse.ref.key}');
+        }
         if (verse == null) return const SizedBox.shrink();
         final String ref = VerseText.reference(l, verse.ref);
         final ShareText? share = widget.onShare;
