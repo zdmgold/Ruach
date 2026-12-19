@@ -230,15 +230,15 @@ class _TrackIntroScreenState extends State<TrackIntroScreen> {
                   style: theme.type.body.copyWith(color: theme.colors.textSecondary),
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.s16),
-              child: PrimaryButton(
-                label: extra ? l.introExtraAttempt : l.introStart,
-                icon: extra ? AppIcons.play : null,
-                onPressed: _busy ? null : () => unawaited(_start(scope)),
-              ),
-            ),
           ],
+          footer: Padding(
+            padding: const EdgeInsets.all(AppSpacing.s16),
+            child: PrimaryButton(
+              label: extra ? l.introExtraAttempt : l.introStart,
+              icon: extra ? AppIcons.play : null,
+              onPressed: _busy ? null : () => unawaited(_start(scope)),
+            ),
+          ),
         );
       },
     );

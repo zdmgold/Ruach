@@ -13,6 +13,7 @@ class ScreenFrame extends StatelessWidget {
     super.key,
     this.banner,
     this.bannerHeight = 0,
+    this.footer,
   });
 
   final NavBar navBar;
@@ -21,6 +22,10 @@ class ScreenFrame extends StatelessWidget {
   /// The banner ad, or null for none. The slot collapses when it is null.
   final Widget? banner;
   final double bannerHeight;
+
+  /// A widget pinned under the scrolling body (a main action that must stay in
+  /// view), or null for none.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +47,7 @@ class ScreenFrame extends StatelessWidget {
               ),
             ),
           ),
+          if (footer != null) footer!,
           AdSlot(height: bannerHeight, ad: banner),
           // Keep the banner clear of the system navigation bar.
           if (hasBanner) SizedBox(height: bottom),
