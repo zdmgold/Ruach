@@ -154,6 +154,14 @@ class _TrackIntroScreenState extends State<TrackIntroScreen> {
             onBack: () => Navigator.of(context).maybePop(),
             backLabel: l.commonBack,
           ),
+          footer: Padding(
+            padding: const EdgeInsets.all(AppSpacing.s16),
+            child: PrimaryButton(
+              label: extra ? l.introExtraAttempt : l.introStart,
+              icon: extra ? AppIcons.play : null,
+              onPressed: _busy ? null : () => unawaited(_start(scope)),
+            ),
+          ),
           children: <Widget>[
             const SizedBox(height: AppSpacing.s16),
             Padding(
@@ -231,14 +239,6 @@ class _TrackIntroScreenState extends State<TrackIntroScreen> {
                 ),
               ),
           ],
-          footer: Padding(
-            padding: const EdgeInsets.all(AppSpacing.s16),
-            child: PrimaryButton(
-              label: extra ? l.introExtraAttempt : l.introStart,
-              icon: extra ? AppIcons.play : null,
-              onPressed: _busy ? null : () => unawaited(_start(scope)),
-            ),
-          ),
         );
       },
     );

@@ -47,7 +47,7 @@ class ScreenFrame extends StatelessWidget {
               ),
             ),
           ),
-          if (footer != null) footer!,
+          ?footer,
           AdSlot(height: bannerHeight, ad: banner),
           // Keep the banner clear of the system navigation bar.
           if (hasBanner) SizedBox(height: bottom),
