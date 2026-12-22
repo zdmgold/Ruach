@@ -48,6 +48,9 @@ class ScreenFrame extends StatelessWidget {
             ),
           ),
           ?footer,
+          // A pinned footer with no banner under it must also clear the system
+          // navigation bar, or it sinks into it.
+          if (footer != null && !hasBanner) SizedBox(height: bottom),
           AdSlot(height: bannerHeight, ad: banner),
           // Keep the banner clear of the system navigation bar.
           if (hasBanner) SizedBox(height: bottom),
