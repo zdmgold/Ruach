@@ -250,6 +250,27 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
           child: threeD ? RaceScene3D(race: race, onReady: _onSceneReady) : GameWidget<RaceGame>(game: game),
         ),
         Positioned.fill(
+          child: InputLayer(
+            changes: race,
+            boostReady: () => race.simulation?.player.meter.canSpend ?? false,
+            boostFill: () => race.simulation?.player.meter.fill ?? 0,
+            controller: _controller,
+            settings: settings,
+            tilt: widget.tilt,
+            tiltAvailable: widget.tiltAvailable,
+            labels: InputLabels(
+              steerLeft: l.inputSteerLeft,
+              steerRight: l.inputSteerRight,
+              brake: l.inputBrake,
+              boost: l.inputBoost,
+              tiltFallback: l.inputTiltFallback,
+              touchHint: l.inputTouchHint,
+            ),
+          ),
+        ),
+        // The HUD sits above the input layer: the input layer covers the whole
+        // screen and would otherwise swallow taps on the pause button.
+        Positioned.fill(
           child: HudLayer(
             race: race,
             onPause: race.pause,
@@ -268,25 +289,6 @@ class _RaceScreenState extends State<RaceScreen> with WidgetsBindingObserver, Si
               drops: l.hudDrops,
               dropsSemantic: l.hudDropsSemantic,
               pointsPop: l.hudPointsPop,
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: InputLayer(
-            changes: race,
-            boostReady: () => race.simulation?.player.meter.canSpend ?? false,
-            boostFill: () => race.simulation?.player.meter.fill ?? 0,
-            controller: _controller,
-            settings: settings,
-            tilt: widget.tilt,
-            tiltAvailable: widget.tiltAvailable,
-            labels: InputLabels(
-              steerLeft: l.inputSteerLeft,
-              steerRight: l.inputSteerRight,
-              brake: l.inputBrake,
-              boost: l.inputBoost,
-              tiltFallback: l.inputTiltFallback,
-              touchHint: l.inputTouchHint,
             ),
           ),
         ),

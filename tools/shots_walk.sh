@@ -17,6 +17,11 @@ snap s01_before
 tap "Start race"
 sleep 30
 snap s02_race
+tap "Pause"
+sleep 3
+snap s02b_pause
+tap "Resume"
+sleep 2
 SZ=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${SZ%x*}; H=${SZ#*x}
 adb shell input tap $((W/2)) $((H*85/100)); sleep 2
 snap s03_boost
