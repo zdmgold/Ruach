@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:ruach/app_scope.dart';
+import 'package:ruach/core/build_flags.dart';
 import 'package:ruach/core/config/app_config.dart';
 import 'package:ruach/core/models/settings.dart';
 import 'package:ruach/l10n/app_localizations.dart';
@@ -252,18 +253,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
             label: l.readerRemovePack(LanguageNames.of(code)),
             onTap: () => unawaited(scope.reader.deletePack(code)),
           ),
-        SectionHeader(l.settingsRemoveAds),
-        AppRow(
-          icon: AppIcons.removeAds,
-          label: l.settingsRemoveAds,
-          subtitle: adsRemoved ? l.settingsAdsRemoved : null,
-          onTap: () => push(Routes.upgrade),
-        ),
-        AppRow(
-          icon: AppIcons.restorePurchase,
-          label: l.settingsRestore,
-          onTap: () => unawaited(_restore(scope, l)),
-        ),
+        if (purchasesAvailable) ...<Widget>[
+          SectionHeader(l.settingsRemoveAds),
+          AppRow(
+            icon: AppIcons.removeAds,
+            label: l.settingsRemoveAds,
+            subtitle: adsRemoved ? l.settingsAdsRemoved : null,
+            onTap: () => push(Routes.upgrade),
+          ),
+          AppRow(
+            icon: AppIcons.restorePurchase,
+            label: l.settingsRestore,
+            onTap: () => unawaited(_restore(scope, l)),
+          ),
+        ],
         if (scope.consent.value.privacyOptionsRequired)
           AppRow(
             icon: AppIcons.privacy,

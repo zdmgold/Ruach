@@ -3,6 +3,11 @@
 /// store build.
 const bool testBuild = bool.fromEnvironment('RUACH_TEST');
 
+/// False in a store build whose store has no purchases yet
+/// (`--dart-define=RUACH_NO_PURCHASES=true`, the Amazon Appstore build): the
+/// Remove ads and Restore purchase rows are then not shown at all.
+const bool purchasesAvailable = !bool.fromEnvironment('RUACH_NO_PURCHASES');
+
 /// True in the 3D build (`--dart-define=RUACH_3D=true`): the race screen then
 /// draws the 3D scene instead of the 2D Flame game and runs in landscape. The
 /// switch goes once 3D replaces 2D completely.
