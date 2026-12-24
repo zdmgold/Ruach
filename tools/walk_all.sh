@@ -20,7 +20,7 @@ ensure_home() {
     if ! adb shell pidof com.zdmgold.ruach >/dev/null; then
       adb shell monkey -p com.zdmgold.ruach -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 12
     fi
-    if labels | grep -q "Daily Run"; then return 0; fi
+    if labels | grep -qE "Pick any unlocked track|Chase your best lap"; then adb shell input swipe $((W/2)) $((H*25/100)) $((W/2)) $((H*85/100)) 300; sleep 1; return 0; fi
     adb shell input keyevent 4; sleep 2
   done
   echo "MISSING home screen"
